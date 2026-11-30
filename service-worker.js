@@ -1,5 +1,5 @@
 // Mantenha APP_VERSION igual ao APP_VERSION do index.html a cada versão publicada.
-const APP_VERSION = '1.36.3';
+const APP_VERSION = '1.36.4';
 const CACHE_PREFIX = 'diario-tecnico-pwa-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 const NAV_TIMEOUT_MS = 3000;
@@ -94,5 +94,6 @@ self.addEventListener('fetch', event => {
   }
   event.respondWith(staleWhileRevalidate(event, request));
 });
+
 
 

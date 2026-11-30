@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.36.3
+DIÁRIO DO TÉCNICO — VERSÃO 1.36.4
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.36.4: Cartões de partidas no celular ajustados para nomes longos: escudos e placar mantêm posições próprias, e os nomes são cortados com reticências sem se sobrepor.
 - Versão 1.36.3: Registro de partida: o envio padrão do formulário é cancelado desde o início e erros ao gerar notícias ou atualizar o calendário deixam de interromper o salvamento da partida.
 - Versão 1.36.2: Jornal: marcos de jogos, gols, vitórias e estatísticas de jogadores passam a priorizar marcas acumuladas maiores; resultados mostram competição e fase; notícias de títulos de outros clubes deixam de aparecer; removido o seletor Avisos do Jornal. Calendário: fase anterior bloqueada e próxima fase selecionada; impede dois jogos/compromissos no mesmo dia; edição permite mudar data; sigla da fase aparece no canto superior direito dos dias.
 - Versão 1.36.1: Regulamentos simplificados. O botão de edição fica apenas em Configurações; Clubes aparece em todas as competições, Rodadas e Jogos da fase numerada aparecem quando aplicáveis, e a descrição atualiza os números quando a unidade corresponde; se o regulamento expressa a contagem em outra unidade, o texto permanece como está. As fases já registradas são preservadas. Também removidos estilos sem referência confirmada no HTML/JavaScript.
@@ -123,6 +124,7 @@ Como funciona: ao abrir o app e depois de alterações, ele sincroniza sozinho (
 ATUALIZAÇÃO v1.16.0+ (INDEXEDDB & RESTAURAÇÃO POR TEXTO):
 - Escudos e imagens personalizadas são armazenados no IndexedDB nativo do navegador, eliminando o limite de 5 MB do localStorage.
 - Caixa de texto direta para restauração de backups (.json): permite colar o código diretamente no app caso o seletor de arquivos apresente limitações no aparelho. Ela continua disponível em Configurações > Backup dos dados.
+
 
 
 

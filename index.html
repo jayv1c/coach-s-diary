@@ -594,6 +594,7 @@ html.dens-c body{font-size:14px;line-height:1.4}html.dens-c .btn{padding:8px 14p
 .ov1,.ov2,.ov3,.ov4,.ov5,table td.ov1,table td.ov2,table td.ov3,table td.ov4,table td.ov5{font-weight:700}
 .ov1{color:var(--ov1)}.ov2{color:var(--ov2)}.ov3{color:var(--ov3)}.ov4{color:var(--ov4)}.ov5{color:var(--ov5)}
 [data-box="dark"] .cc .comp-logo{background:rgba(255,255,255,.92);border-radius:6px;padding:2px}
+.hc:not(.hh):not(.ht){border-top:1px solid var(--line);padding:8px 0}
 </style>
 </head>
 <body>
@@ -610,7 +611,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.35.0';
+const APP_VERSION='1.36.0';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -690,7 +691,7 @@ const cp=(n,r,f)=>{RULES[n]=[r,f]};
 const lg=(n,k,ex=[],r)=>cp(n,r||`Pontos corridos, ${k} rodadas`,[...L(k),...ex]);
 const one=['Final (jogo único)'],KO=['Oitavas de final','Quartas de final','Semifinal','Final'];
 lg('Liga nacional',38,[],'Pontos corridos (a quantidade de rodadas varia por liga)');
-[['Premier League',38],['La Liga',38],['Bundesliga',34],['Serie A',38],['Ligue 1',34],['Eredivisie',34],['Liga Portugal',34],['Süper Lig',38],['Brasileirão Série A',38],['Brasileirão Série B',38],['Championship',46],['League One',46],['League Two',46],['La Liga 2',42],['2. Bundesliga',34],['Serie B',38],['Ligue 2',34],['Saudi Pro League',34],['J1 League',38],['Super League chinesa',30]].forEach(([n,k])=>lg(n,k));
+[['Premier League',38],['La Liga',38],['Bundesliga',34],['Serie A',38],['Ligue 1',34],['Eredivisie',34],['Liga Portugal',34],['Süper Lig',34],['Brasileirão Série A',38],['Brasileirão Série B',38],['Championship',46],['League One',46],['League Two',46],['La Liga 2',42],['2. Bundesliga',34],['Serie B',38],['Ligue 2',34],['Saudi Pro League',34],['J1 League',38],['Super League chinesa',30]].forEach(([n,k])=>lg(n,k));
 lg('Scottish Premiership',33,G(5,'Fase final'),'33 rodadas e depois divisão em dois grupos (5 rodadas)');
 lg('K League 1',33,G(5,'Fase final'),'33 rodadas e depois divisão em dois grupos (5 rodadas)');
 lg('Pro League (Bélgica)',30,G(10,'Playoffs'),'30 rodadas e depois playoffs (formato varia por ano)');
@@ -767,6 +768,64 @@ cp('Eurocopa','Grupos com 3 jogos e mata-mata',[...G(3,'Fase de grupos'),...KO])
 cp('Liga das Nações da UEFA','Fase de liga com 6 jogos e mata-mata',[...G(6,'Fase de liga'),...T('Quartas de final'),'Semifinal','Disputa do 3º lugar','Final']);
 cp('Eliminatórias','Pontos corridos (Conmebol: 18 rodadas)',L(18));
 cp('Olimpíadas','Grupos com 3 jogos e mata-mata',[...G(3,'Fase de grupos'),'Quartas de final','Semifinal','Disputa do bronze','Final']);
+
+// ===== Regulamento das competições: S.rulesEdit={nome:{r:descrição,f:[fases],custom?}} (por carreira) =====
+const RULES_BASE=Object.fromEntries(Object.entries(RULES).map(([k,v])=>[k,[v[0],v[1].slice()]]));
+let RULES_KEY=null,RG=null;
+function applyRules(){let ed={};try{ed=(S&&S.rulesEdit)||{}}catch(e){}
+  const key=JSON.stringify(ed);if(key===RULES_KEY)return;RULES_KEY=key;
+  Object.keys(RULES).forEach(k=>delete RULES[k]);
+  Object.entries(RULES_BASE).forEach(([k,v])=>{RULES[k]=[v[0],v[1].slice()]});
+  Object.entries(ed).forEach(([k,e])=>{if(e&&Array.isArray(e.f)&&e.f.length)RULES[k]=[String(e.r||''),e.f.slice()]});
+  const dl=document.getElementById('dl-comps');if(dl)dl.innerHTML=opt([...COMPS,...Object.keys(ed).filter(n=>!COMPS.includes(n))])}
+const rgBuild=b=>b.flatMap(x=>x.k==='r'?L(x.n):x.k==='g'?G(x.n,x.t):x.k==='t'?T(x.t):[x.t]);
+function rgParse(f){const o=[];let i=0;
+  while(i<f.length){const s=f[i];let m;
+    if(/^Rodada \d+$/.test(s)){let n=0;while(i<f.length&&f[i]==='Rodada '+(n+1)){n++;i++}if(n){o.push({k:'r',n});continue}}
+    if((m=s.match(/^(.*) – jogo 1$/))){const tt=m[1];let n=0;while(i<f.length&&f[i]===tt+' – jogo '+(n+1)){n++;i++}o.push({k:'g',t:tt,n});continue}
+    if((m=s.match(/^(.*) – ida$/))&&f[i+1]===m[1]+' – volta'){o.push({k:'t',t:m[1]});i+=2;continue}
+    o.push({k:'u',t:s});i++}
+  return o}
+function rgOpen(c){c=(c||'').trim();if(!c){alert('Escolha a competição antes de editar o regulamento.');return}
+  const r=RULES[c]||['',['Jogo único']];
+  RG={c,r:r[0],b:rgParse(r[1]),isNew:false,lock:OLD_EURO.has(c)};rgDraw()}
+function rgNew(){RG={c:'',r:'',b:[{k:'r',n:10}],isNew:true,lock:false};rgDraw()}
+function rgDraw(){if(!RG)return;
+  let m=document.getElementById('rg-modal');if(!m){m=document.createElement('div');m.id='rg-modal';m.className='player-modal';document.body.appendChild(m)}
+  const lab={r:'Rodadas',g:'Jogos numerados',t:'Mata-mata ida e volta',u:'Fase única'},f=rgBuild(RG.b),inp=(i,x,fl,tp,ex)=>`<input ${tp==='number'?'type="number" inputmode="numeric"':'type="text"'} ${ex||''} value="${esc(x[fl]??'')}" data-i="${i}" data-f="${fl}">`;
+  const row=(x,i)=>`<div class="picked-player"><div><b>${lab[x.k]}</b><div class="tools">${x.k==='r'?`<label>Quantidade${inp(i,x,'n','number','min="1" max="200"')}</label><span class="sub">Rodada 1 a Rodada ${x.n||0}</span>`:x.k==='g'?`<label>Nome${inp(i,x,'t','text','maxlength="40"')}</label><label>Jogos${inp(i,x,'n','number','min="1" max="60"')}</label>`:`<label>Fase${inp(i,x,'t','text','maxlength="40"')}</label>${x.k==='t'?'<span class="sub">gera ida e volta</span>':''}`}</div></div><button type="button" class="sm" data-action="rgMv" data-i="${i}" data-d="-1" aria-label="Subir">↑</button><button type="button" class="sm" data-action="rgMv" data-i="${i}" data-d="1" aria-label="Descer">↓</button><button type="button" class="x" data-action="rgDel" data-i="${i}" aria-label="Excluir bloco">✕</button></div>`;
+  const ed=(S.rulesEdit||{})[RG.c];
+  m.innerHTML=`<div class="player-modal-backdrop" data-action="rgClose"></div><section class="player-modal-card" role="dialog" aria-modal="true" aria-label="Regulamento da competição"><div class="player-modal-head"><div><span class="sub">Regulamento</span><h2>${RG.isNew?'Nova competição':compLogo(RG.c,24)+' '+esc(RG.c)}</h2></div><button type="button" class="x" data-action="rgClose" aria-label="Fechar">✕</button></div>
+  <form data-action="rgSave">${RG.isNew?`<label>Nome da competição<input name="c" maxlength="60" autocomplete="off" required value="${esc(RG.c)}"></label>`:''}
+   <label>Descrição do regulamento<textarea name="r" rows="3" maxlength="300" style="font:inherit">${esc(RG.r)}</textarea></label>
+   <h3>Fases e rodadas</h3>
+   ${RG.lock?'<p class="sub">Nesta competição as fases dependem da posição no grupo e ficam fixas. Você pode editar só a descrição.</p>':`${RG.b.map(row).join('')}<div class="tools"><button type="button" class="sm" data-action="rgAdd" data-k="r">+ Rodadas</button><button type="button" class="sm" data-action="rgAdd" data-k="g">+ Jogos numerados</button><button type="button" class="sm" data-action="rgAdd" data-k="t">+ Mata-mata ida e volta</button><button type="button" class="sm" data-action="rgAdd" data-k="u">+ Fase única</button></div>`}
+   <p class="sub">${RG.lock?'':f.length+' fases no total'+(f.length?': '+esc(f[0])+(f.length>1?' … '+esc(f[f.length-1]):''):'')+'. '}As partidas já registradas guardam o nome da fase e não mudam.</p>
+   <div class="player-modal-actions">${ed?`<button type="button" class="sm" data-action="rgReset">${RULES_BASE[RG.c]?'Restaurar padrão':'Excluir regulamento'}</button>`:''}<button type="button" class="sm" data-action="rgClose">Cancelar</button><button class="btn">Salvar</button></div></form></section>`;
+  m.classList.add('show')}
+function rgSync(){const m=document.getElementById('rg-modal');if(!m||!RG)return;const f=m.querySelector('form');if(!f)return;RG.r=f.elements.r.value;if(f.elements.c)RG.c=f.elements.c.value;
+  m.querySelectorAll('[data-i][data-f]').forEach(el=>{const x=RG.b[+el.dataset.i];if(!x)return;x[el.dataset.f]=el.dataset.f==='n'?(+el.value||0):el.value.trim()})}
+function rgAdd(k){if(!RG)return;rgSync();RG.b.push({r:{k:'r',n:10},g:{k:'g',t:'Fase de grupos',n:6},t:{k:'t',t:'Nova fase'},u:{k:'u',t:'Nova fase'}}[k]);rgDraw()}
+function rgDel(i){if(!RG)return;rgSync();RG.b.splice(i,1);rgDraw()}
+function rgMv(i,d){if(!RG)return;rgSync();const j=i+d;if(j<0||j>=RG.b.length)return;[RG.b[i],RG.b[j]]=[RG.b[j],RG.b[i]];rgDraw()}
+function rgClose(){const m=document.getElementById('rg-modal');if(m)m.classList.remove('show');RG=null}
+function rgSave(){if(!RG)return;rgSync();const name=(RG.c||'').trim();
+  if(!name){alert('Dê um nome para a competição.');return}
+  if(RG.isNew&&(RULES[name]||COMPS.some(x=>norm(x)===norm(name)))){alert('Já existe uma competição com esse nome. Procure por ela na lista e edite.');return}
+  const f=RG.lock?RULES[name][1].slice():rgBuild(RG.b);
+  if(!f.length){alert('Inclua ao menos uma fase.');return}
+  if(f.some(x=>!String(x).trim())){alert('Há fases sem nome.');return}
+  if(new Set(f).size!==f.length){alert('Há fases repetidas. Cada fase precisa ter um nome diferente.');return}
+  if(f.length>300){alert('Muitas fases (máximo 300).');return}
+  const r=RG.r.trim().slice(0,300),b=RULES_BASE[name],same=!!b&&r===b[0]&&JSON.stringify(f)===JSON.stringify(b[1]);
+  mark(same?'Regulamento restaurado':'Regulamento salvo');S.rulesEdit=S.rulesEdit||{};
+  if(same)delete S.rulesEdit[name];else S.rulesEdit[name]=b?{r,f}:{r,f,custom:1};
+  save();applyRules();rgClose();render()}
+function rgReset(){if(!RG)return;const c=RG.c;if(!(S.rulesEdit&&S.rulesEdit[c]))return;if(!confirm((RULES_BASE[c]?'Restaurar o regulamento padrão de ':'Excluir o regulamento de ')+c+'?'))return;mark('Regulamento restaurado');delete S.rulesEdit[c];save();applyRules();rgClose();render()}
+function rgAll(){const n=Object.keys(S.rulesEdit||{}).length;if(!n||!confirm('Restaurar o padrão de todas as '+n+' competições editadas? Competições criadas por você perdem o regulamento.'))return;mark('Regulamentos restaurados');S.rulesEdit={};save();applyRules();render()}
+function rgFind(q){q=norm(q||'');document.querySelectorAll('#rg-list [data-n]').forEach(r=>{r.style.display=q&&!r.dataset.n.includes(q)?'none':''})}
+const rulesBox=()=>{const ed=S.rulesEdit||{},ne=Object.keys(ed).length,names=[...new Set([...COMPS,...Object.keys(RULES),...Object.keys(ed)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  return `<details class="bkd"><summary>Regulamentos das competições${ne?' ('+ne+' editados)':''}</summary><p class="sub">Edite as rodadas, as fases e a descrição de qualquer competição para seguir a versão do jogo que você usa. Vale só para esta carreira.</p><div class="tools"><label class="so">Buscar<input type="search" placeholder="Filtrar competições…" autocomplete="off" data-action="rgFind" aria-label="Buscar competição"></label><button type="button" class="sm" data-action="rgNew">+ Nova competição</button>${ne?'<button type="button" class="sm" data-action="rgAll">Restaurar todos os padrões</button>':''}</div><div id="rg-list">${names.map(n=>`<div class="picked-player" data-n="${esc(norm(n))}"><div><b>${esc(n)}</b><div class="sub">${ed[n]?'Editado · ':''}${RULES[n]?RULES[n][1].length:1} fases</div></div><button type="button" class="sm" data-action="rgOpen" data-c="${esc(n)}">Editar</button></div>`).join('')}</div></details>`};
 const RES=['Campeão','Vice-campeão',...Array.from({length:22},(_,i)=>(i+3)+'º lugar'),'Semifinal','Quartas de final','Oitavas de final','16-avos de final','Playoff','Fase de grupos','Fase de liga','Fase preliminar','Eliminado','Rebaixado','Promovido','Não participou'];
 document.body.insertAdjacentHTML('beforeend','<datalist id="dl-res">'+RES.map(r=>'<option value="'+r+'">').join('')+'</datalist>');
 const NAT='Albânia,Alemanha,Angola,Arábia Saudita,Argélia,Argentina,Armênia,Austrália,Áustria,Azerbaijão,Bélgica,Benin,Bielorrússia,Bolívia,Bósnia e Herzegovina,Brasil,Bulgária,Burkina Faso,Cabo Verde,Camarões,Canadá,Catar,Cazaquistão,Chile,China,Chipre,Colômbia,Congo,Coreia do Sul,Costa do Marfim,Costa Rica,Croácia,Curaçao,Dinamarca,Egito,El Salvador,Equador,Escócia,Eslováquia,Eslovênia,Espanha,Estados Unidos,Estônia,Filipinas,Finlândia,França,Gabão,Gana,Geórgia,Grécia,Guatemala,Guiné,Guiné-Bissau,Haiti,Holanda,Honduras,Hungria,Índia,Indonésia,Inglaterra,Irã,Iraque,Irlanda,Irlanda do Norte,Islândia,Israel,Itália,Jamaica,Japão,Kosovo,Letônia,Lituânia,Luxemburgo,Macedônia do Norte,Mali,Marrocos,México,Moldávia,Montenegro,Nigéria,Noruega,Nova Zelândia,País de Gales,Panamá,Paraguai,Peru,Polônia,Portugal,República Democrática do Congo,República Tcheca,Romênia,Rússia,Senegal,Sérvia,Suécia,Suíça,Suriname,Tailândia,Trinidad e Tobago,Tunísia,Turquia,Ucrânia,Uruguai,Uzbequistão,Venezuela,Vietnã,Zâmbia,Zimbábue'.split(',').sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -1364,7 +1423,7 @@ async function downloadBk(){
 }
 function restoreFile(file){if(!file)return;const rd=new FileReader();rd.onerror=()=>{bkm='Não foi possível ler o arquivo de backup.';render()};rd.onload=()=>restoreText(String(rd.result||''));rd.readAsText(file)}
 function restoreText(text){const box=document.getElementById('bk');if(box)box.value=text;return prepareRestore(text)}
-function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${matchBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
+function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
 function assetClubNames(){
  const names=new Set([...Object.keys(CLUB_BADGES),...(CLUB_DB.clubs||[]),...(S.assetClubs||[]),String(S.nome||S.club||'').trim()].filter(Boolean));
  S.order.forEach(se=>S.data[se].m.forEach(m=>{if(m.adv)names.add(String(m.adv).trim())}));
@@ -1648,7 +1707,7 @@ function vHomeBase(){
   const cc=names.map(c=>{
     const ms=d.m.filter(x=>x.c===c),q=recM({m:ms}),x=d.res.find(y=>y.c===c);
     const place=OLD_EURO.has(c)?x?.inheritedFrom?`<p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c,x?.groupPlace,x?.inheritedFrom)}</p>`:`<label class="group-place">Posição final no grupo<select data-c="${esc(c)}" onchange="setGroupPlace(this.dataset.c,this.value)"><option value="">Selecione</option>${[1,2,3,4].map(n=>`<option value="${n}" ${+x?.groupPlace===n?'selected':''}>${n}º lugar</option>`).join('')}</select></label><p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c,x?.groupPlace,x?.inheritedFrom)}</p>`:'';
-    return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c,26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x?x.r:'')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" onchange="setResC(this.dataset.c,this.value)">${x?`<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delRes(this.dataset.c)">✕</button>`:''}</div>${place}</div>`;
+    return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c,26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x?x.r:'')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" onchange="setResC(this.dataset.c,this.value)">${x?`<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delRes(this.dataset.c)">✕</button>`:''}</div><div class="tools"><button type="button" class="sm" data-action="rgOpen" data-c="${esc(c)}">Regulamento</button></div>${place}</div>`;
   }).join('');
   return `${firstRun?`<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>`:''}<div class="qa"><button onclick="go('partidas')">${ico('partidas')}<span>Registrar partida</span></button><button onclick="go('elenco')">${ico('elenco')}<span>Central do elenco</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Fechar temporada';go('rank')">${ico('fim')}<span>Fechar temporada</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Troféus e prêmios';go('rank')">${ico('trof')}<span>Sala de troféus</span></button></div>
   ${pills('home',[['t','Esta temporada'],['c','Carreira toda'],['n','Jornal']],'t')}
@@ -1796,7 +1855,12 @@ function onAct(e){const el=e.target&&e.target.closest?e.target.closest('[data-ac
   else if(clk&&a==='retTab'){sub.ret=el.dataset.v;render()}
   else if(e.type==='input'&&a==='retSearch')filterOpponentRows(el.value);
   else if(clk&&a==='watchDel')watchDel(+el.dataset.i);
-  else if(sbm&&a==='watchAdd'){e.preventDefault();watchAdd(el)}}
+  else if(sbm&&a==='watchAdd'){e.preventDefault();watchAdd(el)}
+  else if(clk&&a==='rgOpen')rgOpen(el.dataset.c||((document.querySelector('#mf [name=c]')||{}).value||''));
+  else if(clk&&a==='rgClose')rgClose();else if(clk&&a==='rgAdd')rgAdd(el.dataset.k);else if(clk&&a==='rgDel')rgDel(+el.dataset.i);else if(clk&&a==='rgMv')rgMv(+el.dataset.i,+el.dataset.d);
+  else if(clk&&a==='rgReset')rgReset();else if(clk&&a==='rgNew')rgNew();else if(clk&&a==='rgAll')rgAll();
+  else if(sbm&&a==='rgSave'){e.preventDefault();rgSave()}
+  else if(e.type==='input'&&a==='rgFind')rgFind(el.value)}
 document.addEventListener('click',onAct);document.addEventListener('change',onAct);document.addEventListener('submit',onAct);document.addEventListener('input',onAct);
 const okHex=x=>/^#[0-9a-f]{6}$/i.test(x||'');
 const txtOn=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#111827':'#f4f6f2'};
@@ -2339,7 +2403,7 @@ function vPartidasBase(){
     <label>Rodada / fase<select name="ph" onchange="rememberStage(this.value);autoTie();updPen()"></select></label>
    </div>
     <div class="match-date-field"><label>Data da partida<input type="date" name="date" onchange="calByDate(this.value)" title="A data da partida aparece no jornal e acompanha o período da temporada." value="${nextMatchDate}" ${bounds.min?`min="${bounds.min}" max="${bounds.max}"`:''} required></label><small>${bounds.min?`${bounds.start} – ${bounds.end}`:''}</small></div><p id="dateErr" class="stage-error" role="alert"></p>
-   <p class="rule" id="rl"></p><p id="stageErr" class="stage-error" role="alert"></p>
+   <p class="rule" id="rl"></p><button type="button" class="sm" data-action="rgOpen" data-c="">Editar regulamento desta competição</button><p id="stageErr" class="stage-error" role="alert"></p>
    <div class="vs" id="vsbox">
     <div class="tm" id="tmMe"><span class="lbl"></span><div class="av">${avMe()}</div><div class="nm">${esc(S.club)}</div></div>
     <div class="scs"><div class="sbx"><input class="scb" type="number" name="sl" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da esquerda"><span class="xx">×</span><input class="scb" type="number" name="sr" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da direita"></div><button type="button" class="swapb" onclick="swapSides()">${ico('transf')} Trocar</button></div>
@@ -2658,6 +2722,7 @@ function vTemp(){
 let renderedTab=null,detailStates={},statsDetailOpenRequest=null;
 function detailKey(el){return (el.querySelector(':scope > summary')?.textContent||'').trim().replace(/\s+·.*$/,'').replace(/\s+\(\d+\)$/,'')}
 function render(){
+  applyRules();
   try{let ch=reconcileAllFinals();if(pruneNews())ch=true;if(ch)persist()}catch(e){}
   if(MENU){renderMenu();return}
   const app=document.getElementById('app');

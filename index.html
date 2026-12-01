@@ -583,7 +583,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.36.5';
+const APP_VERSION='1.36.6';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -612,7 +612,7 @@ const saveIx=()=>{try{localStorage.setItem('carreiras-v1',JSON.stringify(IX))}ca
 let UNDO=null,undoT=null,openT=null,sub={};
 function syncName(){const c=IX.list.find(x=>x.id===IX.cur);if(c){c.name=S.club||'Carreira';saveIx()}}
 function loadCur(){S=fresh('Meu clube',{y:2021});try{const r=localStorage.getItem(keyOf(IX.cur));if(r)S=mig(JSON.parse(r))}catch(e){}fix();syncName()}
-const nk=()=>{S.nk=(S.nk||1000)+1;return S.nk};
+const nk=()=>{let n=Math.max(1000,Number(S.nk)||0);(S.order||[]).forEach(s=>(S.data[s]?.p||[]).forEach(p=>{const k=Number(p.k);if(Number.isSafeInteger(k))n=Math.max(n,k)}));S.nk=n+1;return S.nk};
  function fix(){S.order.forEach(s=>{const d=S.data[s];d.m=d.m||[];d.m.forEach(m=>{if(!m.date&&/^\d{4}-\d{2}-\d{2}$/.test(m.d||''))m.date=m.d});d.res=d.res||[];d.aw=d.aw||[];d.champs=Array.isArray(d.champs)?d.champs:[];d.news=Array.isArray(d.news)?d.news:[];if(d.pos){d.res.push({c:'Liga nacional',r:d.pos});d.pos=''}if(d.tit){d.res.push({c:d.tit,r:'Campeão'});d.tit=''}d.p.forEach(p=>{if(!p.k)p.k=nk();if(p.ovr){const a=auto(p,d),b={};['j','g','a','y','r'].forEach(f=>{if(p.ovr[f]!=null&&p.ovr[f]-a[f])b[f]=p.ovr[f]-a[f]});if(p.ovr.n!=null)b.n=p.ovr.n;if(Object.keys(b).length)p.base=b;delete p.ovr}})});S.order.sort();}
 loadCur();
 function goSeason(s){if(s==='__ren'){render();seasonEdit();return}if(s==='__add'){render();seasonAdd();return}if(!S.data[s]){S.data[s]=ns();S.order.push(s);S.order.sort()}S.cur=s;draft={};editK=null;save();render()}
@@ -2343,7 +2343,7 @@ function vPartidasBase(){
     <label>Rodada / fase<select name="ph" onchange="rememberStage(this.value);autoTie();updPen()"></select></label>
    </div>
     <div class="match-date-field"><label>Data da partida<input type="date" name="date" onchange="calByDate(this.value)" title="A data da partida aparece no jornal e acompanha o período da temporada." value="${nextMatchDate}" ${bounds.min?`min="${bounds.min}" max="${bounds.max}"`:''} required></label><small>${bounds.min?`${bounds.start} – ${bounds.end}`:''}</small></div><p id="dateErr" class="stage-error" role="alert"></p>
-   <p class="rule" id="rl"></p><p id="stageErr" class="stage-error" role="alert"></p>
+   <p class="rule" id="rl"></p><p id="stageErr" class="stage-error" role="alert"></p>${!lu?'<p class="sub stage-error">Registro de atuações desligado: os jogadores, gols e assistências desta partida não serão calculados automaticamente. Ative em Configurações &gt; Partidas.</p>':''}
    <div class="vs" id="vsbox">
     <div class="tm" id="tmMe"><span class="lbl"></span><div class="av">${avMe()}</div><div class="nm">${esc(S.club)}</div></div>
     <div class="scs"><div class="sbx"><input class="scb" type="number" name="sl" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da esquerda"><span class="xx">×</span><input class="scb" type="number" name="sr" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da direita"></div><button type="button" class="swapb" onclick="swapSides()">${ico('transf')} Trocar</button></div>
@@ -2823,6 +2823,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 </script>
 </body>
 </html>
+
+
+
 
 
 

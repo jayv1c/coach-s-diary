@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.36.5
+DIÁRIO DO TÉCNICO — VERSÃO 1.36.6
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.36.6: IDs de novos jogadores conferem os já existentes em todas as temporadas, evitando colisões após restauração/importação; quando o registro de atuações por partida estiver desligado, o formulário informa que os números não serão calculados automaticamente.
 - Versão 1.36.5: Calendário para celular: quadrados mais compactos, fase alinhada no topo sem fundo fosco, escudos e indicadores menores.
 - Versão 1.36.4: Cartões de partidas no celular ajustados para nomes longos: escudos e placar mantêm posições próprias, e os nomes são cortados com reticências sem se sobrepor.
 - Versão 1.36.3: Registro de partida: o envio padrão do formulário é cancelado desde o início e erros ao gerar notícias ou atualizar o calendário deixam de interromper o salvamento da partida.
@@ -125,6 +126,7 @@ Como funciona: ao abrir o app e depois de alterações, ele sincroniza sozinho (
 ATUALIZAÇÃO v1.16.0+ (INDEXEDDB & RESTAURAÇÃO POR TEXTO):
 - Escudos e imagens personalizadas são armazenados no IndexedDB nativo do navegador, eliminando o limite de 5 MB do localStorage.
 - Caixa de texto direta para restauração de backups (.json): permite colar o código diretamente no app caso o seletor de arquivos apresente limitações no aparelho. Ela continua disponível em Configurações > Backup dos dados.
+
 
 
 

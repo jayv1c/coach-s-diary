@@ -583,7 +583,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.36.6';
+const APP_VERSION='1.36.7';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -1322,7 +1322,7 @@ function vJornal(){
 }
 function editionOf(key){return buildEditions().find(e=>e.news.some(n=>n.key===key))}
 function hlNew(item){
-  if(mode==='off'||item.kind==='interview')return;
+  const mode=IX.hlMode||'destaques';if(mode==='off'||item.kind==='interview')return;
   const big=item.kind==='champion';if(mode==='destaques'&&(item.importance||0)<75&&!big)return;
   IX.hlUnread=(IX.hlUnread||[]).concat(item.key).slice(-20);saveIx();HLQ.push(item);clearTimeout(hlTimer);hlTimer=setTimeout(showHl,450);
 }
@@ -1673,7 +1673,7 @@ function compTitlePoints(comp){const n=norm(comp);if(/champions league|copa libe
 function seasonChampions(season){const d=S.data[season];if(!d)return[];const out=new Map();(d.res||[]).forEach(r=>{if(r.r==='Campeão')out.set(norm(r.c),{competition:r.c,club:S.club,season})});(d.champs||[]).forEach(r=>{if(r&&r.competition&&r.club)out.set(norm(r.competition),{competition:r.competition,club:r.club,season,vice:r.vice||''})});return[...out.values()]}
 function allChampions(){return S.order.flatMap(seasonChampions)}
 function rankPosition(name){const row=clubRankRows().find(x=>norm(x.name)===norm(name));return row?row.rank:0}
-function addNews(season,item){const d=S.data[season];if(!d||season!==S.cur)return;d.news=Array.isArray(d.news)?d.news:[];const i=d.news.findIndex(x=>x.key===item.key);const value={createdAt:Date.now(),season,...item};if(i>=0)d.news[i]=value;else{d.news.unshift(value);if(!NEWS_QUIET&&!QUIET_CH)hlNew(value);if(typeof sub!=="undefined"&&sub.home==="n")sub.newsPage=0}}
+function addNews(season,item){const d=S.data[season];if(!d||season!==S.cur)return;d.news=Array.isArray(d.news)?d.news:[];const i=d.news.findIndex(x=>x.key===item.key);const value={createdAt:Date.now(),season,...item};if(i>=0)d.news[i]=value;else{d.news.unshift(value);if(!NEWS_QUIET&&!QUIET_CH){try{hlNew(value)}catch(e){console.error('Falha ao mostrar o aviso do Jornal',e)}}if(typeof sub!=="undefined"&&sub.home==="n")sub.newsPage=0}}
 function maybeMatchNews(match,season){
   const d=S.data[season];if(!d||!match)return;
   if(!match.id)match.id=`m-${season}-${Math.max(0,d.m.indexOf(match))}`;

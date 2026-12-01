@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.36.7
+DIÁRIO DO TÉCNICO — VERSÃO 1.36.8
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.36.8: as partidas registradas passam a ser a fonte dos números do jogador. Antes, ao lançar à mão jogos, gols e assistências em Histórico > Por competição, esse valor substituía as partidas e travava o jogador: partidas novas eram gravadas, mas não entravam no elenco nem nos históricos. Agora o lançamento manual só vale enquanto o jogador não tem partidas registradas naquela competição; havendo partidas, valem as partidas (nada é somado em dobro). Vale para o Elenco, a Central do elenco, o Histórico geral, o Por competição e as Estatísticas, em todas as temporadas, e nenhum dado digitado é apagado.
 - Versão 1.36.7: correção grave no salvamento de partidas. Ao editar uma partida já registrada (atuação de jogador, adversário, data, competição, fase, placar) ou marcar quem atuou, o app dava o erro "mode is not defined" (sobra do seletor Avisos do Jornal, removido na 1.36.2) antes de gravar, e a alteração se perdia ao fechar o app. Agora o aviso do Jornal usa o modo padrão (só destaques) e, mesmo que algo falhe no Jornal, a partida é sempre gravada.
 - Versão 1.36.6: IDs de novos jogadores conferem os já existentes em todas as temporadas, evitando colisões após restauração/importação; quando o registro de atuações por partida estiver desligado, o formulário informa que os números não serão calculados automaticamente.
 - Versão 1.36.5: Calendário para celular: quadrados mais compactos, fase alinhada no topo sem fundo fosco, escudos e indicadores menores.

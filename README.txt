@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.36.8
+DIÁRIO DO TÉCNICO — VERSÃO 1.36.9
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.36.9: os números acertados à mão em Histórico > Por competição agora somam com as partidas registradas, em vez de travar o jogador. O que você digita vira o total do momento e é guardado como um ajuste; partidas registradas depois continuam entrando por cima, e ao apagar uma partida os dados dela saem do Elenco, dos históricos e das estatísticas. Os lançamentos antigos são convertidos uma vez, sem mudar o que aparece na tela. O pontinho ao lado do nome foi removido. Esta versão desfaz a regra da 1.36.8 (partidas valerem no lugar do que foi digitado).
 - Versão 1.36.8: as partidas registradas passam a ser a fonte dos números do jogador. Antes, ao lançar à mão jogos, gols e assistências em Histórico > Por competição, esse valor substituía as partidas e travava o jogador: partidas novas eram gravadas, mas não entravam no elenco nem nos históricos. Agora o lançamento manual só vale enquanto o jogador não tem partidas registradas naquela competição; havendo partidas, valem as partidas (nada é somado em dobro). Vale para o Elenco, a Central do elenco, o Histórico geral, o Por competição e as Estatísticas, em todas as temporadas, e nenhum dado digitado é apagado.
 - Versão 1.36.7: correção grave no salvamento de partidas. Ao editar uma partida já registrada (atuação de jogador, adversário, data, competição, fase, placar) ou marcar quem atuou, o app dava o erro "mode is not defined" (sobra do seletor Avisos do Jornal, removido na 1.36.2) antes de gravar, e a alteração se perdia ao fechar o app. Agora o aviso do Jornal usa o modo padrão (só destaques) e, mesmo que algo falhe no Jornal, a partida é sempre gravada.
 - Versão 1.36.6: IDs de novos jogadores conferem os já existentes em todas as temporadas, evitando colisões após restauração/importação; quando o registro de atuações por partida estiver desligado, o formulário informa que os números não serão calculados automaticamente.
@@ -68,7 +69,7 @@ RECURSOS DESTA VERSÃO
 - Calendário: a semana começa no domingo, cada competição tem um fundo suave de cor própria e há uma legenda das cores embaixo do calendário.
 - Registro de partida, dados do jogador: o 0 de gols, assistências e cartões agora é só uma dica apagada (não precisa apagar nem confirmar; se não preencher, vale 0). Na nota o ponto entra sozinho depois do primeiro número (65 vira 6.5); começando com 1 vale 10. A nota mínima aceita é 3.
 - Registro de partida, fases de copa: ao registrar a primeira fase de uma copa, as fases anteriores ficam bloqueadas e a próxima já vem sugerida. Ao ser eliminado (derrota, agregado perdido ou pênaltis), as fases seguintes ficam bloqueadas; se você apagar o jogo, elas voltam.
-- Estatísticas > Histórico: novo menu Por competição, com jogos, gols, assistências e G+A de cada jogador por competição, por temporada ou somando todas. Em uma temporada, o ✎ permite lançar os números à mão; o valor lançado substitui o das partidas e entra nos totais do jogador. "Voltar ao automático" desfaz.
+- Estatísticas > Histórico: novo menu Por competição, com jogos, gols, assistências e G+A de cada jogador por competição, por temporada ou somando todas. Em uma temporada, o ✎ permite acertar os números à mão; o que você digitar vira o total do momento e as partidas registradas depois continuam somando por cima. "Voltar ao automático" remove o acerto.
 - Ranking com pontos para vice e coluna de reputação; no registro de partida aparece favorito, azarão ou equilibrado; em Estatísticas há o desempenho por nível do adversário; o Jornal cita carrasco e azarão.
 - Calendário mensal em Partidas: toque no dia para abrir uma janela e marcar os jogos; cada dia mostra o escudo do adversário, V/E/D e C/F (casa ou fora); use Registrar para preencher a partida.
 - Balanço da temporada (edição especial): aparece ao fechar a temporada e pelo botão Balanço em Estatísticas > Temporadas. Mostra campanha, competições, artilheiro, assistências, craque, time da temporada (4-3-3 pelas notas), mercado e momentos. É calculado a partir dos dados, sem guardar notícias, e pode ser salvo ou compartilhado como imagem.

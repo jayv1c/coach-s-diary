@@ -583,7 +583,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.37.0';
+const APP_VERSION='1.37.1';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -804,7 +804,7 @@ function updStageCore(){
   const submit=f.querySelector('button[type="submit"]');if(submit)submit.disabled=nd===undefined;
 }
 
-const selectedLineup=c=>{const L=LX(c),P=D().p.filter(p=>L[p.k]).sort(posCmp);return P.length?P.map(p=>{const x=L[p.k],rating=x.n===''||x.n==null?'—':(+x.n).toFixed(1);return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p)?' <span class="cap" title="Capitão">C</span>':''}${mvpKeys({pl:LX(c)}).has(String(p.k))?' <span class="mv">★ MVP</span>':''}</b><div class="sub">${posBadge(p.pos)} · ${x.g||0} G · ${x.a||0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div><button type="button" class="sm" onclick="openPlayerStats('${c}',${p.k})">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" onclick="removeMatchPlayer('${c}',${p.k})">✕</button></div>`}).join(''):'<p class="sub">Nenhum jogador selecionado.</p>'};
+const selectedLineup=c=>{const L=LX(c),P=D().p.filter(p=>L[p.k]).sort(posCmp);return P.length?P.map(p=>{const x=L[p.k],rating=x.n===''||x.n==null?'—':(+x.n).toFixed(1),sb=c==='n'?FIFA_SUB[p.k]:'',sbTag=sb==='in'?' <span style="color:var(--win);font-size:.78rem;font-weight:700">↗ Entrou</span>':sb==='out'?' <span style="color:var(--loss);font-size:.78rem;font-weight:700">↙ Saiu</span>':'',minBox=sb?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:.8rem" title="Minutos jogados"><input type="number" min="1" max="120" value="${x.min||dMin(c)}" onchange="fifaSetMin('${c}',${p.k},this.value)" style="width:54px;padding:3px 5px;text-align:center">min</label>`:'';return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p)?' <span class="cap" title="Capitão">C</span>':''}${mvpKeys({pl:LX(c)}).has(String(p.k))?' <span class="mv">★ MVP</span>':''}${sbTag}</b><div class="sub">${posBadge(p.pos)} · ${x.g||0} G · ${x.a||0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div>${minBox}<button type="button" class="sm" onclick="openPlayerStats('${c}',${p.k})">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" onclick="removeMatchPlayer('${c}',${p.k})">✕</button></div>`}).join(''):'<p class="sub">Nenhum jogador selecionado.</p>'};
 const lineupBox=c=>`<div class="player-picker"><label for="player-search-${c}">Pesquisar jogador do elenco</label><input id="player-search-${c}" type="search" placeholder="Digite o nome do jogador..." autocomplete="off" oninput="searchMatchPlayers('${c}',this.value)"><div id="player-results-${c}" class="player-results"><p class="sub">Comece a digitar para encontrar um jogador.</p></div><div class="picked-list"><h3>Jogadores selecionados</h3><div id="picked-${c}">${selectedLineup(c)}</div></div></div>`;
 function searchMatchPlayers(c,q){const box=document.getElementById('player-results-'+c);if(!box)return;const term=norm(q.trim());if(!term){box.innerHTML='<p class="sub">Comece a digitar para encontrar um jogador.</p>';return}const L=LX(c),players=D().p.filter(p=>!p.out||L[p.k]).filter(p=>norm(p.n).includes(term)).sort(posCmp);box.innerHTML=players.length?players.map(p=>`<button type="button" class="player-result" onclick="openPlayerStats('${c}',${p.k})"><span>${esc(p.n)}<small>${posBadge(p.pos)} ${esc(p.pos||'')}</small></span><b>${L[p.k]?'Editar':'Selecionar'} ›</b></button>`).join(''):'<p class="sub">Nenhum jogador encontrado no elenco.</p>'}
 function stp(b,d){const i=b.parentNode.querySelector('input');if(!i)return;const mn=i.min!==''?+i.min:0,mx=i.max!==''?+i.max:Infinity;let v=(parseInt(i.value,10)||0)+d;v=Math.max(mn,Math.min(mx,v));i.value=v?String(v):'';i.dispatchEvent(new Event('input',{bubbles:true}))}
@@ -2350,7 +2350,7 @@ function vPartidasBase(){
     <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" onclick="pickAdv()" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
    </div>
    <p class="rule err" id="vserr" role="alert"></p><p class="rule" id="fav"></p><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET?'checked':''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
-   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">ou cole o print com <b>Ctrl+V</b> (tela Desempenho Individual)</span><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
+   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">ou cole o print com <b>Ctrl+V</b> (tela Desempenho Individual)</span><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
    <p class="rule" id="ret"></p>
    ${lu?`<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>`:''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`:'<p class="empty">Adicione ao menos um campeonato acima para registrar partidas.</p>'}
@@ -2682,7 +2682,7 @@ function add(k,f,event){
   const o=Object.fromEntries(new FormData(f)),d=D();
   if(k==='m'&&!validMatchDate(o.date,S.cur)){const er=document.getElementById('dateErr');if(er)er.textContent='A data precisa estar dentro da temporada.';return false}
   if(k==='m'&&hasDuplicateMatch(o.c,o.ph)){const er=document.getElementById('stageErr');if(er)er.textContent='Já existe uma partida desta competição registrada nessa rodada/fase.';return false}
-  if(k==='m'){if(!(o.adv||'').trim()){const er=document.getElementById('vserr');if(er)er.textContent='Escolha o adversário: toque no círculo com +.';return false}const away=o.away==='1',sl=+o.sl||0,sr=+o.sr||0,m={id:'m-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:o.date,adv:o.adv.trim(),loc:isNeutro(o.ph)?'Neutro':(away?'Fora':'Casa'),gp:away?sr:sl,gc:away?sl:sr,c:(o.c||'').trim(),ph:o.ph||'',pg:pn(o.pg),pc:pn(o.pc),et:o.et?1:0,pl:draft};d.m.push(m);try{maybeMatchNews(m,S.cur)}catch(err){console.error('Falha ao gerar notícia da partida',err)}try{calDone(m,f)}catch(err){console.error('Falha ao atualizar calendário',err)}draft={};FL=()=>document.querySelector('[data-mi="'+(D().m.length-1)+'"]')}
+  if(k==='m'){if(!(o.adv||'').trim()){const er=document.getElementById('vserr');if(er)er.textContent='Escolha o adversário: toque no círculo com +.';return false}const away=o.away==='1',sl=+o.sl||0,sr=+o.sr||0,m={id:'m-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),date:o.date,adv:o.adv.trim(),loc:isNeutro(o.ph)?'Neutro':(away?'Fora':'Casa'),gp:away?sr:sl,gc:away?sl:sr,c:(o.c||'').trim(),ph:o.ph||'',pg:pn(o.pg),pc:pn(o.pc),et:o.et?1:0,pl:draft};d.m.push(m);try{maybeMatchNews(m,S.cur)}catch(err){console.error('Falha ao gerar notícia da partida',err)}try{calDone(m,f)}catch(err){console.error('Falha ao atualizar calendário',err)}draft={};FIFA_SUB={};FIFA_MISS=[];FL=()=>document.querySelector('[data-mi="'+(D().m.length-1)+'"]')}
   if(k==='p'){const b={};[['sj','j'],['sg','g'],['sa','a'],['sy','y'],['sr','r']].forEach(([x,f])=>{if(+o[x])b[f]=+o[x]});if(o.sn!==undefined&&o.sn!=='')b.n=+o.sn;const np={n:o.n.trim(),nr:+o.nr||0,nat:(o.nat||'').trim(),pos:o.pos,id:+o.id||0,ov:+o.ov||0,foot:o.foot,k:nk()};if(Object.keys(b).length)np.base=b;if(o.sit==='in'||o.sit==='out'){np.emp=empMk(o.sit,o,o.ecl);if(o.sit==='out')np.out='empout'}d.p.push(np)}
   if(k==='r'&&o.c.trim()){const c=o.c.trim(),r=(o.r||'').trim(),x=d.res.find(y=>y.c===c);if(x){if(r){x.r=r;delete x.auto}}else d.res.push({c,r});if(norm(r)==='campeao')upsertChampion(S.cur,c,S.club);else d.champs=(d.champs||[]).filter(y=>!(norm(y.competition)===norm(c)&&norm(y.club)===norm(S.club)))}
   if(k==='t'){const inn=o.tipo==='compra'||o.tipo==='empin';let nm,pk,player;
@@ -2829,15 +2829,53 @@ function fifaScore(fifaNome,appNome){
   const last=atS.slice(-1)[0]||'',d=fifaLev(sob,last),r=1-d/Math.max(sob.length,last.length);
   return r>=0.8?60+bonus:0;
 }
+const fifaKey=s=>fifaTok(s).join('');
 function fifaPair(jog){
-  const elenco=D().p.filter(p=>!p.out),pares=[];
-  jog.forEach((j,i)=>elenco.forEach(p=>{const s=fifaScore(j.nome,p.n);if(s>=60)pares.push({i,p,s})}));
-  pares.sort((a,b)=>b.s-a.s);
+  const elenco=D().p.filter(p=>!p.out),saved=(S&&S.fifaMap)||{},pares=[];
   const usadoJ=new Set(),usadoP=new Set(),map=new Map();
+  jog.forEach((j,i)=>{
+    const pk=saved[fifaKey(j.nome)];
+    const p=pk!=null&&elenco.find(x=>String(x.k)===String(pk));
+    if(p&&!usadoP.has(p.k)){usadoJ.add(i);usadoP.add(p.k);map.set(i,p)}
+  });
+  jog.forEach((j,i)=>{if(usadoJ.has(i))return;elenco.forEach(p=>{if(usadoP.has(p.k))return;const s=fifaScore(j.nome,p.n);if(s>=60)pares.push({i,p,s})})});
+  pares.sort((a,b)=>b.s-a.s);
   pares.forEach(x=>{if(usadoJ.has(x.i)||usadoP.has(x.p.k))return;usadoJ.add(x.i);usadoP.add(x.p.k);map.set(x.i,x.p)});
   return map;
 }
-let FIFA_WORKER=null,FIFA_BUSY=false;
+let FIFA_WORKER=null,FIFA_BUSY=false,FIFA_SUB={},FIFA_MISS=[];
+function fifaBind(idx,pk){
+  const j=FIFA_MISS[idx];if(!j||!pk)return;
+  const p=D().p.find(x=>String(x.k)===String(pk));if(!p)return;
+  S.fifaMap=S.fifaMap||{};S.fifaMap[fifaKey(j.nome)]=p.k;save();
+  const L=LX('n'),o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
+  L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};
+  if(j.sub)FIFA_SUB[p.k]=j.sub;else delete FIFA_SUB[p.k];
+  FIFA_MISS.splice(idx,1);
+  const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;
+  if(document.getElementById('picked-n'))refreshPicked('n');
+  fifaRenderMiss();
+}
+function fifaRenderMiss(){
+  const box=document.getElementById('fifa-print-miss');if(!box)return;
+  if(!FIFA_MISS.length){box.innerHTML='';return}
+  const opts=D().p.filter(p=>!p.out).sort(posCmp).map(p=>`<option value="${p.k}">${esc(p.n)} (${esc(p.pos||'')})</option>`).join('');
+  box.innerHTML=FIFA_MISS.map((j,idx)=>`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="sub" style="color:var(--loss)">Não achei <b>${esc(j.nome)}</b> (nota ${j.nota.toFixed(1)}):</span><select onchange="fifaBind(${idx},this.value)" style="max-width:210px;padding:3px 6px"><option value="">Vincular ao jogador…</option>${opts}</select></div>`).join('');
+}
+function fifaSetMin(c,k,v){const L=LX(c);if(!L[k])return;const m=Math.min(120,Math.max(1,Math.round(+v)||dMin(c)));L[k].min=m}
+function fifaDetectSubs(ctx,W,H,y0Base,hBase){
+  const sx=W/1024,sy=H/575,x0=Math.floor(204*sx),w=Math.max(4,Math.floor(20*sx)),nx=Math.floor(104*sx),nw=Math.max(8,Math.floor(90*sx)),out=[];
+  for(let i=0;i<12;i++){
+    const y0=Math.floor((y0Base+i*hBase+2)*sy),h=Math.max(4,Math.floor((hBase-4)*sy));
+    const d=ctx.getImageData(x0,y0,w,h).data;let seta=0;
+    for(let k=0;k<d.length;k+=4){const r=d[k],g=d[k+1],b=d[k+2];if((g>135&&r<110&&b<110)||(r>150&&g<100&&b<100))seta++}
+    if(seta<5){out.push('');continue}
+    const nd=ctx.getImageData(nx,y0,nw,h).data;let br=0;
+    for(let k=0;k<nd.length;k+=4)if(Math.max(nd[k],nd[k+1],nd[k+2])>195)br++;
+    out.push(br/(nd.length/4)<0.015?'out':'in');
+  }
+  return out;
+}
 function fifaMsg(txt,err){const el=document.getElementById('fifa-print-msg');if(el){el.textContent=txt||'';el.style.color=err?'var(--loss)':''}}
 function fifaLoadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('Sem internet para carregar o leitor de imagem.'));document.head.appendChild(sc)})}
 async function fifaWorker(){
@@ -2883,10 +2921,15 @@ function fifaPrepCol(srcCanvas,W,H,x0r,x1r,y0Base,hBase){
 }
 async function fifaReadCol(worker,prep,whitelist){
   await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:whitelist||''});
-  const res=await worker.recognize(prep.canvas);
+  const res=await worker.recognize(prep.canvas,{},{blocks:true});
   const out=Array(prep.N).fill('');
-  const lines=(res.data&&res.data.lines)||[];
-  lines.forEach(ln=>{
+  const d=res&&res.data||{};
+  let items=d.lines;
+  if((!items||!items.length)&&d.blocks){
+    items=[];d.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>items.push(l))));
+  }
+  if((!items||!items.length)&&d.words)items=d.words;
+  (items||[]).forEach(ln=>{
     const txt=(ln.text||'').trim();if(!txt||!ln.bbox)return;
     const idx=Math.floor(((ln.bbox.y0+ln.bbox.y1)/2)/prep.passo);
     if(idx>=0&&idx<prep.N)out[idx]=(out[idx]+' '+txt).trim();
@@ -2909,32 +2952,38 @@ async function fifaReadPrint(file){
     const bmp=await createImageBitmap(file);
     const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
     const ctx=cv.getContext('2d');ctx.drawImage(bmp,0,0);if(bmp.close)bmp.close();
+    if(cv.width/Math.max(1,cv.height)<1.45){fifaMsg('Tire o print da tela inteira do jogo (Print Screen), sem recortar só a tabela.',true);FIFA_BUSY=false;return}
     const dy=fifaFindTitleDy(ctx,cv.width,cv.height);
-    if(dy==null){fifaMsg('Não achei a tela "Desempenho Individual" nesse print.',true);FIFA_BUSY=false;return}
+    if(dy==null){fifaMsg('Não achei a tela "Desempenho Individual" nesse print ('+cv.width+'x'+cv.height+').',true);FIFA_BUSY=false;return}
     const escY=(575-Math.max(0,dy))/575,y0Base=188*escY+dy,hBase=26.2*escY;
     const w=await fifaWorker();
-    const nomes=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,98,206,y0Base,hBase),'');
+    const nomes=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,102,206,y0Base,hBase),'');
     const notas=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,222,264,y0Base,hBase),'0123456789.,ND/A');
     const gols=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,266,294,y0Base,hBase),'0123456789');
     const assts=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,302,338,y0Base,hBase),'0123456789');
+    const subs=fifaDetectSubs(ctx,cv.width,cv.height,y0Base,hBase);
     const jog=[];
     for(let i=0;i<12;i++){
       const nome=nomes[i].replace(/^[\s|._-]+|[\s|._-]+$/g,'');
       if(nome.length<2)continue;
-      jog.push({nome,nota:fifaParseNota(notas[i]),g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i])});
+      jog.push({nome,nota:fifaParseNota(notas[i]),g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i]),sub:subs[i]||''});
     }
     const map=fifaPair(jog);
-    if(!map.size){fifaMsg('Li '+jog.length+' linhas, mas nenhum nome bateu com o elenco de '+S.club+'.',true);FIFA_BUSY=false;return}
-    const L=LX('n'),fora=[];let n=0;
+    const L=LX('n');FIFA_MISS=[];let n=0;
     jog.forEach((j,i)=>{
-      const p=map.get(i);if(!p){if(j.nota!=null)fora.push(j.nome);return}
+      const p=map.get(i);
+      if(!p){if(j.nota!=null)FIFA_MISS.push(j);return}
       if(j.nota==null)return;
       const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
-      L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};n++;
+      L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};
+      if(j.sub)FIFA_SUB[p.k]=j.sub;else delete FIFA_SUB[p.k];
+      n++;
     });
-    const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;
-    if(document.getElementById('picked-n'))refreshPicked('n');
-    fifaMsg('✅ '+n+' jogadores preenchidos!'+(fora.length?' Não achados no elenco: '+fora.join(', '):' Confira abaixo e salve.'));
+    if(n){const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;if(document.getElementById('picked-n'))refreshPicked('n')}
+    fifaRenderMiss();
+    if(!n&&!FIFA_MISS.length)fifaMsg('Li 0 linhas ('+cv.width+'x'+cv.height+').',true);
+    else if(!n)fifaMsg('Nenhum nome bateu direto com '+S.club+'. Vincule abaixo uma vez só:',true);
+    else fifaMsg('✅ '+n+' jogadores preenchidos!'+(FIFA_MISS.length?' Vincule os que faltaram abaixo:':' Confira abaixo e salve.'));
   }catch(e){fifaMsg('Erro ao ler o print: '+(e&&e.message||e),true)}
   FIFA_BUSY=false;
 }

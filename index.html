@@ -1363,7 +1363,7 @@ async function downloadBk(){
 }
 function restoreFile(file){if(!file)return;const rd=new FileReader();rd.onerror=()=>{bkm='Não foi possível ler o arquivo de backup.';render()};rd.onload=()=>restoreText(String(rd.result||''));rd.readAsText(file)}
 function restoreText(text){const box=document.getElementById('bk');if(box)box.value=text;return prepareRestore(text)}
-function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${matchBox()}${fifaBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
+function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
 function assetClubNames(){
  const names=new Set([...Object.keys(CLUB_BADGES),...(CLUB_DB.clubs||[]),...(S.assetClubs||[]),String(S.nome||S.club||'').trim()].filter(Boolean));
  S.order.forEach(se=>S.data[se].m.forEach(m=>{if(m.adv)names.add(String(m.adv).trim())}));
@@ -2350,7 +2350,7 @@ function vPartidasBase(){
     <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" onclick="pickAdv()" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
    </div>
    <p class="rule err" id="vserr" role="alert"></p><p class="rule" id="fav"></p><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET?'checked':''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
-   <details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
+   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">ou cole o print com <b>Ctrl+V</b> (tela Desempenho Individual)</span><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
    <p class="rule" id="ret"></p>
    ${lu?`<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>`:''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`:'<p class="empty">Adicione ao menos um campeonato acima para registrar partidas.</p>'}
@@ -2812,16 +2812,11 @@ document.addEventListener('visibilitychange',()=>{if(!cloudIn()||IX.cloudAuto===
 
 function fabSync(){let b=document.getElementById('fab');let on=true;try{on=localStorage.getItem('fab')!=='0'}catch(e){}if(!on||MENU||tab==='partidas'){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='fab';b.className='fab';b.type='button';b.setAttribute('aria-label','Registrar partida');b.textContent='＋ Partida';b.onclick=()=>{tab='partidas';sub.pm='r';fo.m=true;render();window.scrollTo(0,0)};document.body.appendChild(b)}}
 (function(){const r0=render;render=function(){r0.apply(this,arguments);try{fabSync()}catch(e){}}})();
-// ===== Captura automática do FIFA 22 =====
-// O programa captura-fifa/captura.py lê a tela "Desempenho do jogador" do jogo e
-// deixa o resultado em http://127.0.0.1:8765/ultima. Aqui o app busca esse resultado
-// e preenche as atuações (jogou, nota, gols e assistências) do registro de partida.
-const FIFA_URL='http://127.0.0.1:8765/ultima';
-const FIFA={timer:null,ok:null,last:null,cur:null,busy:false};
-const fifaOn=()=>IX.fifaAuto===true;
+// ===== Leitura de print do FIFA 22 direto no navegador =====
+// Lê a tela "Desempenho Individual" / "Player Performance" a partir de um print
+// colado (Ctrl+V), arrastado ou escolhido pelo botão — sem instalar nada.
 const fifaTok=s=>norm(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 function fifaLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-// Nota de 0 a 100 de quanto o nome do FIFA ("K. Mbappé") parece o nome do elenco ("Kylian Mbappé").
 function fifaScore(fifaNome,appNome){
   const ft=fifaTok(fifaNome),at=fifaTok(appNome);if(!ft.length||!at.length)return 0;
   const ini=ft.length>1&&ft[0].length===1?ft[0]:'',sob=(ini?ft.slice(1):ft).filter(t=>t!=='jr'&&t!=='junior').join(''),full=at.join(''),atS=at.filter(t=>t!=='jr'&&t!=='junior');
@@ -2834,7 +2829,6 @@ function fifaScore(fifaNome,appNome){
   const last=atS.slice(-1)[0]||'',d=fifaLev(sob,last),r=1-d/Math.max(sob.length,last.length);
   return r>=0.8?60+bonus:0;
 }
-// Liga cada jogador do FIFA a um jogador do elenco (cada um só uma vez).
 function fifaPair(jog){
   const elenco=D().p.filter(p=>!p.out),pares=[];
   jog.forEach((j,i)=>elenco.forEach(p=>{const s=fifaScore(j.nome,p.n);if(s>=60)pares.push({i,p,s})}));
@@ -2843,50 +2837,113 @@ function fifaPair(jog){
   pares.forEach(x=>{if(usadoJ.has(x.i)||usadoP.has(x.p.k))return;usadoJ.add(x.i);usadoP.add(x.p.k);map.set(x.i,x.p)});
   return map;
 }
-// Escolhe o time da captura que é o seu (o que tem mais nomes do seu elenco).
-function fifaTeam(cap){let best=null;(cap.times||[]).forEach(t=>{const m=fifaPair(t.jogadores||[]);if(!best||m.size>best.map.size)best={t,map:m}});return best}
-function fifaApply(cap,manual){
-  if(!S||!D())return;
-  const b=fifaTeam(cap);
-  if(!b||b.map.size<3){if(manual)fifaToast('A captura não bate com o elenco desta carreira.');return}
-  const L=LX('n'),fora=[];let n=0;
-  b.t.jogadores.forEach((j,i)=>{
-    const p=b.map.get(i);
-    if(!p){if(j.nota!=null)fora.push(j.nome);return}
-    if(j.nota==null){delete L[p.k];return}  // N/A: não entrou em campo
-    const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
-    L[p.k]={...o,g:Math.max(0,+j.g||0),a:Math.max(0,+j.a||0),n:Math.min(10,Math.max(NOTA_MIN,Math.round(j.nota*10)/10))};n++;
+let FIFA_WORKER=null,FIFA_BUSY=false;
+function fifaMsg(txt,err){const el=document.getElementById('fifa-print-msg');if(el){el.textContent=txt||'';el.style.color=err?'var(--loss)':''}}
+function fifaLoadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('Sem internet para carregar o leitor de imagem.'));document.head.appendChild(sc)})}
+async function fifaWorker(){
+  if(FIFA_WORKER)return FIFA_WORKER;
+  await fifaLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  FIFA_WORKER=await Tesseract.createWorker('eng',1,{});
+  return FIFA_WORKER;
+}
+function fifaFindTitleDy(ctx,W,H){
+  const sx=W/1024,sy=H/575,x0=Math.floor(20*sx),y0=Math.floor(20*sy),w=Math.max(1,Math.floor(300*sx)),h=Math.max(1,Math.floor(75*sy));
+  const d=ctx.getImageData(x0,y0,w,h).data;
+  let minY=1e9,maxY=-1;
+  for(let y=0;y<h;y++){
+    let verdes=0;
+    for(let x=0;x<w;x++){const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2];if(g>170&&r>120&&b<110&&(g-b)>90)verdes++}
+    if(verdes/w>0.03){if(y<minY)minY=y;maxY=y}
+  }
+  if(maxY<0)return null;
+  return (minY+maxY)/2/sy+20-44;
+}
+function fifaPrepCol(srcCanvas,W,H,x0r,x1r,y0Base,hBase){
+  const sx=W/1024,sy=H/575,esc=3,N=12;
+  const cw=Math.max(1,Math.round((x1r-x0r)*sx)*esc),ch=Math.max(1,Math.round((hBase-4)*sy)*esc),passo=ch*2;
+  const out=document.createElement('canvas');out.width=cw+40;out.height=passo*N+ch;
+  const octx=out.getContext('2d');octx.fillStyle='#fff';octx.fillRect(0,0,out.width,out.height);
+  const tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;
+  const tctx=tmp.getContext('2d');tctx.imageSmoothingEnabled=true;tctx.imageSmoothingQuality='high';
+  for(let i=0;i<N;i++){
+    const sy0=(y0Base+i*hBase+2)*sy,sh=(hBase-4)*sy;
+    tctx.drawImage(srcCanvas,x0r*sx,sy0,(x1r-x0r)*sx,sh,0,0,cw,ch);
+    const img=tctx.getImageData(0,0,cw,ch),d=img.data,n=cw*ch,vals=new Uint8Array(n);
+    let maxV=0;
+    for(let k=0;k<n;k++){const v=Math.max(d[k*4],d[k*4+1],d[k*4+2]);vals[k]=v;if(v>maxV)maxV=v}
+    const s=Uint8Array.from(vals).sort(),med=s[n>>1],inv=med>128;
+    const med2=inv?255-med:med;
+    let max2=0;if(inv){for(let k=0;k<n;k++){const v=255-vals[k];vals[k]=v;if(v>max2)max2=v}}else max2=maxV;
+    const lim=Math.max(70,(max2+med2)>>1);
+    for(let k=0;k<n;k++){const c=vals[k]>lim?0:255;d[k*4]=c;d[k*4+1]=c;d[k*4+2]=c;d[k*4+3]=255}
+    tctx.putImageData(img,0,0);
+    octx.drawImage(tmp,20,i*passo+(ch>>1));
+  }
+  return {canvas:out,passo,N};
+}
+async function fifaReadCol(worker,prep,whitelist){
+  await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:whitelist||''});
+  const res=await worker.recognize(prep.canvas);
+  const out=Array(prep.N).fill('');
+  const lines=(res.data&&res.data.lines)||[];
+  lines.forEach(ln=>{
+    const txt=(ln.text||'').trim();if(!txt||!ln.bbox)return;
+    const idx=Math.floor(((ln.bbox.y0+ln.bbox.y1)/2)/prep.passo);
+    if(idx>=0&&idx<prep.N)out[idx]=(out[idx]+' '+txt).trim();
   });
-  FIFA.cur=cap.id;IX.fifaSeen=cap.id+'|'+(cap.atualizado||'');saveIx();
-  fo.m=true;
-  if(document.getElementById('picked-n'))refreshPicked('n');
-  fifaToast(n+' atuações do FIFA preenchidas no registro de partida'+(fora.length?' · fora do elenco: '+fora.join(', '):''),true);
-  if(tab==='config')render();
+  return out;
 }
-function fifaToast(t,open){document.querySelectorAll('.fifa-toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='hl-toast fifa-toast';el.innerHTML=`<div style="flex:1;min-width:0"><small>🎮 Captura do FIFA</small><b>${esc(t)}</b></div>${open?`<button type="button" class="chip2" onclick="fifaOpen();this.closest('.hl-toast').remove()">Abrir</button>`:''}<button type="button" class="chip2" aria-label="Fechar" onclick="this.closest('.hl-toast').remove()">×</button>`;document.body.appendChild(el);setTimeout(()=>el.remove(),15000)}
-function fifaOpen(){MENU=false;document.body.classList.remove('menu-on');tab='partidas';sub.pm='r';fo.m=true;render();window.scrollTo(0,0)}
-async function fifaPoll(manual){
-  if(FIFA.busy)return;FIFA.busy=true;
+function fifaParseNota(txt){
+  const t=String(txt||'').toUpperCase().replace(/,/g,'.');
+  if(t.includes('N')||t.includes('/'))return null;
+  const d=t.replace(/[^0-9]/g,'');if(!d)return null;
+  let v=d.length>=2?parseFloat(d.slice(0,-1)+'.'+d.slice(-1)):parseFloat(d);
+  if(v>10)v/=10;
+  return v>=3&&v<=10?Math.round(v*10)/10:null;
+}
+function fifaParseInt(txt){const m=String(txt||'').match(/\d+/);return m?+m[0]:0}
+async function fifaReadPrint(file){
+  if(FIFA_BUSY||!file)return;FIFA_BUSY=true;
+  fifaMsg('⏳ Lendo print do FIFA… (na primeira vez demora alguns segundos)');
   try{
-    const r=await fetch(FIFA_URL,{cache:'no-store'}),cap=await r.json(),was=FIFA.ok;FIFA.ok=true;FIFA.last=cap&&cap.id?cap:FIFA.last;
-    if(was!==true&&tab==='config')render();
-    if(cap&&cap.id&&S&&!MENU){
-      const key=cap.id+'|'+(cap.atualizado||'');
-      if(manual||(key!==IX.fifaSeen&&cap.id!==IX.fifaDone))fifaApply(cap,manual);
-    }else if(manual)fifaToast('O programa está ligado, mas ainda não capturou nenhuma partida.');
-  }catch(e){const was=FIFA.ok;FIFA.ok=false;if(was!==false&&tab==='config')render();if(manual)fifaToast('Programa de captura não encontrado. Abra o CapturaFIFA.exe no notebook.')}
-  FIFA.busy=false;
+    const bmp=await createImageBitmap(file);
+    const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+    const ctx=cv.getContext('2d');ctx.drawImage(bmp,0,0);if(bmp.close)bmp.close();
+    const dy=fifaFindTitleDy(ctx,cv.width,cv.height);
+    if(dy==null){fifaMsg('Não achei a tela "Desempenho Individual" nesse print.',true);FIFA_BUSY=false;return}
+    const escY=(575-Math.max(0,dy))/575,y0Base=188*escY+dy,hBase=26.2*escY;
+    const w=await fifaWorker();
+    const nomes=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,98,206,y0Base,hBase),'');
+    const notas=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,222,264,y0Base,hBase),'0123456789.,ND/A');
+    const gols=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,266,294,y0Base,hBase),'0123456789');
+    const assts=await fifaReadCol(w,fifaPrepCol(cv,cv.width,cv.height,302,338,y0Base,hBase),'0123456789');
+    const jog=[];
+    for(let i=0;i<12;i++){
+      const nome=nomes[i].replace(/^[\s|._-]+|[\s|._-]+$/g,'');
+      if(nome.length<2)continue;
+      jog.push({nome,nota:fifaParseNota(notas[i]),g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i])});
+    }
+    const map=fifaPair(jog);
+    if(!map.size){fifaMsg('Li '+jog.length+' linhas, mas nenhum nome bateu com o elenco de '+S.club+'.',true);FIFA_BUSY=false;return}
+    const L=LX('n'),fora=[];let n=0;
+    jog.forEach((j,i)=>{
+      const p=map.get(i);if(!p){if(j.nota!=null)fora.push(j.nome);return}
+      if(j.nota==null)return;
+      const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
+      L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};n++;
+    });
+    const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;
+    if(document.getElementById('picked-n'))refreshPicked('n');
+    fifaMsg('✅ '+n+' jogadores preenchidos!'+(fora.length?' Não achados no elenco: '+fora.join(', '):' Confira abaixo e salve.'));
+  }catch(e){fifaMsg('Erro ao ler o print: '+(e&&e.message||e),true)}
+  FIFA_BUSY=false;
 }
-function fifaStart(){clearInterval(FIFA.timer);FIFA.timer=null;if(!fifaOn())return;FIFA.timer=setInterval(()=>{fifaPoll(false)},4000);fifaPoll(false)}
-function fifaToggle(on){IX.fifaAuto=!!on;saveIx();fifaStart();render()}
-function fifaBox(){
-  const st=!fifaOn()?'':FIFA.ok===true?'<p class="sub" style="color:var(--win)">● Programa de captura conectado.</p>':FIFA.ok===false?'<p class="sub" style="color:var(--loss)">● Programa de captura não encontrado. Abra o <b>CapturaFIFA.exe</b> no notebook.</p>':'<p class="sub">Procurando o programa de captura…</p>';
-  const lc=FIFA.last?`<p class="sub">Última captura: ${esc(FIFA.last.atualizado||FIFA.last.quando||'')}</p>`:'';
-  return `<details class="bkd"><summary>Captura automática do FIFA</summary><p class="sub">Com o <b>CapturaFIFA.exe</b> aberto no notebook, ao chegar na tela <b>Desempenho do jogador</b> depois do jogo, as notas, gols e assistências entram sozinhas no registro de partida. Role a lista até o fim para pegar os reservas. Você só completa o placar e o adversário e salva.</p><label class="mn-skip"><input type="checkbox" ${fifaOn()?'checked':''} onchange="fifaToggle(this.checked)"><span>Ligar captura automática</span></label>${st}${lc}${fifaOn()?`<div class="backup-actions"><button type="button" class="chip2" onclick="fifaPoll(true)">Importar última captura agora</button></div>`:''}</details>`;
-}
-// Ao salvar a partida, aquela captura fica marcada como usada.
-(function(){const a0=add;add=function(k){const had=k==='m'&&FIFA.cur,r=a0.apply(this,arguments);if(had&&!Object.keys(draft).length){IX.fifaDone=FIFA.cur;FIFA.cur=null;saveIx()}return r}})();
-fifaStart();
+function fifaHandleFiles(files){if(files&&files[0])fifaReadPrint(files[0])}
+document.addEventListener('paste',e=>{
+  if(MENU||tab!=='partidas'||sub.pm==='e'||sub.pm==='c')return;
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(const it of items){if(it.type&&it.type.startsWith('image/')){const f=it.getAsFile();if(f){e.preventDefault();fo.m=true;if(!document.getElementById('mf'))render();setTimeout(()=>fifaReadPrint(f),50);return}}}
+});
 
 // Instalação PWA e cache offline do aplicativo.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

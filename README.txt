@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.38.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.39.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.39.0: leitura ao vivo pela câmera no registro de partida (botão "Ler pela câmera"). Aponte a câmera para a tabela de Desempenho Individual do FIFA encaixando NOME, NP, G e AST na moldura: o app reconhece os jogadores, notas, gols, assistências e substituições em tempo real, soma os reservas ao rolar a lista (com opção de Pausar/Continuar) e desliga a câmera ao concluir, sem tirar nem salvar foto nenhuma.
 - Versão 1.38.0: (1) Perfil do jogador reorganizado em 4 sub-abas: Histórico (totais da carreira e gráficos de evolução da nota e do overall), Por temporada (tabela com linha de Total, coluna DEF para goleiros e filtro para abrir os detalhes e conquistas de cada temporada), Melhores jogos (top 5 por nota com filtro por temporada) e Títulos (títulos com o clube enquanto esteve no elenco e prêmios individuais). (2) Jornal mensal renovado com visual moderno (no tema do app ou em modo Papel), manchetes variadas de balanço mensal, frase de fechamento, destaques individuais do mês (Craque, Em alta e Alerta), notas curtas da edição e termômetro da torcida.
 - Versão 1.37.1: leitor de print do FIFA 22 melhorado — identifica substituições (Entrou/Saiu) com caixinha rápida de minutos na lista, aprende apelidos de jogadores não encontrados no elenco e corrige leitura de nomes com troféu de Melhor em Campo.
 - Versão 1.37.0: leitura de print do FIFA 22 direto no registro de partida. Em Partidas > Registrar partida, clique em "Ler print do FIFA" ou cole com Ctrl+V o print da tela Desempenho Individual; o app preenche quem jogou, nota, gols e assistências automaticamente.

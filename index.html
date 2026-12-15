@@ -526,11 +526,65 @@ body.menu-on #top,body.menu-on #tabs{display:none}
 .pitch.mini{max-width:250px}.pitch.mini .slot{width:46px;pointer-events:none}.pitch.mini .slot i{width:22px;height:22px;font-size:9px;border-width:1.5px}.pitch.mini .slot b{font-size:8px;max-width:46px}.rem-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
 .pf-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin-left:6px;border-radius:50%;border:1.2px solid var(--line);background:transparent;color:var(--mute);vertical-align:middle;cursor:pointer}.pf-btn svg{width:13px;height:13px}
-.pf-c{max-height:88vh}.pf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pf-h h3{margin:0}
+.pf-c{max-height:88vh;max-width:580px}.pf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pf-h h3{margin:0}
+.pf-tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none}.pf-tabs::-webkit-scrollbar{display:none}
+.pf-tab{flex:0 0 auto;background:none;border:0;border-bottom:2.5px solid transparent;color:var(--mute);font:700 13.5px Barlow,sans-serif;padding:8px 11px;cursor:pointer;white-space:nowrap}
+.pf-tab.on{color:var(--acc);border-bottom-color:var(--acc)}.pf-cnt{font-weight:700;opacity:.85}
+.pf-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:4px 0 10px}
+.pf-chips .chip2{flex:0 0 auto;padding:4px 11px;font-size:12.5px}
 .pf-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.pf-k div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}.pf-k b{display:block;font:700 19px Barlow,sans-serif}.pf-k span{font-size:11px;color:var(--mute)}
 .spark{width:100%;height:auto;color:var(--acc)}.pf-s{margin:14px 0 6px;font:700 15px Barlow,sans-serif}
-.ptab{width:100%;border-collapse:collapse;font-size:13px}.ptab th,.ptab td{padding:5px 6px;text-align:center}.ptab td:first-child,.ptab th:first-child{text-align:left}
-.bj{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.bj small{color:var(--mute)}
+.ptab{width:100%;min-width:0;border-collapse:collapse;font-size:13px}.ptab th,.ptab td{padding:6px 5px;text-align:center}.ptab td:first-child,.ptab th:first-child{text-align:left}
+.ptab tr.pf-row{cursor:pointer}.ptab tr.pf-row:hover td{background:var(--bg)}
+.ptab tr.pf-tot td{border-top:2px solid var(--acc);font-weight:700}
+.pf-def{color:var(--acc);font-weight:700}
+.pf-tit{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.pf-tit .pf-ti{flex:1;min-width:0}.pf-tit .pf-ti b{display:block;font-size:14px}.pf-tit .pf-ti span{display:block;font-size:12px;color:var(--mute)}
+.pf-tit .pf-tn{font:700 17px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);flex:none}
+.bj{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.bj small{color:var(--mute)}
+.jn-page{--jbg:var(--surf);--jcard:var(--bg);--jline:var(--line);--jink:var(--ink);--jmut:var(--mute);--jacc:var(--acc);max-width:860px;margin:12px auto 24px;padding:clamp(14px,2.6vw,22px);background:var(--jbg);color:var(--jink);border:1px solid var(--jline);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.jn-page.jn-paper{--jbg:#f6f1e7;--jcard:#efe8da;--jline:#cfc4ad;--jink:#1e1b16;--jmut:#655d4e;--jacc:#9a3426}
+.jn-mast{border-bottom:2px solid var(--jink);padding-bottom:10px;margin-bottom:12px}
+.jn-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11.5px Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--jmut)}
+.jn-tbar{display:flex;align-items:center;gap:8px}
+.jn-mode{background:var(--jcard);color:var(--jink);border:1px solid var(--jline);border-radius:999px;padding:3px 9px;font:600 11.5px Barlow,sans-serif;cursor:pointer;letter-spacing:0;text-transform:none}
+.jn-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
+.jn-title h1{margin:0;font:900 clamp(23px,4.8vw,32px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:var(--jink)}
+.jn-badge{font:700 12px Barlow,sans-serif;padding:3px 9px;border-radius:6px;background:var(--jcard);border:1px solid var(--jline);color:var(--jacc)}
+.jn-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--jline);padding-top:7px;font-size:12.5px;color:var(--jmut);font-weight:600}
+.jn-page .ed-nav button,.jn-page .ed-nav select{background:var(--jcard);color:var(--jink);border-color:var(--jline)}
+.jn-lead{background:var(--jcard);border:1px solid var(--jline);border-left:4px solid var(--jacc);border-radius:12px;padding:14px 15px;margin-bottom:12px}
+.jn-kick{font:700 11.5px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--jacc)}
+.jn-lead h2{margin:5px 0 7px;font:700 clamp(20px,3.8vw,26px)/1.18 'Barlow Condensed',Barlow,sans-serif;color:var(--jink)}
+.jn-lead p{margin:0;font-size:14px;line-height:1.45;color:var(--jmut)}
+.jn-quote{margin-top:10px;padding-top:9px;border-top:1px dashed var(--jline);font-size:13.5px;font-style:italic;color:var(--jink)}
+.jn-quote span{font-style:normal;color:var(--jmut);font-size:12.5px;font-weight:600}
+.jn-box{background:var(--jcard);border:1px solid var(--jline);border-radius:12px;padding:12px 13px;margin-bottom:12px}
+.jn-bh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 9px;font:700 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--jmut)}
+.jn-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.jn-kpi{background:var(--jbg);border:1px solid var(--jline);border-radius:10px;padding:9px 6px;text-align:center}
+.jn-kpi b{display:block;font:700 19px 'Barlow Condensed',Barlow,sans-serif;color:var(--jink)}.jn-kpi small{font-size:11.5px;color:var(--jmut)}
+.jn-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.jn-mini{background:var(--jbg);border:1px solid var(--jline);border-radius:10px;padding:9px 10px}
+.jn-mini .jl{font:700 11px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.jn-mini b{display:block;font-size:14px;margin:3px 0 1px;color:var(--jink)}.jn-mini span{font-size:12px;color:var(--jmut)}
+.jn-res{display:grid;gap:6px}
+.jn-rrow{display:grid;grid-template-columns:44px 1fr auto;gap:9px;align-items:center;padding:7px 10px;background:var(--jbg);border:1px solid var(--jline);border-radius:9px;font-size:14px}
+.jn-dt{font-size:12px;font-weight:700;color:var(--jmut)}
+.jn-opp{font-weight:600;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.jn-opp small{display:block;width:100%;font-weight:500;font-size:12px;color:var(--jmut)}
+.jn-pill{font:700 15px 'Barlow Condensed',Barlow,sans-serif;padding:3px 10px;border-radius:7px;min-width:50px;text-align:center}
+.jn-pill.w{background:rgba(63,185,80,.17);color:var(--win)}.jn-pill.d{background:rgba(140,148,160,.2);color:var(--jmut)}.jn-pill.l{background:rgba(229,83,75,.17);color:var(--loss)}
+.jn-notes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jn-note{background:var(--jbg);border:1px solid var(--jline);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:3px}
+.jn-ntag{font:700 11px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--jacc)}
+.jn-note b{font-size:14px;line-height:1.25;color:var(--jink)}.jn-note span{font-size:12px;line-height:1.38;color:var(--jmut)}
+.jn-mood{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.jn-bar{height:9px;border-radius:9px;background:linear-gradient(90deg,#e5534b,#d4a72c,#3fb950);position:relative;margin:10px 0 8px}
+.jn-pin{position:absolute;top:-5px;width:19px;height:19px;border-radius:50%;background:var(--jink);border:3px solid var(--jbg);transform:translateX(-50%)}
+.jn-form{display:flex;gap:5px;flex-wrap:wrap}
+.jn-form i{font-style:normal;font:700 11.5px Barlow,sans-serif;width:23px;height:23px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.jn-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--jline);font-size:11.5px;color:var(--jmut)}
+@media(max-width:560px){.jn-kpis{grid-template-columns:repeat(2,1fr)}.jn-trio,.jn-notes{grid-template-columns:1fr}}
 .ldr{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}.ldc{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px}.ldc h4{margin:0 0 6px}.ldc ol{list-style:none;margin:0;padding:0}.ldc li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}.lk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 
 button.season-label,span.season-label.sl-pill{background:transparent;border:1px solid var(--line);border-radius:999px;color:inherit;font:inherit;padding:3px 10px;min-height:0;min-width:0;cursor:pointer}
@@ -583,7 +637,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.37.1';
+const APP_VERSION='1.38.0';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -1291,34 +1345,151 @@ function buildEditions(){
 }
 function edRange(e,locale){if(e.kind==='retro'&&e.ms.length)return T3('Retrospectiva · jogos','Retrospective · games','Retrospectiva · partidos')+' '+(e.ms[0].i+1)+'–'+(e.ms[e.ms.length-1].i+1);if(e.kind!=='m')return T3('Pré-temporada','Pre-season','Pretemporada');const mm=MESES[+e.start.slice(5,7)-1];return mm[0].toUpperCase()+mm.slice(1)+' de '+e.start.slice(0,4)}
 function edGo(i){const e=EDCACHE[i];if(e){sub.ed=e.key;render();window.scrollTo(0,0)}}
+function jnTogglePaper(){IX.jnPaper=!IX.jnPaper;saveIx();render()}
 function vJornal(){
   if(reconcileNews())persist();
   ensureJournalArticles();
   if(IX.hlUnread&&IX.hlUnread.length){IX.hlUnread=[];saveIx()}
   const lang=appLanguage(),locale=lang==='en'?'en-US':lang==='es'?'es-ES':'pt-BR',eds=buildEditions();EDCACHE=eds;
-  if(!eds.length)return `<section class="paper-page"><p class="paper-empty">${T3('O jornal ainda não tem partidas ou acontecimentos registrados.','There are no matches or events recorded yet.','Todavía no hay partidos ni acontecimientos registrados.')}</p></section>`;
-  let at=eds.findIndex(x=>x.key===sub.ed);if(at<0)at=eds.length-1;const e=eds[at];sub.ed=e.key;const wk=e.kind==='m',per=wk?T3('do mês','of the month','del mes'):T3('do período','of the period','del período');
-  const club=S.club,ms=e.ms.map(x=>x.m),J=ms.length,V=ms.filter(m=>m.gp>m.gc).length,E=ms.filter(m=>m.gp===m.gc).length,D=J-V-E,GP=ms.reduce((a,m)=>a+(+m.gp||0),0),GC=ms.reduce((a,m)=>a+(+m.gc||0),0);
-  const perf={};e.ms.forEach(x=>Object.entries(x.m.pl||{}).forEach(([k,v])=>{const p=(S.data[x.season].p||[]).find(q=>String(q.k)===String(k));if(!p)return;const o=perf[p.n]||(perf[p.n]={n:p.n,pos:p.pos,g:0,a:0,r:[]});o.g+=+v.g||0;o.a+=+v.a||0;if(v.n!==''&&v.n!=null&&Number.isFinite(+v.n))o.r.push(+v.n)}));
-  const star=Object.values(perf).map(o=>{const avg=o.r.length?o.r.reduce((a,b)=>a+b,0)/o.r.length:0;return {...o,avg,score:o.g*3+o.a*2+avg}}).filter(o=>o.g+o.a>0||o.avg>=7.5).sort((a,b)=>b.score-a.score)[0];
-  const pool=e.news.filter(n=>n.kind!=='match'||(n.importance||0)>=52).sort((a,b)=>(b.importance||0)-(a.importance||0));
-  const h=[...e.key].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),pick=(a)=>a[h%a.length],pt=(x)=>jc(x.titleByLang&&x.titleByLang[lang]||x.title),bd=(x)=>jc(x.bodyByLang&&x.bodyByLang[lang]||x.body);
-  let lead=pool[0]&&(pool[0].importance||0)>=55?pool.shift():null,leadT='',leadB='';
-  if(lead){leadT=pt(lead);leadB=bd(lead)}
-  else if(J){const m=ms[0],a=esc(m.adv);
-    leadT=(J>1&&!wk)?T3(`${club} soma ${V}V ${E}E ${D}D em ${J} jogos`,`${club}: ${V}W ${E}D ${D}L in ${J} games`,`${club} suma ${V}V ${E}E ${D}D en ${J} partidos`):J===1?(m.gp>m.gc?pick([T3(`${club} vence o ${m.adv} por ${m.gp}–${m.gc}`,`${club} beat ${m.adv} ${m.gp}–${m.gc}`,`${club} vence al ${m.adv} por ${m.gp}–${m.gc}`),T3(`Três pontos: ${club} supera o ${m.adv}`,`Three points: ${club} get past ${m.adv}`,`Tres puntos: ${club} supera al ${m.adv}`)]):m.gp===m.gc?pick([T3(`${club} e ${m.adv} ficam no empate`,`${club} and ${m.adv} share the points`,`${club} y ${m.adv} empatan`),T3(`Empate por ${m.gp}–${m.gc} com o ${m.adv}`,`${m.gp}–${m.gc} draw with ${m.adv}`,`Empate ${m.gp}–${m.gc} con el ${m.adv}`)]):pick([T3(`${club} tropeça diante do ${m.adv}`,`${club} stumble against ${m.adv}`,`${club} tropieza ante el ${m.adv}`),T3(`Derrota para o ${m.adv} por ${m.gc}–${m.gp}`,`Defeat to ${m.adv} by ${m.gc}–${m.gp}`,`Derrota ante el ${m.adv} por ${m.gc}–${m.gp}`)])):
-    D===0&&E===0?pick([T3(`Mês perfeito: ${V} vitórias em ${J} jogos`,`Perfect week: ${V} wins in ${J} games`,`Semana perfecta: ${V} victorias en ${J} partidos`),T3(`${club} vence todos os jogos do mês`,`${club} win every game this week`,`${club} gana todos los partidos de la semana`)]):D===0?pick([T3(`${club} fecha o mês sem perder`,`${club} stay unbeaten this week`,`${club} cierra la semana sin perder`),T3(`Mês invicto: ${V}V e ${E}E`,`Unbeaten week: ${V}W ${E}D`,`Semana invicta: ${V}V y ${E}E`)]):V===0&&E===0?pick([T3(`Mês para esquecer: ${D} derrotas`,`A week to forget: ${D} defeats`,`Semana para olvidar: ${D} derrotas`),T3(`${club} perde todos os jogos do mês`,`${club} lose every game this week`,`${club} pierde todos los partidos de la semana`)]):pick([T3(`Mês de altos e baixos para o ${club}`,`Ups and downs for ${club}`,`Semana de altibajos para el ${club}`),T3(`${V}V ${E}E ${D}D: mês irregular`,`${V}W ${E}D ${D}L: an uneven week`,`${V}V ${E}E ${D}D: mês irregular`)]);
-    leadB=T3(`Foram ${J} ${J>1?'jogos':'jogo'}: ${V}V ${E}E ${D}D, com ${GP} gols marcados e ${GC} sofridos.`,`${J} ${J>1?'games':'game'}: ${V}W ${E}D ${D}L, ${GP} goals scored and ${GC} conceded.`,`${J} ${J>1?'partidos':'partido'}: ${V}V ${E}E ${D}D, con ${GP} goles a favor y ${GC} en contra.`)}
-  else if(pool[0]){lead=pool.shift();leadT=pt(lead);leadB=bd(lead)}
-  const story=(x,f)=>`<article class="paper-story${f?' paper-lead':''}"><div class="paper-story-meta"><span>${x.kind==='champion'?T3('Título','Title','Título'):x.kind==='transfer'?T3('Mercado','Transfer market','Mercado'):x.kind==='milestone'?T3('Marcos','Milestones','Hitos'):T3('Partida','Match','Partido')}</span>${x.competition?`<span>${esc(jc(x.competition))}</span>`:''}</div><h2>${esc(f&&!x.title?'':(f?leadT:pt(x)))}</h2><p>${esc(f?leadB:bd(x))}</p></article>`;
-  const rows=e.ms.map(x=>{const m=x.m,w=m.gp>m.gc?'w':m.gp<m.gc?'l':'d',dt=m.date?m.date.slice(8,10)+'/'+m.date.slice(5,7):'#'+(x.i+1);return `<span>${dt}</span><span>${clubBadge(m.adv,20)} ${esc(m.adv)} <small>${esc(jc(m.c||'Amistoso'))}${m.ph?' · '+esc(m.ph):''}</small></span><b class="sc ${w}">${m.gp}–${m.gc}</b>`}).join('');
+  const paperCls=IX.jnPaper?' jn-paper':'';
+  if(!eds.length)return `<section class="jn-page${paperCls}"><p class="empty" style="text-align:center">${T3('O jornal ainda não tem partidas ou acontecimentos registrados.','There are no matches or events recorded yet.','Todavía no hay partidos ni acontecimientos registrados.')}</p></section>`;
+  let at=eds.findIndex(x=>x.key===sub.ed);if(at<0)at=eds.length-1;const e=eds[at];sub.ed=e.key;
+  const wk=e.kind==='m',per=wk?T3('do mês','of the month','del mes'):T3('do período','of the period','del período'),rangeLbl=edRange(e,locale),mesCurto=wk?rangeLbl.split(' ')[0]:rangeLbl;
+  const club=S.club,ms=e.ms.map(x=>x.m),J=ms.length,V=ms.filter(m=>m.gp>m.gc).length,E=ms.filter(m=>m.gp===m.gc).length,D=J-V-E,GP=ms.reduce((a,m)=>a+(+m.gp||0),0),GC=ms.reduce((a,m)=>a+(+m.gc||0),0),sal=GP-GC,ap=J?Math.round((V*3+E)/(J*3)*100):0,cs=ms.filter(m=>+m.gc===0).length;
+  const perf={};let totY=0,totR=0;
+  e.ms.forEach(x=>{const mvSet=mvpKeys(x.m);Object.entries(x.m.pl||{}).forEach(([k,v])=>{
+    totY+=+v.y||0;totR+=+v.r||0;
+    const p=(S.data[x.season].p||[]).find(q=>String(q.k)===String(k));if(!p)return;
+    const o=perf[p.k]||(perf[p.k]={k:p.k,n:p.n,pos:p.pos,j:0,g:0,a:0,df:0,y:0,rc:0,mv:0,r:[]});
+    o.n=p.n;o.pos=p.pos;o.j++;o.g+=+v.g||0;o.a+=+v.a||0;o.df+=+v.def||0;o.y+=+v.y||0;o.rc+=+v.r||0;
+    if(mvSet.has(String(k)))o.mv++;
+    if(v.n!==''&&v.n!=null&&Number.isFinite(+v.n))o.r.push(+v.n);
+  })});
+  const pList=Object.values(perf).map(o=>{const avg=o.r.length?o.r.reduce((a,b)=>a+b,0)/o.r.length:0;return {...o,avg,score:o.g*3+o.a*2+o.mv*2+(o.pos==='GOL'?o.df*.25:0)+avg}});
+  const star=pList.filter(o=>o.g+o.a>0||o.avg>=7.2||(o.pos==='GOL'&&o.df>=4)).sort((a,b)=>b.score-a.score)[0]||null;
+  const starDet=o=>{if(!o)return '';const pts=[];if(o.pos==='GOL'&&o.df)pts.push(o.df+' DEF');if(o.g)pts.push(o.g+' G');if(o.a)pts.push(o.a+' A');if(o.avg)pts.push('média '+o.avg.toFixed(1));return pts.join(' · ')||o.j+' J'};
+  const hotCand=pList.filter(o=>!star||o.k!==star.k).sort((a,b)=>b.score-a.score)[0]||null;
+  const hot=(hotCand&&(hotCand.g+hotCand.a>0||hotCand.avg>=7.1||(hotCand.pos==='GOL'&&hotCand.df>=3)))?{n:hotCand.n,d:starDet(hotCand)}:(cs>=2&&J>=3?{n:'Sistema defensivo',d:`${cs} jogos sem sofrer gol`}:null);
+  const dryFwd=pList.filter(o=>sectorOf(o.pos)==='ATQ'&&o.j>=3&&o.g===0&&o.a===0).sort((a,b)=>b.j-a.j)[0];
+  const lowPl=pList.filter(o=>o.r.length>=2&&o.avg<6.5).sort((a,b)=>a.avg-b.avg)[0];
+  const alertBox=dryFwd?{n:dryFwd.n,d:`passou ${dryFwd.j} jogos em branco`}:lowPl?{n:lowPl.n,d:`média ${lowPl.avg.toFixed(1)} (${lowPl.r.length} J)`}:(totR>=1||totY>=7)?{n:'Disciplina',d:`${totY} amarelos${totR?' e '+totR+' vermelho(s)':''}`}:(J>=3&&GC>=Math.ceil(J*1.8))?{n:'Defesa vazada',d:`${GC} gols sofridos em ${J} jogos`}:{n:'Elenco estável',d:'sem baixas críticas no período'};
+
+  const h=[...e.key].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),pick=(a,sh=0)=>a[(h+sh)%a.length];
+  const pt=x=>jc(x.titleByLang&&x.titleByLang[lang]||x.title),bd=x=>jc(x.bodyByLang&&x.bodyByLang[lang]||x.body);
+  const champNews=e.news.filter(n=>n.kind==='champion'),transNews=e.news.filter(n=>n.kind==='transfer'),mileNews=e.news.filter(n=>n.kind==='milestone').sort((a,b)=>(b.importance||0)-(a.importance||0));
+
+  let kicker=wk?`Balanço de ${mesCurto}`:'Balanço da edição',leadT='',leadB='',quote='',qWho='Coletiva de fechamento';
+  if(champNews.length){
+    const cp=jc(champNews[0].competition||'o torneio');
+    kicker='🏆 Edição histórica · Título';
+    leadT=champNews.length>1?`${club} faz história e levanta ${champNews.length} taças em ${mesCurto}`:pick([`É campeão! ${club} conquista ${cp} e coroa ${mesCurto.toLowerCase()}`,`Taça na galeria: ${club} vence ${cp} em mês memorável`,`Noite de glória: ${cp} é do ${club}`,`Festa da torcida: ${club} fecha ${mesCurto.toLowerCase()} com o título de ${cp}`]);
+    leadB=J?`Além da conquista, a equipe somou ${V}V ${E}E ${D}D em ${J} jogos no período (${GP} gols pró e ${GC} contra).`:bd(champNews[0]);
+    quote=pick(['"Trabalhamos o ano inteiro por esse momento. Essa taça é do grupo e da torcida."','"Ninguém ganha título por acaso. O elenco soube decidir na hora certa."','"Entramos para a história do clube, mas a fome de vencer continua."'],1);
+    qWho=star?`${star.n}, após o título`:'Vestiário campeão';
+  }else if(J===0){
+    kicker='Bastidores · Pré-temporada';
+    leadT=transNews.length?pt(transNews[0]):`Expectativa no ${club} para a abertura da temporada ${e.season}`;
+    leadB=transNews.length?bd(transNews[0]):'Elenco finaliza preparação antes dos primeiros compromissos oficiais.';
+    quote='"O grupo trabalhou forte. Agora é transformar treino em resultado."';
+  }else if(J===1){
+    const m=ms[0],w1=m.gp>m.gc,d1=m.gp===m.gc;
+    kicker=`Compromisso único · ${jc(m.c||'Temporada')}`;
+    leadT=w1?pick([`${club} vence o ${m.adv} por ${m.gp}–${m.gc} no único duelo ${per}`,`Largada positiva: ${club} supera o ${m.adv} (${m.gp}–${m.gc})`,`Eficiência: ${club} bate o ${m.adv} e confirma boa estreia`]):d1?pick([`Tudo igual: ${club} e ${m.adv} empatam por ${m.gp}–${m.gc}`,`${club} soma um ponto diante do ${m.adv} (${m.gp}–${m.gc})`]):pick([`Tropeço: ${club} cai diante do ${m.adv} por ${m.gc}–${m.gp}`,`Alerta ligado após revés para o ${m.adv} (${m.gc}–${m.gp})`]);
+    leadB=`Em ${jc(m.c||'jogo')}${m.ph?' ('+m.ph+')':''}, placar fechou em ${m.gp}–${m.gc}.${star?' Destaque para '+star.n+' ('+starDet(star)+').':''}`;
+    quote=w1?'"Resultado importante para dar tranquilidade na sequência."':d1?'"Faltou caprichar no último passe, mas o ponto conta."':'"Não fizemos o nosso jogo. É corrigir rápido para o próximo mês."';
+  }else if(V===J){
+    kicker=`Balanço ${per} · 100% de aproveitamento`;
+    leadT=pick([`${mesCurto} perfeito: ${club} vence todos os ${J} jogos`,`Rolo compressor: ${V} vitórias em ${J} partidas para o ${club}`,`Imparável: ${club} fecha ${mesCurto.toLowerCase()} com 100% dos pontos`,`Mês de almanaque: ${club} atropela rivais e soma ${V} vitórias`,`Domínio total: ${J} jogos, ${V} vitórias e ${GP} gols marcados`]);
+    leadB=`Campanha impecável (${V}V 0E 0D), com ${GP} gols marcados e apenas ${GC} sofridos${cs>=2?` — ${cs} partidas sem ser vazado`:''}.`;
+    quote=pick(['"Foi um mês especial, mas pés no chão: regularidade é o que ganha campeonato."','"Tudo funcionou, da marcação lá na frente à segurança atrás."','"A confiança está lá em cima, porém ninguém relaxa aqui dentro."'],2);
+  }else if(D===0&&V>E){
+    kicker=`Balanço ${per} · Grande fase`;
+    leadT=pick([`${mesCurto} invicto: ${club} embala com ${V} vitórias em ${J} jogos`,`Sem saber perder: ${club} fecha ${mesCurto.toLowerCase()} com ${ap}% de aproveitamento`,`Fase sólida: ${club} soma ${V}V e ${E}E e ganha embalo`,`Mês de afirmação coloca o ${club} em alta na temporada`,`Consistência premiada: zero derrotas e ${GP} gols em ${mesCurto.toLowerCase()}`]);
+    leadB=`Em ${J} compromissos (${V}V ${E}E 0D), a equipe balançou a rede ${GP} vezes e sofreu ${GC}${cs>=2?`, passando ${cs} jogos sem levar gol`:''}.`;
+    quote=pick(['"Encontramos equilíbrio. Um time difícil de ser batido vai longe."','"Foi o nosso melhor momento recente, mas ainda temos margem para crescer."','"O grupo entendeu o peso de cada rodada neste mês."'],3);
+  }else if(D===0){
+    kicker=`Balanço ${per} · Invencibilidade`;
+    leadT=pick([`Invicto, mas com empates: ${club} fecha ${mesCurto.toLowerCase()} com ${V}V e ${E}E`,`Difícil de bater: ${club} passa ${mesCurto.toLowerCase()} sem derrotas`,`Defesa segura sustenta série sem perder em ${J} jogos`,`${club} não perde no período, mas deixa pontos pelo caminho`]);
+    leadB=`Foram ${J} jogos (${V}V ${E}E 0D), com ${GP} gols a favor e ${GC} contra (${ap}% de aproveitamento).`;
+    quote=pick(['"Não perder é importante, agora precisamos transformar empates em vitórias."','"Faltou matar alguns jogos, mas a organização defensiva agradou."'],1);
+  }else if(ap>=58){
+    kicker=`Balanço ${per} · Saldo positivo`;
+    leadT=pick([`Saldo positivo: ${club} vence ${V} de ${J} jogos em ${mesCurto.toLowerCase()}`,`Passo firme: ${club} fecha ${mesCurto.toLowerCase()} com ${ap}% dos pontos`,`Boa colheita: ataque marca ${GP} vezes e garante mês forte`,`Apesar de tropeço, ${club} mantém ritmo forte em ${mesCurto.toLowerCase()}`,`${V} vitórias em ${J} partidas mantêm o ${club} nos trilhos`]);
+    leadB=`O período terminou com ${V}V ${E}E ${D}D, ${GP} gols pró e ${GC} sofridos (saldo ${sal>0?'+':''}${sal}).`;
+    quote=pick(['"O balanço é positivo. Reagimos bem quando fomos testados."','"Somamos pontos importantes para seguir firmes nos nossos objetivos."','"Nenhum mês é fácil, e o elenco mostrou maturidade."'],2);
+  }else if(ap>=38){
+    kicker=`Balanço ${per} · Oscilação`;
+    leadT=pick([`Altos e baixos: ${club} oscila e fecha ${mesCurto.toLowerCase()} com ${V}V ${E}E ${D}D`,`${mesCurto} irregular cobra preço e liga alerta no ${club}`,`Entre reação e tropeços, ${club} fica nos ${ap}% em ${mesCurto.toLowerCase()}`,`Falta sequência: ${club} alterna bons jogos e deslizes no período`,`Mês de turbulência deixa lições para o ${club}`]);
+    leadB=`Em ${J} partidas (${V}V ${E}E ${D}D), o time marcou ${GP} gols e sofreu ${GC}, buscando maior regularidade.`;
+    quote=pick(['"Oscilamos mais do que podíamos. Precisamos ser mais constantes nos 90 minutos."','"Perdemos pontos que estavam na mão, mas o grupo sabe onde ajustar."','"Não falta entrega; falta manter a concentração do início ao fim."'],1);
+  }else{
+    kicker=`Balanço ${per} · Pressão`;
+    leadT=pick([`Sinal vermelho: ${club} vence só ${V} de ${J} jogos em ${mesCurto.toLowerCase()}`,`Pressão aumenta após mês difícil com ${D} derrotas`,`${mesCurto} para esquecer testa o vestiário do ${club}`,`Momento delicado: ${club} fecha período com ${ap}% de aproveitamento`,`Cobrança sobe na arquibancada após sequência negativa`]);
+    leadB=`Foram ${J} jogos (${V}V ${E}E ${D}D), com ${GP} gols marcados e ${GC} sofridos no período.`;
+    quote=pick(['"Assumo a responsabilidade. Hora de falar menos e dar resposta em campo."','"Momento duro, mas é na dificuldade que se vê o caráter do elenco."','"A cobrança da torcida é justa. Vamos virar essa página no próximo mês."'],2);
+  }
+
+  // Notas curtas da edição (máx 4 cards objetivos e variados)
+  const notes=[],usedKeys=new Set();
+  const pushNote=(id,tag,t,s)=>{if(notes.length<4&&!usedKeys.has(id)&&t){usedKeys.add(id);notes.push({tag,t,s})}};
+
+  // 1) Partida de destaque do mês (goleada, vitória sobre gigante, mata-mata, ou revés duro)
+  if(J>=1){
+    const scored=ms.map(m=>{
+      const w=m.gp>m.gc,l=m.gp<m.gc,mg=Math.abs(m.gp-m.gc),op=baseClubPoints(m.adv),us=baseClubPoints(club),ko=/final|semi|quartas|oitavas|16-avos|playoff/i.test(m.ph||'');
+      const sc=(w?20:l?12:5)+mg*8+(w&&op-us>=10?18:0)+(ko?14:0)+(m.gp+m.gc);
+      return {m,w,l,mg,ko,op,us,sc};
+    }).sort((a,b)=>b.sc-a.sc)[0];
+    if(scored){
+      const {m,w,l,mg,ko}=scored,comp=jc(m.c||'Temporada')+(m.ph?' · '+m.ph:'');
+      if(w&&mg>=3)pushNote('mbest','⚡ Goleada da edição',`${m.gp}–${m.gc} sobre o ${m.adv}`,`Vitória mais elástica ${per}, em ${comp}.`);
+      else if(w&&ko)pushNote('mbest','🌍 Decisão no período',`Vitória por ${m.gp}–${m.gc} contra o ${m.adv}`,`Resultado decisivo em ${comp}.`);
+      else if(w)pushNote('mbest','⭐ Jogo de destaque',`${club} ${m.gp}–${m.gc} ${m.adv}`,`Melhor resultado ${per} (${comp}).`);
+      else if(l&&mg>=3)pushNote('mbest','⚠️ Baque do período',`Revés por ${m.gc}–${m.gp} para o ${m.adv}`,`Placar pesado em ${comp} ligou o sinal de alerta.`);
+      else if(l&&ko)pushNote('mbest','🏆 Mata-mata',`Tropeço por ${m.gc}–${m.gp} diante do ${m.adv}`,`Duelo eliminatório por ${comp}.`);
+    }
+  }
+  // 2) Marcos reais batidos no mês
+  mileNews.slice(0,2).forEach((n,i)=>pushNote('ms'+i,'🎯 Marco atingido',pt(n),bd(n)));
+  // 3) Mercado no mês (se houve transferência registrada)
+  transNews.slice(0,1).forEach(n=>pushNote('tr','💼 Mercado',pt(n),bd(n)));
+  // 4) Muralha / Artilharia / Jejum / Bastidores para completar 4 notas curtas
+  const gk=pList.filter(o=>o.pos==='GOL').sort((a,b)=>b.df-a.df||b.avg-a.avg)[0];
+  if(gk&&(cs>=3||gk.df>=10))pushNote('gk','🧤 Muralha',`${gk.n} segura lá atrás`,cs>=3?`Equipe passou ${cs} dos ${J} jogos sem sofrer gol.`:`Foram ${gk.df} defesas registradas no período.`);
+  const topG=pList.filter(o=>o.g>=3).sort((a,b)=>b.g-a.g)[0];
+  if(topG)pushNote('sc','⚽ Artilharia quente',`${topG.n} marca ${topG.g} vezes ${wk?'no mês':'no período'}`,`Responsável por ${GP?Math.round(topG.g/GP*100):0}% dos gols da equipe na edição.`);
+  if(dryFwd)pushNote('dry','🥶 Seca no ataque',`${dryFwd.n} fecha o período em branco`,`Atacante atuou em ${dryFwd.j} partidas sem gols ou assistências.`);
+  if(star&&(star.avg>=7.7||star.g+star.a>=4))pushNote('buzz','👀 Bastidores',`Fase de ${star.n} repercute na imprensa`,`Atuações (${starDet(star)}) colocam atleta em evidência.`);
+  if(J>=2&&notes.length<4)pushNote('bal','📊 Aproveitamento',`${ap}% dos pontos disputados`,`Saldo de ${sal>0?'+':''}${sal} (${GP} marcados e ${GC} sofridos).`);
+
+  // Termômetro da torcida no fim do mês
+  let pct=J?Math.max(6,Math.min(96,Math.round(ap*.88+(champNews.length?25:0)+(D===0&&J>=2?8:0)-(D>=3?10:0)))):55;
+  const mood=pct>=80?{t:'🤩 Empolgada',s:'Resultados fortes colocaram a arquibancada ao lado do time.'}:pct>=62?{t:'😄 Confiante',s:'Campanha consistente mantém clima positivo no estádio.'}:pct>=45?{t:'🙂 Estável',s:'Torcida acompanha com cautela e espera mais regularidade.'}:pct>=28?{t:'😐 Desconfiada',s:'Tropeços recentes aumentaram murmúrios nas arquibancadas.'}:{t:'😡 Na bronca',s:'Sequência ruim gera protestos e pressão por reação imediata.'};
+
+  const rows=e.ms.map(x=>{const m=x.m,w=m.gp>m.gc?'w':m.gp<m.gc?'l':'d',dt=m.date?m.date.slice(8,10)+'/'+m.date.slice(5,7):'#'+(x.i+1);return `<div class="jn-rrow"><span class="jn-dt">${dt}</span><div class="jn-opp">${clubBadge(m.adv,20)} <span>${esc(m.adv)}</span><small>${esc(jc(m.c||'Amistoso'))}${m.ph?' · '+esc(m.ph):''}</small></div><span class="jn-pill ${w}">${m.gp}–${m.gc}</span></div>`}).join('');
+  const formPills=ms.map(m=>{const w=m.gp>m.gc,d=m.gp===m.gc;return `<i class="jn-pill ${w?'w':d?'d':'l'}" style="min-width:0;padding:0">${w?'V':d?'E':'D'}</i>`}).join('');
   const opts=[...eds].reverse().map(x=>`<option value="${esc(x.key)}"${x===e?' selected':''}>${T3('Nº','No.','Nº')} ${x.no} · ${esc(edRange(x,locale))} · ${esc(x.season)}</option>`).join('');
-  
-  return `<section class="paper-page"><header class="paper-masthead"><div class="paper-overline"><span>${T3('DIÁRIO DO TÉCNICO','THE MANAGER DIARY','DIARIO DEL TÉCNICO')}</span><span>${T3('EDIÇÃO','EDITION','EDICIÓN')} Nº ${e.no}</span></div><div class="paper-underline"><span>${esc(edRange(e,locale))}</span><span>${esc(e.season)}</span></div></header>
+
+  return `<section class="jn-page${paperCls}">
+  <header class="jn-mast">
+    <div class="jn-top"><span>${T3('DIÁRIO DO TÉCNICO · EDIÇÃO MENSAL','THE MANAGER DIARY · MONTHLY','DIARIO DEL TÉCNICO · MENSUAL')}</span><span class="jn-tbar"><span>Nº ${e.no}</span><button type="button" class="jn-mode" onclick="jnTogglePaper()">${IX.jnPaper?'🌙 Tema do app':'📰 Papel'}</button></span></div>
+    <div class="jn-title"><h1>${wk?'Crônica do Mês':esc(rangeLbl)}</h1><span class="jn-badge">${esc(club)} · ${esc(e.season)}</span></div>
+    <div class="jn-sub"><span>📅 ${esc(rangeLbl)}</span><span>${J} ${J===1?'partida':'partidas'}</span></div>
+  </header>
   <div class="ed-nav"><button type="button" class="chip2" onclick="edGo(${at-1})" ${at?'':'disabled'} aria-label="${T3('Edição anterior','Previous edition','Edición anterior')}">←</button><select onchange="sub.ed=this.value;render()">${opts}</select><button type="button" class="chip2" onclick="edGo(${at+1})" ${at<eds.length-1?'':'disabled'} aria-label="${T3('Próxima edição','Next edition','Edición siguiente')}">→</button></div>
-  ${leadT?story(lead||{kind:'match',competition:J?ms[0].c:'',title:'x'},true):''}
-  ${J?`<div class="ed-box"><h3>${T3('Resultados','Results','Resultados')} ${per}</h3><div class="ed-res">${rows}</div></div><div class="ed-box"><h3>${T3('Em números','By the numbers','En números')}</h3><div class="ed-nums"><span><b>${V}V ${E}E ${D}D</b>${T3('campanha','record','campaña')}</span><span><b>${GP}:${GC}</b>${T3('gols','goals','goles')}</span>${star?`<span><b>${esc(star.n)}</b>${T3('craque','player','jugador')} ${per} · ${star.g?star.g+' '+T3('gol(s)','goal(s)','gol(es)')+' ':''}${star.a?star.a+' '+T3('assist.','assists','asist.')+' ':''}${star.avg?T3('nota','rating','nota')+' '+star.avg.toFixed(1):''}</span>`:''}</div></div>`:''}
-  ${pool.slice(0,5).map(x=>story(x,false)).join('')}</section>`;
+  <article class="jn-lead"><div class="jn-kick">${esc(kicker)}</div><h2>${esc(leadT)}</h2><p>${esc(leadB)}</p>${quote?`<div class="jn-quote">${esc(quote)} <span>— ${esc(qWho)}</span></div>`:''}</article>
+  ${J?`<div class="jn-box"><div class="jn-bh"><span>Em números</span><span>${esc(rangeLbl)}</span></div>
+    <div class="jn-kpis"><div class="jn-kpi"><b>${V}V ${E}E ${D}D</b><small>${ap}% aprov.</small></div><div class="jn-kpi"><b>${GP} : ${GC}</b><small>gols (saldo ${sal>0?'+':''}${sal})</small></div><div class="jn-kpi"><b>${cs} de ${J}</b><small>sem sofrer gol</small></div><div class="jn-kpi"><b>${J}</b><small>${J===1?'partida':'partidas'}</small></div></div>
+    <div class="jn-trio">
+      <div class="jn-mini"><div class="jl" style="color:var(--jacc)">⭐ Craque ${per}</div><b>${star?esc(star.n):'–'}</b><span>${star?esc(starDet(star)):'sem notas/gols'}</span></div>
+      <div class="jn-mini"><div class="jl" style="color:var(--win)">📈 Em alta</div><b>${hot?esc(hot.n):'–'}</b><span>${hot?esc(hot.d):'atuação equilibrada'}</span></div>
+      <div class="jn-mini"><div class="jl" style="color:var(--loss)">📉 Alerta</div><b>${esc(alertBox.n)}</b><span>${esc(alertBox.d)}</span></div>
+    </div></div>
+  <div class="jn-box"><div class="jn-bh"><span>Resultados ${per}</span><span>${J} ${J===1?'jogo':'jogos'}</span></div><div class="jn-res">${rows}</div></div>`:''}
+  ${notes.length?`<div class="jn-box"><div class="jn-bh"><span>Notas curtas</span><span>Destaques da edição</span></div><div class="jn-notes">${notes.map(n=>`<div class="jn-note"><span class="jn-ntag">${esc(n.tag)}</span><b>${esc(n.t)}</b><span>${esc(n.s)}</span></div>`).join('')}</div></div>`:''}
+  ${J?`<div class="jn-box"><div class="jn-bh"><span>Clima no fim ${per}</span><span>Arquibancada</span></div><div class="jn-mood"><b>${mood.t}</b><span style="font-size:12.5px;color:var(--jmut)">${mood.s}</span></div><div class="jn-bar"><i class="jn-pin" style="left:${pct}%"></i></div><div class="jn-form">${formPills}</div></div>`:''}
+  <footer class="jn-foot"><span>Diário do Técnico · Fechamento ${wk?'mensal':'do período'}</span><span>Edição Nº ${e.no}</span></footer>
+  </section>`;
 }
 function editionOf(key){return buildEditions().find(e=>e.news.some(n=>n.key===key))}
 function hlNew(item){
@@ -1584,20 +1755,82 @@ const PF_ICO='<svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const sl=x=>String(x).replace(/^\d\d(\d\d)\/(\d\d)$/,'$1/$2').replace(/^\d\d(\d\d)$/,"'$1");
 function spark(vals,labs,dec){const w=300,h=76,pad=22,v=vals.filter(x=>x!=null);if(!v.length)return '<p class="sub">Sem dados ainda.</p>';let mn=Math.min(...v),mx=Math.max(...v);if(mx-mn<.5){mn-=.5;mx+=.5}const X=i=>vals.length===1?w/2:pad+i*(w-2*pad)/(vals.length-1),Y=x=>h-24-(x-mn)/(mx-mn)*(h-46),pts=vals.map((x,i)=>x==null?null:[X(i),Y(x)]);let path='';pts.forEach(p=>{if(p)path+=(path?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)});return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>${pts.map((p,i)=>p?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="currentColor"/><text x="${p[0].toFixed(1)}" y="${(p[1]-8).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor">${(+vals[i]).toFixed(dec)}</text>`:'').join('')}${labs.map((l,i)=>`<text x="${X(i).toFixed(1)}" y="${h-6}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".65">${esc(l)}</text>`).join('')}</svg>`}
 function craqueOf(sn){const d=S.data[sn];if(!d)return null;const P=(d.p||[]).map(p=>({p,s:stats(p,d)})).filter(x=>x.s.n!=null&&x.s.j>=3).sort((a,b)=>(b.s.mv-a.s.mv)||b.s.n-a.s.n||(b.s.g+b.s.a)-(a.s.g+a.s.a));return P.length?String(P[0].p.k):null}
-function perfilHtml(k){const R=S.order.map(sn=>{const d=S.data[sn],p=(d.p||[]).find(q=>String(q.k)===String(k));return p?{s:sn,p,st:stats(p,d)}:null}).filter(Boolean);if(!R.length)return '';const last=R[R.length-1].p,T={j:0,g:0,a:0,mn:0,df:0,mv:0,ns:0,nw:0};R.forEach(({st})=>{T.j+=st.j;T.g+=st.g;T.a+=st.a;T.mn+=st.mn;T.df+=st.df;T.mv+=st.mv;if(st.n!=null){const w=Math.max(st.j,1);T.ns+=st.n*w;T.nw+=w}});
-const nota=T.nw?T.ns/T.nw:null,caps=R.filter(r=>isCap(r.p,r.s)).map(r=>r.s),cr=R.filter(r=>craqueOf(r.s)===String(k)).map(r=>r.s),nt=natTag(last.nat);
-const best=[];R.forEach(({s:sn,p})=>{(S.data[sn].m||[]).forEach(m=>{const x=(m.pl||{})[p.k];if(!x||x.n===''||x.n==null)return;best.push({sn,m,x,n:+x.n,ga:(+x.g||0)+(+x.a||0),mv:mvpKeys(m).has(String(p.k))})})});best.sort((a,b)=>b.n-a.n||b.ga-a.ga||String(b.m.date||'').localeCompare(String(a.m.date||'')));
-const labs=R.map(r=>sl(r.s)),kp=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-return `<div class="lp-h"><b>Perfil do jogador</b><button type="button" class="sm" onclick="perfilClose()">Fechar</button></div>
-<div class="pf-h">${posBadge(last.pos)}<h3>${esc(last.n)}</h3>${nt?`<span class="sub">${esc(nt)}</span>`:''}${caps.length?` <span class="cap" title="Capitão">C</span>`:''}${T.mv?` <span class="mv">★${T.mv}</span>`:''}</div>
-<div class="pf-k">${kp(R.length,'Temp.')}${kp(T.j,'Jogos')}${kp(T.g,'Gols')}${kp(T.a,'Ass.')}${kp(T.g+T.a,'G+A')}${kp(T.mn,'MIN')}${kp(nota!=null?nota.toFixed(1):'–','Nota')}${kp(last.pos==='GOL'?T.df:fm2(T.mn?(T.g+T.a)*90/T.mn:0),last.pos==='GOL'?'DEF':'G+A/90')}</div>
-<p class="pf-s">Evolução da nota</p>${spark(R.map(r=>r.st.n!=null?+r.st.n:null),labs,1)}
-<p class="pf-s">Evolução do overall</p>${spark(R.map(r=>+r.p.ov>0?+r.p.ov:null),labs,0)}
-<p class="pf-s">Por temporada</p><div class="scroll"><table class="ptab"><thead><tr><th>Temp.</th><th>Ovr</th><th>Nota</th><th>J</th><th>G</th><th>A</th><th>MIN</th><th>★</th></tr></thead><tbody>${R.map(({s:sn,p,st})=>`<tr><td>${esc(sn)}${isCap(p,sn)?' <span class="cap">C</span>':''}</td><td class="${ovClass(p.ov)}">${p.ov||'–'}</td><td><span class="rating ${ratingClass(st.n)}">${st.n!=null?(+st.n).toFixed(1):'–'}</span></td><td>${st.j}</td><td>${st.g}</td><td>${st.a}</td><td>${st.mn}</td><td>${st.mv||'–'}</td></tr>`).join('')}</tbody></table></div>
-<p class="pf-s">Melhores jogos</p>${best.length?best.slice(0,5).map(b=>`<div class="bj"><span class="rating ${ratingClass(b.n)}">${b.n.toFixed(1)}</span><div>vs ${esc(b.m.adv||'')} ${b.m.gp}–${b.m.gc}${b.mv?' <span class="mv">★</span>':''}<br><small>${esc(fa(b.m.c||''))} · ${esc(b.sn)} · ${+b.x.g||0} G · ${+b.x.a||0} A</small></div></div>`).join(''):'<p class="sub">Aparecem quando houver partidas com nota registrada.</p>'}
-<p class="pf-s">Prêmios</p><p class="sub">★ Melhor da partida: <b>${T.mv}</b> · Craque da temporada: <b>${cr.length?esc(cr.join(', ')):'–'}</b> · Capitão: <b>${caps.length?esc(caps.join(', ')):'–'}</b></p>`}
-function perfilOpen(k){const h=perfilHtml(k);if(!h)return;let m=document.getElementById('pf-root');if(!m){m=document.createElement('div');m.id='pf-root';document.body.appendChild(m)}m.innerHTML=`<div class="lp" onclick="if(event.target===this)perfilClose()"><div class="lp-c pf-c">${h}</div></div>`}
-function perfilClose(){const m=document.getElementById('pf-root');if(m)m.remove()}
+let pfState={k:null,tab:'hist',sn:'all',bsn:'all'};
+function pfRefresh(){if(pfState.k==null)return;const c=document.querySelector('#pf-root .pf-c');if(c)c.innerHTML=perfilHtml(pfState.k)}
+function pfSetTab(t){pfState.tab=t;pfRefresh()}
+function pfSetSn(s){pfState.sn=s;pfRefresh()}
+function pfSetBSn(s){pfState.bsn=s;pfRefresh()}
+function perfilHtml(k){
+  const R=S.order.map(sn=>{const d=S.data[sn],p=(d.p||[]).find(q=>String(q.k)===String(k));return p?{s:sn,p,st:stats(p,d)}:null}).filter(Boolean);
+  if(!R.length)return '';
+  const last=R[R.length-1].p,isGK=last.pos==='GOL'||R.some(r=>r.p.pos==='GOL'),T={j:0,g:0,a:0,mn:0,df:0,mv:0,ns:0,nw:0};
+  R.forEach(({st})=>{T.j+=st.j;T.g+=st.g;T.a+=st.a;T.mn+=st.mn;T.df+=st.df;T.mv+=st.mv;if(st.n!=null){const w=Math.max(st.j,1);T.ns+=st.n*w;T.nw+=w}});
+  const nota=T.nw?T.ns/T.nw:null,caps=R.filter(r=>isCap(r.p,r.s)).map(r=>r.s),cr=R.filter(r=>craqueOf(r.s)===String(k)).map(r=>r.s),nt=natTag(last.nat);
+  const best=[];R.forEach(({s:sn,p})=>{(S.data[sn].m||[]).forEach(m=>{const x=(m.pl||{})[p.k];if(!x||x.n===''||x.n==null)return;best.push({sn,m,x,n:+x.n,ga:(+x.g||0)+(+x.a||0),mv:mvpKeys(m).has(String(p.k))})})});
+  best.sort((a,b)=>b.n-a.n||b.ga-a.ga||String(b.m.date||'').localeCompare(String(a.m.date||'')));
+  const pNames=new Set(R.map(r=>norm(r.p.n)).filter(Boolean));pNames.add(norm(last.n));
+  const cMap=new Map(),titBySn={};let clubCnt=0,indCnt=0;
+  R.forEach(({s:sn,p,st})=>{
+    titBySn[sn]=[];
+    if(!p.out||st.j>0){
+      seasonChampions(sn).filter(c=>norm(c.club)===norm(S.club)).forEach(c=>{
+        const ck=norm(c.competition);
+        if(!cMap.has(ck))cMap.set(ck,{c:c.competition,s:[]});
+        cMap.get(ck).s.push(sn);clubCnt++;
+        titBySn[sn].push({ico:trophy(c.competition,20),t:c.competition});
+      });
+    }
+    ((S.data[sn]||{}).aw||[]).forEach(a=>{
+      if(a&&pNames.has(norm(a.p))){
+        titBySn[sn].push({ico:'🏅',t:a.a+(a.c?' ('+a.c+')':'')});
+      }
+    });
+    if(craqueOf(sn)===String(k))titBySn[sn].push({ico:'⭐',t:'Craque da temporada'});
+  });
+  const clubList=[...cMap.values()].sort((a,b)=>b.s.length-a.s.length);
+  const aMap=new Map();
+  S.order.forEach(sn=>((S.data[sn]||{}).aw||[]).forEach(a=>{
+    if(!a||!pNames.has(norm(a.p)))return;
+    const ak=norm(a.a);if(!aMap.has(ak))aMap.set(ak,{a:a.a,s:[]});
+    aMap.get(ak).s.push(a.c?`${sn} (${a.c})`:sn);indCnt++;
+  }));
+  const indList=[...aMap.values()].sort((a,b)=>b.s.length-a.s.length);
+  const totTit=clubCnt+indCnt+cr.length;
+  const tab=pfState.tab||'hist',labs=R.map(r=>sl(r.s)),kp=(v,l,cl)=>`<div><b${cl?` class="${cl}"`:''}>${v}</b><span>${l}</span></div>`;
+  const tabs=[['hist','📊 Histórico'],['temp','📅 Por temporada'],['best','⚽ Melhores jogos'],['tit',`🏆 Títulos${totTit?` <span class="pf-cnt">(${totTit})</span>`:''}`]].map(([id,lb])=>`<button type="button" class="pf-tab${tab===id?' on':''}" onclick="pfSetTab('${id}')">${lb}</button>`).join('');
+  let body='';
+  if(tab==='hist'){
+    body=`<div class="pf-k">${kp(R.length,'Temp.')}${kp(T.j,'Jogos')}${kp(T.g,'Gols')}${kp(T.a,'Ass.')}${kp(T.g+T.a,'G+A')}${kp(T.mn,'MIN')}${kp(nota!=null?nota.toFixed(1):'–','Nota')}${kp(isGK?T.df:fm2(T.mn?(T.g+T.a)*90/T.mn:0),isGK?'DEF':'G+A/90')}</div>
+    <p class="pf-s">Evolução da nota</p>${spark(R.map(r=>r.st.n!=null?+r.st.n:null),labs,1)}
+    <p class="pf-s">Evolução do overall</p>${spark(R.map(r=>+r.p.ov>0?+r.p.ov:null),labs,0)}`;
+  }else if(tab==='temp'){
+    const curSn=pfState.sn!=='all'&&R.some(r=>r.s===pfState.sn)?pfState.sn:'all';
+    const chips=R.length>1?`<div class="pf-chips"><button type="button" class="chip2${curSn==='all'?' on':''}" onclick="pfSetSn('all')">Todas</button>${R.map(r=>`<button type="button" class="chip2${curSn===r.s?' on':''}" onclick="pfSetSn('${jq(r.s)}')">${esc(sl(r.s))}</button>`).join('')}</div>`:'';
+    if(curSn==='all'){
+      body=chips+`<div class="scroll"><table class="ptab"><thead><tr><th>Temp.</th><th>Ovr</th><th>Nota</th><th>J</th><th>G</th><th>A</th><th>MIN</th>${isGK?'<th class="pf-def">DEF</th>':''}<th>★</th></tr></thead><tbody>${R.map(({s:sn,p,st})=>`<tr class="pf-row" onclick="pfSetSn('${jq(sn)}')"><td>${esc(sn)}${isCap(p,sn)?' <span class="cap">C</span>':''}</td><td class="${ovClass(p.ov)}">${p.ov||'–'}</td><td><span class="rating ${ratingClass(st.n)}">${st.n!=null?(+st.n).toFixed(1):'–'}</span></td><td>${st.j}</td><td>${st.g}</td><td>${st.a}</td><td>${st.mn}</td>${isGK?`<td class="pf-def">${p.pos==='GOL'?st.df:'–'}</td>`:''}<td>${st.mv||'–'}</td></tr>`).join('')}${R.length>1?`<tr class="pf-tot"><td>Total</td><td>–</td><td><span class="rating ${ratingClass(nota)}">${nota!=null?nota.toFixed(1):'–'}</span></td><td>${T.j}</td><td>${T.g}</td><td>${T.a}</td><td>${T.mn}</td>${isGK?`<td class="pf-def">${T.df}</td>`:''}<td>${T.mv||'–'}</td></tr>`:''}</tbody></table></div>${R.length>1?'<p class="sub" style="margin:6px 0 0;font-size:12px">Toque numa temporada para ver o detalhe.</p>':''}`;
+    }else{
+      const r=R.find(x=>x.s===curSn),st=r.st,p=r.p,tt=titBySn[curSn]||[];
+      body=chips+`<p class="pf-s">Temporada ${esc(r.s)}${isCap(p,r.s)?' · <span class="cap">C</span> Capitão':''}</p>
+      <div class="pf-k">${kp(p.ov||'–','Overall',ovClass(p.ov))}${kp(st.n!=null?(+st.n).toFixed(1):'–','Nota')}${kp(st.j,'Jogos')}${kp(st.mn,'MIN')}${kp(st.g,'Gols')}${kp(st.a,'Ass.')}${kp(isGK?st.df:fm2(p90(st)),isGK?'DEF':'G+A/90')}${kp(st.mv||'–','★')}</div>
+      <p class="pf-s">Conquistas nesta temporada</p>${tt.length?tt.map(x=>`<div class="pf-tit"><span>${x.ico}</span><div class="pf-ti"><b>${esc(x.t)}</b></div></div>`).join(''):'<p class="sub">Nenhum título ou prêmio registrado nesta temporada.</p>'}`;
+    }
+  }else if(tab==='best'){
+    const bSeas=[...new Set(best.map(b=>b.sn))],curB=pfState.bsn!=='all'&&bSeas.includes(pfState.bsn)?pfState.bsn:'all';
+    const bChips=bSeas.length>1?`<div class="pf-chips"><button type="button" class="chip2${curB==='all'?' on':''}" onclick="pfSetBSn('all')">Carreira toda</button>${bSeas.map(s=>`<button type="button" class="chip2${curB===s?' on':''}" onclick="pfSetBSn('${jq(s)}')">${esc(sl(s))}</button>`).join('')}</div>`:'';
+    const list=best.filter(b=>curB==='all'||b.sn===curB).slice(0,5);
+    body=bChips+(list.length?list.map(b=>`<div class="bj"><span class="rating ${ratingClass(b.n)}">${b.n.toFixed(1)}</span><div><b>vs ${esc(b.m.adv||'')} ${b.m.gp}–${b.m.gc}</b>${b.mv?' <span class="mv">★</span>':''}<br><small>${esc(fa(b.m.c||''))} · ${esc(b.sn)} · ${+b.x.g||0} G · ${+b.x.a||0} A${isGK&&(+b.x.def||0)?' · '+(+b.x.def)+' DEF':''}</small></div></div>`).join('')+'<p class="sub" style="margin:6px 0 0;font-size:12px">Top 5 pela nota · ★ = melhor da partida</p>':'<p class="sub">Aparecem quando houver partidas com nota registrada.</p>');
+  }else{
+    const cHtml=clubList.length?clubList.map(x=>`<div class="pf-tit"><span>${trophy(x.c,28)}</span><div class="pf-ti"><b>${esc(x.c)}</b><span>${x.s.map(esc).join(' · ')}</span></div><span class="pf-tn">${x.s.length}×</span></div>`).join(''):'<p class="sub">Nenhum título com o clube enquanto esteve no elenco.</p>';
+    const crCard=cr.length?`<div class="pf-tit"><span style="font-size:22px">⭐</span><div class="pf-ti"><b>Craque da temporada (${esc(S.club)})</b><span>${cr.map(esc).join(' · ')}</span></div><span class="pf-tn">${cr.length}×</span></div>`:'';
+    const iHtml=(crCard||indList.length)?crCard+indList.map(x=>`<div class="pf-tit"><span style="font-size:22px">🏅</span><div class="pf-ti"><b>${esc(x.a)}</b><span>${x.s.map(esc).join(' · ')}</span></div><span class="pf-tn">${x.s.length}×</span></div>`).join(''):'<p class="sub">Nenhum prêmio individual registrado para este jogador.</p>';
+    body=`<p class="pf-s" style="margin-top:4px">Títulos com o clube</p>${cHtml}<p class="pf-s">Prêmios individuais</p>${iHtml}<p class="sub" style="margin-top:10px">★ Melhor da partida: <b>${T.mv}</b> · Capitão: <b>${caps.length?esc(caps.join(', ')):'–'}</b></p>`;
+  }
+  return `<div class="lp-h"><b>Perfil do jogador</b><button type="button" class="sm" onclick="perfilClose()">Fechar</button></div>
+  <div class="pf-h">${posBadge(last.pos)}<h3>${esc(last.n)}</h3>${nt?`<span class="sub">${esc(nt)}</span>`:''}${caps.length?` <span class="cap" title="Capitão">C</span>`:''}${T.mv?` <span class="mv">★${T.mv}</span>`:''}</div>
+  <div class="pf-tabs">${tabs}</div>${body}`;
+}
+function perfilOpen(k){if(String(pfState.k)!==String(k))pfState={k,tab:'hist',sn:'all',bsn:'all'};const h=perfilHtml(k);if(!h)return;let m=document.getElementById('pf-root');if(!m){m=document.createElement('div');m.id='pf-root';document.body.appendChild(m)}m.innerHTML=`<div class="lp" onclick="if(event.target===this)perfilClose()"><div class="lp-c pf-c">${h}</div></div>`}
+function perfilClose(){pfState.k=null;const m=document.getElementById('pf-root');if(m)m.remove()}
 
 function renameSeason(from,to){if(!from||!to||from===to||!S.data[from]||S.data[to])return false;S.data[to]=S.data[from];delete S.data[from];S.order=S.order.map(x=>x===from?to:x).sort();if(S.cur===from)S.cur=to;save();return true}
 function seasonEdit(){let m=document.getElementById('se-root');if(!m){m=document.createElement('div');m.id='se-root';document.body.appendChild(m)}const opts='';m.innerHTML=`<div class="lp" onclick="if(event.target===this)seClose()"><div class="lp-c"><div class="lp-h"><b>Corrigir a temporada</b><button type="button" class="sm" onclick="seClose()">Fechar</button></div><p class="sub">Troca o nome da temporada atual (${esc(S.cur)}). Jogadores, partidas e tudo o que já foi registrado continuam nela.</p><label class="so">Nova temporada<input id="se-sel" type="number" inputmode="numeric" min="1000" max="9999" value="${sYr(S.cur)}"></label><div class="rem-btns"><button type="button" class="btn" onclick="seApply()">Aplicar</button></div></div></div>`}

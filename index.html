@@ -660,7 +660,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.39.1';
+const APP_VERSION='1.39.2';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -3105,7 +3105,7 @@ function fifaPair(jog){
     const p=pk!=null&&elenco.find(x=>String(x.k)===String(pk));
     if(p&&!usadoP.has(p.k)){usadoJ.add(i);usadoP.add(p.k);map.set(i,p)}
   });
-  jog.forEach((j,i)=>{if(usadoJ.has(i))return;elenco.forEach(p=>{if(usadoP.has(p.k))return;const s=fifaScore(j.nome,p.n);if(s>=60)pares.push({i,p,s})})});
+  jog.forEach((j,i)=>{if(usadoJ.has(i))return;elenco.forEach(p=>{if(usadoP.has(p.k))return;const s=fifaScore(j.nome,p.n);if(s>=70)pares.push({i,p,s})})});
   pares.sort((a,b)=>b.s-a.s);
   pares.forEach(x=>{if(usadoJ.has(x.i)||usadoP.has(x.p.k))return;usadoJ.add(x.i);usadoP.add(x.p.k);map.set(x.i,x.p)});
   return map;
@@ -3206,12 +3206,13 @@ async function fifaReadCol(worker,prep,whitelist){
 function fifaParseNota(txt){
   const t=String(txt||'').toUpperCase().replace(/,/g,'.');
   if(t.includes('N')||t.includes('/'))return null;
-  const d=t.replace(/[^0-9]/g,'');if(!d)return null;
-  let v=d.length>=2?parseFloat(d.slice(0,-1)+'.'+d.slice(-1)):parseFloat(d);
-  if(v>10)v/=10;
-  return v>=3&&v<=10?Math.round(v*10)/10:null;
+  const ok=v=>v>=3&&v<=10?Math.round(v*10)/10:null,tk=t.match(/\d{1,2}\.\d(?!\d)/g);
+  if(tk)return tk.length===1?ok(parseFloat(tk[0])):null;
+  const ds=t.match(/\d+/g)||[];if(ds.length!==1)return null;
+  const d=ds[0];if(d==='10'||d==='100')return 10;
+  return d.length===2?ok(parseFloat(d[0]+'.'+d[1])):null;
 }
-function fifaParseInt(txt){const m=String(txt||'').match(/\d+/);return m?+m[0]:0}
+function fifaParseInt(txt){const m=String(txt||'').match(/\d+/),v=m?+m[0]:0;return v>9?0:v}
 async function fifaReadPrint(file){
   if(FIFA_BUSY||!file)return;FIFA_BUSY=true;
   fifaMsg('⏳ Lendo print do FIFA… (na primeira vez demora alguns segundos)');
@@ -3288,6 +3289,7 @@ function fifaBinarizeCellRGB(im,dw,dh){
   const midN=Math.max(1,(dh-padY*2)*dw),noise=_pct256(_hD,midN>>1),peak=_pct256(_hD,Math.floor(midN*0.996));
   const thr=Math.max(noise+21,(noise+peak)>>1);
   for(let i=0;i<n;i++){const c=dists[i]>thr?0:255,k=i*4;d[k]=c;d[k+1]=c;d[k+2]=c;d[k+3]=255}
+  {const y0=padY,y1=dh-padY,alt=y1-y0;for(let x=0;x<dw;x++){let esc=0;for(let y=y0;y<y1;y++)if(d[(y*dw+x)*4]===0)esc++;if(esc>=alt*0.8)for(let y=0;y<dh;y++){const k=(y*dw+x)*4;d[k]=d[k+1]=d[k+2]=255}}}
 }
 
 function fifaBinarizeStripRGB(srcCanvas,sx,sw,H){
@@ -3351,6 +3353,21 @@ async function fifaReadFixed(wk,prep){
   return out;
 }
 
+function fifaNotaCor(ctx,W,H,r){
+  const x0=Math.floor(W*0.51),w0=Math.max(8,Math.floor(W*0.18)),y0=Math.max(0,Math.floor(r.yc-r.rh*0.40)),h0=Math.max(4,Math.min(H-y0,Math.floor(r.rh*0.80)));
+  const d=ctx.getImageData(x0,y0,w0,h0).data,n=d.length>>2,R=new Uint8Array(n),G=new Uint8Array(n),B=new Uint8Array(n);
+  for(let k=0;k<n;k++){R[k]=d[k*4];G[k]=d[k*4+1];B[k]=d[k*4+2]}
+  const med=a=>Uint8Array.from(a).sort()[n>>1],mr=med(R),mg=med(G),mb=med(B),dist=new Uint8Array(n);
+  for(let k=0;k<n;k++)dist[k]=Math.max(Math.abs(R[k]-mr),Math.abs(G[k]-mg),Math.abs(B[k]-mb));
+  const lim=Math.max(60,Uint8Array.from(dist).sort()[Math.floor(n*0.92)]);
+  let sr=0,sg=0,sb=0,c=0;
+  for(let k=0;k<n;k++)if(dist[k]>=lim){sr+=R[k];sg+=G[k];sb+=B[k];c++}
+  if(c<6)return '';
+  const rr=sr/c,gg=sg/c,bb=sb/c,mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb);
+  if(mx<100||(mx-mn)/mx<0.45)return '';
+  const dl=mx-mn;let hh=mx===rr?60*(((gg-bb)/dl)%6):mx===gg?60*((bb-rr)/dl+2):60*((rr-gg)/dl+4);if(hh<0)hh+=360;
+  return hh>=315||hh<=18?'r':hh<=75?'m':hh<=185?'g':'';
+}
 async function fifaScanCamCanvas(cv){
   const W=cv.width,H=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true});
   const pool=await fifaWarmPool();
@@ -3372,6 +3389,7 @@ async function fifaScanCamCanvas(cv){
     rows.push({nome:t,yc,rh});
   });
   if(!rows.length)return [];
+  {const ds=[];for(let i=1;i<rows.length;i++){const dd=rows[i].yc-rows[i-1].yc;if(dd>20)ds.push(dd)}ds.sort((a,b)=>a-b);const pitch=ds.length?ds[ds.length>>1]:0;if(pitch>=24&&pitch<=80)rows.forEach(r=>{r.rh=Math.min(62,pitch*1.05)})}
   function prepCol(x0p,x1p,dh,passo){
     const sx=Math.floor(W*x0p),sw=Math.max(8,Math.floor(W*(x1p-x0p))),dw=sw*2,N=rows.length;
     const out=document.createElement('canvas');out.width=dw+36;out.height=Math.max(80,N*passo+28);
@@ -3387,7 +3405,7 @@ async function fifaScanCamCanvas(cv){
     });
     return {canvas:out,passo,N};
   }
-  const pNP=prepCol(0.51,0.69,56,90),pG=prepCol(0.69,0.84,48,78),pA=prepCol(0.84,1.00,48,78);
+  const DH=Math.max(40,Math.round(Math.min(rows[0].rh*0.90,H)*2)),PS=DH+30,pNP=prepCol(0.51,0.69,DH,PS),pG=prepCol(0.69,0.84,DH,PS),pA=prepCol(0.84,1.00,DH,PS);
   let notas,gols,assts;
   if(pool.ded){
     const [nRes,gaRes]=await Promise.all([
@@ -3415,26 +3433,27 @@ async function fifaScanCamCanvas(cv){
     let seta=0;
     for(let k=0;k<ad.length;k+=4){const R=ad[k],G=ad[k+1],B=ad[k+2];if((G>120&&G-B>35&&G-R>18)||(R>138&&R-B>40&&R-G>28))seta++}
     const totA=ad.length>>2,subTag=(seta>=7&&seta<totA*0.38)?(peaks[i]<hiPeak*0.86?'out':'in'):'';
-    return {nome:r.nome,nota:fifaParseNota(notas[i]),g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i]),sub:subTag};
+    const nt=fifaParseNota(notas[i]),cor=fifaNotaCor(ctx,W,H,r),ruim=nt!=null&&((cor==='r'&&nt>=6.6)||(cor==='g'&&nt<7.4)||(cor==='m'&&(nt<5.4||nt>8.6)));
+    return {nome:r.nome,nota:ruim?null:nt,g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i]),sub:subTag};
   });
 }
 
 function fifaCamRenderUI(){
-  const cnt=Object.keys(CAM_HITS).length;
-  const cEl=document.getElementById('fcam-cnt');if(cEl)cEl.textContent=cnt+(cnt===1?' lido':' lidos');
+  const cnt=Object.values(CAM_HITS).filter(h=>h.sure).length,pend=Object.keys(CAM_HITS).length-cnt;
+  const cEl=document.getElementById('fcam-cnt');if(cEl)cEl.textContent=cnt+(cnt===1?' lido':' lidos')+(pend?' · '+pend+' a confirmar':'');
   const bOk=document.getElementById('fcam-ok');if(bOk)bOk.textContent=cnt?`✅ Concluir (${cnt})`:'Fechar';
   const zEl=document.getElementById('fcam-zoom');if(zEl)zEl.textContent=CAM_ZOOM+'×';
   const lst=document.getElementById('fcam-list');
   if(lst){
     const entries=Object.values(CAM_HITS);
-    lst.innerHTML=entries.length?entries.map(h=>`<span class="fcam-tag">✅ ${esc(h.n)} ${h.nota.toFixed(1)}${h.g?' · '+h.g+'G':''}${h.a?' · '+h.a+'A':''}${h.sub==='in'?' ↗':h.sub==='out'?' ↙':''}</span>`).join(''):'<span style="font-size:12px;color:#7e8a9a">Os jogadores reconhecidos aparecem aqui na hora…</span>';
+    lst.innerHTML=entries.length?entries.map(h=>`<span class="fcam-tag">${h.sure?'✅':'❔'} ${esc(h.n)} ${h.nota.toFixed(1)}${h.g?' · '+h.g+'G':''}${h.a?' · '+h.a+'A':''}${h.sub==='in'?' ↗':h.sub==='out'?' ↙':''}</span>`).join(''):'<span style="font-size:12px;color:#7e8a9a">Os jogadores reconhecidos aparecem aqui na hora…</span>';
   }
 }
 function fifaCamStatus(t){const s=document.getElementById('fcam-st');if(s)s.textContent=t}
 
 function fifaCamMerge(jog){
   if(!jog||!jog.length)return 0;
-  const map=fifaPair(jog),L=LX('n');let added=0,updated=0;
+  const map=fifaPair(jog),L=LX('n'),top=o=>{let b='',c=0;for(const k in o)if(o[k]>c){b=k;c=o[k]}return{v:b,c}};let added=0,updated=0,touched=0;
   jog.forEach((j,i)=>{
     if(j.nota==null)return;
     const p=map.get(i);
@@ -3443,20 +3462,23 @@ function fifaCamMerge(jog){
       const cur=CAM_MISS_SEEN[mk]||{count:0,j};cur.count++;cur.j=j;CAM_MISS_SEEN[mk]=cur;
       return;
     }
-    const prev=CAM_HITS[p.k];
-    const g=prev&&prev.g>0&&j.g===0&&prev.votes>=2?prev.g:j.g;
-    const a=prev&&prev.a>0&&j.a===0&&prev.votes>=2?prev.a:j.a;
-    const nota=Math.min(10,Math.max(NOTA_MIN,j.nota));
-    const sub=j.sub||(prev&&prev.sub)||'';
-    CAM_HITS[p.k]={k:p.k,n:p.n,nota,g,a,sub,votes:(prev?prev.votes:0)+1};
-    const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
-    L[p.k]={...o,g,a,n:nota};
-    if(sub)FIFA_SUB[p.k]=sub;
-    if(!prev)added++;else updated++;
+    const prev=CAM_HITS[p.k]||{obs:{n:{},g:{},a:{},s:{}},votes:0,sure:false};
+    const vt=(f,v)=>{prev.obs[f][v]=(prev.obs[f][v]||0)+1};
+    vt('n',String(j.nota));vt('g',String(j.g));vt('a',String(j.a));vt('s',j.sub||'');
+    const bn=top(prev.obs.n),bg=top(prev.obs.g),ba=top(prev.obs.a),bs=top(prev.obs.s);
+    const sure=bn.c>=2&&bg.c>=2&&ba.c>=2,nota=Math.min(10,Math.max(NOTA_MIN,+bn.v)),g=+bg.v,a=+ba.v,sub=bs.v;
+    CAM_HITS[p.k]={k:p.k,n:p.n,nota,g,a,sub,votes:prev.votes+1,sure,obs:prev.obs};
+    touched++;
+    if(sure){
+      const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
+      L[p.k]={...o,g,a,n:nota};
+      if(sub)FIFA_SUB[p.k]=sub;
+      if(!prev.sure)added++;else updated++;
+    }
   });
+  if(touched)fifaCamRenderUI();
   if(added||updated){
     if(added&&navigator.vibrate){try{navigator.vibrate(20)}catch(e){}}
-    fifaCamRenderUI();
     if(document.getElementById('picked-n'))refreshPicked('n');
   }
   return added;
@@ -3504,9 +3526,10 @@ async function fifaCamRunScan(force){
   try{
     const jog=await fifaScanCamCanvas(cv);
     const added=fifaCamMerge(jog);
-    const tot=Object.keys(CAM_HITS).length;
+    const tot=Object.values(CAM_HITS).filter(h=>h.sure).length;
     if(added>0)fifaCamStatus(`✅ +${added} ${added===1?'lido':'lidos'}! Role no FIFA para os reservas ou toque em Concluir.`);
     else if(tot>0)fifaCamStatus(`✅ ${tot} na lista. Role no FIFA se faltarem reservas ou toque em Concluir.`);
+    else if(Object.keys(CAM_HITS).length)fifaCamStatus('🔎 Confirmando as leituras… segure o celular firme por alguns segundos.');
     else fifaCamStatus('📱 Encaixe NOME, NP, G e AST na moldura (use 1.5× se estiver longe).');
   }catch(e){}
   CAM_SCANNING=false;
@@ -3609,7 +3632,7 @@ function fifaCamClose(silent){
   Object.entries(CAM_MISS_SEEN).forEach(([mk,v])=>{
     if(v.count>=2&&!usedNames.has(mk)&&!FIFA_MISS.some(x=>fifaKey(x.nome)===mk))FIFA_MISS.push(v.j);
   });
-  const n=Object.keys(CAM_HITS).length;
+  const n=Object.values(CAM_HITS).filter(h=>h.sure).length,dv=Object.values(CAM_HITS).filter(h=>!h.sure).map(h=>h.n);
   if(n){
     const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;
     if(document.getElementById('picked-n'))refreshPicked('n');
@@ -3617,6 +3640,7 @@ function fifaCamClose(silent){
   fifaRenderMiss();
   if(n)fifaMsg('✅ '+n+' '+(n===1?'jogador preenchido':'jogadores preenchidos')+' pela câmera!'+(FIFA_MISS.length?' Vincule abaixo quem faltou:':' Confira abaixo e salve.'));
   else if(FIFA_MISS.length)fifaMsg('Reconheci linhas na câmera, mas o nome não bateu direto com '+S.club+'. Vincule abaixo uma vez só:',true);
+  if(dv.length){const el=document.getElementById('fifa-print-msg');fifaMsg(((el&&el.textContent)?el.textContent+' ':'')+'⚠️ Leitura não confirmada (não incluídos): '+dv.join(', ')+'. Preencha à mão.',true)}
 }
 
 // Instalação PWA e cache offline do aplicativo.

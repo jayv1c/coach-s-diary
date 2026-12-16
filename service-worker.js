@@ -1,5 +1,5 @@
 // Mantenha APP_VERSION igual ao APP_VERSION do index.html a cada versão publicada.
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.45.0';
 const CACHE_PREFIX = 'diario-tecnico-pwa-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 const NAV_TIMEOUT_MS = 3000;
@@ -86,6 +86,17 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Leitor de imagem (jsDelivr): guardado no primeiro uso para funcionar sem internet.
+  if (url.hostname === 'cdn.jsdelivr.net' && /tesseract/.test(url.pathname)) {
+    event.respondWith(caches.open('diario-tecnico-leitor').then(async cache => {
+      const saved = await cache.match(url.href);
+      if (saved) return saved;
+      const response = await fetch(url.href, { mode: 'cors' });
+      if (response.ok) await cache.put(url.href, response.clone());
+      return response;
+    }));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

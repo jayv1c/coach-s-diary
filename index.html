@@ -763,7 +763,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.45.0';
+const APP_VERSION='1.46.0';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -2143,7 +2143,7 @@ function perfilHtml(k){
     aMap.get(ak).s.push(a.c?`${sn} (${a.c})`:sn);indCnt++;
   }));
   const indList=[...aMap.values()].sort((a,b)=>b.s.length-a.s.length);
-  const totTit=clubCnt+indCnt+cr.length;
+  const totTit=clubCnt,totPre=indCnt+cr.length;
   const tab=pfState.tab||'hist',labs=R.map(r=>sl(r.s)),kp=(v,l,cl)=>`<div><b${cl?` class="${cl}"`:''}>${v}</b><span>${l}</span></div>`;
   const tabs=[['hist','📊 Histórico'],['temp','📅 Por temporada'],['best','⚽ Melhores jogos'],['tit',`🏆 Títulos${totTit?` <span class="pf-cnt">(${totTit})</span>`:''}`]].map(([id,lb])=>`<button type="button" class="pf-tab${tab===id?' on':''}" onclick="pfSetTab('${id}')">${lb}</button>`).join('');
   let body='';
@@ -2171,7 +2171,7 @@ function perfilHtml(k){
     const cHtml=clubList.length?clubList.map(x=>`<div class="pf-tit"><span>${trophy(x.c,28)}</span><div class="pf-ti"><b>${esc(x.c)}</b><span>${x.s.map(esc).join(' · ')}</span></div><span class="pf-tn">${x.s.length}×</span></div>`).join(''):'<p class="sub">Nenhum título com o clube enquanto esteve no elenco.</p>';
     const crCard=cr.length?`<div class="pf-tit"><span style="font-size:22px">⭐</span><div class="pf-ti"><b>Craque da temporada (${esc(S.club)})</b><span>${cr.map(esc).join(' · ')}</span></div><span class="pf-tn">${cr.length}×</span></div>`:'';
     const iHtml=(crCard||indList.length)?crCard+indList.map(x=>`<div class="pf-tit"><span style="font-size:22px">🏅</span><div class="pf-ti"><b>${esc(x.a)}</b><span>${x.s.map(esc).join(' · ')}</span></div><span class="pf-tn">${x.s.length}×</span></div>`).join(''):'<p class="sub">Nenhum prêmio individual registrado para este jogador.</p>';
-    body=`<p class="pf-s" style="margin-top:4px">Títulos com o clube</p>${cHtml}<p class="pf-s">Prêmios individuais</p>${iHtml}<p class="sub" style="margin-top:10px">★ Melhor da partida: <b>${T.mv}</b> · Capitão: <b>${caps.length?esc(caps.join(', ')):'–'}</b></p>`;
+    body=`<p class="pf-s" style="margin-top:4px">Títulos com o clube</p>${cHtml}<p class="pf-s">Prêmios individuais (${totPre})</p>${iHtml}<p class="sub" style="margin-top:10px">★ Melhor da partida: <b>${T.mv}</b> · Capitão: <b>${caps.length?esc(caps.join(', ')):'–'}</b></p>`;
   }
   return `<div class="lp-h"><b>Perfil do jogador</b><button type="button" class="sm" onclick="perfilClose()">Fechar</button></div>
   <div class="pf-h">${posBadge(last.pos)}<h3>${esc(last.n)}</h3>${nt?`<span class="sub">${esc(nt)}</span>`:''}${caps.length?` <span class="cap" title="Capitão">C</span>`:''}${T.mv?` <span class="mv">★${T.mv}</span>`:''}</div>

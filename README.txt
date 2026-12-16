@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.45.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.46.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,7 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.46.0: no perfil do jogador, a aba Títulos conta só os títulos com o clube; os prêmios individuais têm contagem própria.
 - Versão 1.45.0: Escalação com as seções Banco e Não relacionados; o quadro de banco saiu do Registrar partida, que usa o banco montado na Escalação.
 - Versão 1.44.0: banco de reservas (limite ajustável, padrão 7) em Partidas > Escalação, salvo com as escalações e preenchido no registro de partida; reservas que não atuaram aparecem como No banco.
 - Versão 1.43.0: banco de reservas no registro e na edição de partidas; campeão com 90 minutos, gol, assistência ou banco em metade dos jogos, com ajuste à mão no perfil; botão Devolver ao clube para jogador emprestado ao seu time.

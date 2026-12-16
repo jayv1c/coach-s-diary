@@ -660,7 +660,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.39.2';
+const APP_VERSION='1.40.0';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -2040,6 +2040,7 @@ function onAct(e){const el=e.target&&e.target.closest?e.target.closest('[data-ac
   const a=el.dataset.action,clk=e.type==='click',chg=e.type==='change',sbm=e.type==='submit',id=el.dataset.id,k=el.dataset.k;
   if(a==='caixaCor'){if(el.tagName==='INPUT'){if(chg)setCaixaCor(el.value)}else if(clk)setCaixaCor(el.dataset.v)}
   else if(clk&&a==='lnSave')lnSave();else if(clk&&a==='lnUse')lnUse(id);else if(clk&&a==='lnUpd')lnUpd(id);else if(clk&&a==='lnRen')lnRen(id);else if(clk&&a==='lnDel')lnDel(id);
+  else if(clk&&a==='fotoAbrir')fotoAbrir();else if(clk&&a==='fotoTirar')fotoTirar();else if(clk&&a==='fotoDesfazer')fotoDesfazer();else if(clk&&a==='fotoConcluir')fotoConcluir();else if(clk&&a==='fotoConf')fotoConf(k);else if(clk&&a==='fotoZoom')fifaCamToggleZoom();else if(clk&&a==='fotoFlip')fifaCamFlip();
   else if(clk&&a==='elSub'){sub.el=el.dataset.v;render()}
   else if(clk&&a==='ytFil'){fsec.base=el.dataset.v;render()}
   else if(chg&&a==='ytOrd'){so.base=el.value;render()}
@@ -2606,7 +2607,7 @@ function vPartidasBase(){
     <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" onclick="pickAdv()" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
    </div>
    <p class="rule err" id="vserr" role="alert"></p><p class="rule" id="fav"></p><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET?'checked':''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
-   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" onclick="fifaCamOpen()" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera ao vivo ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden onload="setTimeout(()=>{if(typeof fifaWarmPool==='function')fifaWarmPool()},600)"><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
+   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" onclick="fifaCamOpen()" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><button type="button" class="chip2" data-action="fotoAbrir" style="display:inline-flex;align-items:center;gap:6px">📸 Ler por foto</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera ao vivo, tire uma foto ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden onload="setTimeout(()=>{if(typeof fifaWarmPool==='function')fifaWarmPool()},600)"><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
    <p class="rule" id="ret"></p>
    ${lu?`<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>`:''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`:'<p class="empty">Adicione ao menos um campeonato acima para registrar partidas.</p>'}
@@ -3264,7 +3265,7 @@ document.addEventListener('paste',e=>{
 
 
 // ===== Leitura ao vivo pela câmera (sem tirar nem salvar foto) =====
-let CAM_STREAM=null,CAM_TIMER=null,CAM_SCANNING=false,CAM_PAUSED=false,CAM_FACING='environment',CAM_ZOOM=1,CAM_PREV=null,CAM_SKIP=0,CAM_HITS={},CAM_MISS_SEEN={};
+let CAM_STREAM=null,CAM_TIMER=null,CAM_SCANNING=false,CAM_PAUSED=false,CAM_FACING='environment',CAM_ZOOM=1,CAM_PREV=null,CAM_SKIP=0,CAM_HITS={},CAM_MISS_SEEN={},CAM_RES={w:1280,h:720},FOTO_SES=null,BIN_ADJ=0;
 let FIFA_POOL=null,FIFA_POOL_PROM=null;
 const FIFA_POS_RE=/^(GOL|GK|ZAG|CB|LD|RB|LE|LB|ADD|RWB|ADE|LWB|ALD|ALE|VOL|CDM|MC|CM|MD|RM|ME|LM|MEI|CAM|PD|RW|PE|LW|SA|CF|CA|ST|ATA|TATA|YOU|RES|SUB)\b\s*/i;
 const _hR=new Uint32Array(256),_hG=new Uint32Array(256),_hB=new Uint32Array(256),_hD=new Uint32Array(256);
@@ -3287,12 +3288,12 @@ function fifaBinarizeCellRGB(im,dw,dh){
     }
   }
   const midN=Math.max(1,(dh-padY*2)*dw),noise=_pct256(_hD,midN>>1),peak=_pct256(_hD,Math.floor(midN*0.996));
-  const thr=Math.max(noise+21,(noise+peak)>>1);
+  const thr=Math.max(noise+21+BIN_ADJ,((noise+peak)>>1)+BIN_ADJ);
   for(let i=0;i<n;i++){const c=dists[i]>thr?0:255,k=i*4;d[k]=c;d[k+1]=c;d[k+2]=c;d[k+3]=255}
   {const y0=padY,y1=dh-padY,alt=y1-y0;for(let x=0;x<dw;x++){let esc=0;for(let y=y0;y<y1;y++)if(d[(y*dw+x)*4]===0)esc++;if(esc>=alt*0.8)for(let y=0;y<dh;y++){const k=(y*dw+x)*4;d[k]=d[k+1]=d[k+2]=255}}}
 }
 
-function fifaBinarizeStripRGB(srcCanvas,sx,sw,H){
+function fifaBinarizeStripRGB(srcCanvas,sx,sw,H,bh){
   const out=document.createElement('canvas');out.width=sw+24;out.height=H+24;
   const octx=out.getContext('2d');octx.fillStyle='#fff';octx.fillRect(0,0,out.width,out.height);
   const tmp=document.createElement('canvas');tmp.width=sw;tmp.height=H;
@@ -3306,7 +3307,7 @@ function fifaBinarizeStripRGB(srcCanvas,sx,sw,H){
     const bgR=_pct256(_hR,sw>>1),bgG=_pct256(_hG,sw>>1),bgB=_pct256(_hB,sw>>1);
     for(let x=0;x<sw;x++){const k=(ro+x)*4;dists[ro+x]=Math.max(Math.abs(d[k]-bgR),Math.abs(d[k+1]-bgG),Math.abs(d[k+2]-bgB))}
   }
-  const bandH=30;
+  const bandH=bh||30;
   for(let by=0;by<H;by+=bandH){
     const yEnd=Math.min(H,by+bandH),n=(yEnd-by)*sw;_hD.fill(0);
     for(let y=by;y<yEnd;y++){const ro=y*sw;for(let x=0;x<sw;x++)_hD[dists[ro+x]]++}
@@ -3369,10 +3370,10 @@ function fifaNotaCor(ctx,W,H,r){
   return hh>=315||hh<=18?'r':hh<=75?'m':hh<=185?'g':'';
 }
 async function fifaScanCamCanvas(cv){
-  const W=cv.width,H=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true});
+  const W=cv.width,H=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true}),K=Math.max(1,W/500),UP=Math.max(1,2/K);
   const pool=await fifaWarmPool();
   if(!pool.ded)await pool.wTxt.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});
-  const nw=Math.floor(W*0.46),ncv=fifaBinarizeStripRGB(cv,0,nw,H);
+  const nw=Math.floor(W*0.46),ncv=fifaBinarizeStripRGB(cv,0,nw,H,Math.round(30*K));
   const r1=await pool.wTxt.recognize(ncv,{},{blocks:true});
   const rawLines=[],d1=r1&&r1.data||{};
   if(d1.lines&&d1.lines.length)rawLines.push(...d1.lines);
@@ -3383,15 +3384,15 @@ async function fifaScanCamCanvas(cv){
     let t=(l.text||'').replace(/[|=@©<>«»~_]+/g,' ').trim();
     t=t.replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(FIFA_POS_RE,'').replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/[-=.,\s]+$/,'').trim();
     if(t.length<3||/^(POS|NOME|NAME|NP|AST|RESUMO|MELHOR|DESEMPENHO|INDIVIDUAL|VOLTAR|ORDENAR)$/i.test(t))return;
-    const yc=(l.bbox.y0+l.bbox.y1)/2-12,rh=Math.max(22,Math.min(62,(l.bbox.y1-l.bbox.y0)*1.42));
+    const yc=(l.bbox.y0+l.bbox.y1)/2-12,rh=Math.max(22*K,Math.min(62*K,(l.bbox.y1-l.bbox.y0)*1.42));
     if(yc<4||yc>H-4)return;
-    if(rows.length&&Math.abs(yc-rows[rows.length-1].yc)<18)return;
+    if(rows.length&&Math.abs(yc-rows[rows.length-1].yc)<18*K)return;
     rows.push({nome:t,yc,rh});
   });
   if(!rows.length)return [];
-  {const ds=[];for(let i=1;i<rows.length;i++){const dd=rows[i].yc-rows[i-1].yc;if(dd>20)ds.push(dd)}ds.sort((a,b)=>a-b);const pitch=ds.length?ds[ds.length>>1]:0;if(pitch>=24&&pitch<=80)rows.forEach(r=>{r.rh=Math.min(62,pitch*1.05)})}
+  {const ds=[];for(let i=1;i<rows.length;i++){const dd=rows[i].yc-rows[i-1].yc;if(dd>20*K)ds.push(dd)}ds.sort((a,b)=>a-b);const pitch=ds.length?ds[ds.length>>1]:0;if(pitch>=24*K&&pitch<=80*K)rows.forEach(r=>{r.rh=Math.min(62*K,pitch*1.05)})}
   function prepCol(x0p,x1p,dh,passo){
-    const sx=Math.floor(W*x0p),sw=Math.max(8,Math.floor(W*(x1p-x0p))),dw=sw*2,N=rows.length;
+    const sx=Math.floor(W*x0p),sw=Math.max(8,Math.floor(W*(x1p-x0p))),dw=Math.round(sw*UP),N=rows.length;
     const out=document.createElement('canvas');out.width=dw+36;out.height=Math.max(80,N*passo+28);
     const octx=out.getContext('2d');octx.fillStyle='#fff';octx.fillRect(0,0,out.width,out.height);
     const tmp=document.createElement('canvas');tmp.width=dw;tmp.height=dh;
@@ -3405,7 +3406,7 @@ async function fifaScanCamCanvas(cv){
     });
     return {canvas:out,passo,N};
   }
-  const DH=Math.max(40,Math.round(Math.min(rows[0].rh*0.90,H)*2)),PS=DH+30,pNP=prepCol(0.51,0.69,DH,PS),pG=prepCol(0.69,0.84,DH,PS),pA=prepCol(0.84,1.00,DH,PS);
+  const DH=Math.max(40,Math.round(Math.min(rows[0].rh*0.90,H)*UP)),PS=DH+30,pNP=prepCol(0.51,0.69,DH,PS),pG=prepCol(0.69,0.84,DH,PS),pA=prepCol(0.84,1.00,DH,PS);
   let notas,gols,assts;
   if(pool.ded){
     const [nRes,gaRes]=await Promise.all([
@@ -3466,7 +3467,7 @@ function fifaCamMerge(jog){
     const vt=(f,v)=>{prev.obs[f][v]=(prev.obs[f][v]||0)+1};
     vt('n',String(j.nota));vt('g',String(j.g));vt('a',String(j.a));vt('s',j.sub||'');
     const bn=top(prev.obs.n),bg=top(prev.obs.g),ba=top(prev.obs.a),bs=top(prev.obs.s);
-    const sure=bn.c>=2&&bg.c>=2&&ba.c>=2,nota=Math.min(10,Math.max(NOTA_MIN,+bn.v)),g=+bg.v,a=+ba.v,sub=bs.v;
+    const sure=bn.c>=3&&bg.c>=3&&ba.c>=3,nota=Math.min(10,Math.max(NOTA_MIN,+bn.v)),g=+bg.v,a=+ba.v,sub=bs.v;
     CAM_HITS[p.k]={k:p.k,n:p.n,nota,g,a,sub,votes:prev.votes+1,sure,obs:prev.obs};
     touched++;
     if(sure){
@@ -3484,7 +3485,7 @@ function fifaCamMerge(jog){
   return added;
 }
 
-function fifaCamCropVideo(){
+function fifaCamCropVideo(W0){
   const vid=document.getElementById('fcam-vid'),box=document.getElementById('fcam-box');
   if(!vid||!box||!vid.videoWidth||!vid.videoHeight)return null;
   const vr=vid.getBoundingClientRect(),br=box.getBoundingClientRect();
@@ -3493,7 +3494,7 @@ function fifaCamCropVideo(){
   const offX=(vw*scale-vr.width)/2,offY=(vh*scale-vr.height)/2;
   const sx=Math.max(0,(br.left-vr.left+offX)/scale),sy=Math.max(0,(br.top-vr.top+offY)/scale);
   const sw=Math.max(32,Math.min(vw-sx,br.width/scale)),sh=Math.max(32,Math.min(vh-sy,br.height/scale));
-  const W=500,H=Math.max(280,Math.round(500*sh/sw));
+  const W=W0?Math.max(64,Math.min(W0,Math.round(sw))):500,H=Math.max(Math.round(280*W/500),Math.round(W*sh/sw));
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   cv.getContext('2d',{willReadFrequently:true}).drawImage(vid,sx,sy,sw,sh,0,0,W,H);
   return cv;
@@ -3539,7 +3540,7 @@ async function fifaCamStartStream(){
   if(CAM_STREAM){CAM_STREAM.getTracks().forEach(t=>t.stop());CAM_STREAM=null}
   let st=null;
   try{
-    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CAM_FACING},width:{ideal:1280},height:{ideal:720}},audio:false});
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CAM_FACING},width:{ideal:CAM_RES.w},height:{ideal:CAM_RES.h}},audio:false});
   }catch(e){
     st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
   }
@@ -3560,11 +3561,204 @@ function fifaCamToggleZoom(){
   fifaCamRenderUI();
 }
 
+// ===== Leitura por foto: a foto é tirada dentro do app, fica só na memória durante a leitura e é descartada =====
+async function fotoAbrir(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    fifaMsg('A câmera precisa do app aberto em endereço seguro (HTTPS) ou instalado.',true);return;
+  }
+  FOTO_SES={fotos:[],conf:{},written:new Set(),busy:false,res:{hits:{},miss:{},vistos:[]}};
+  CAM_RES={w:1920,h:1080};CAM_ZOOM=1;CAM_PREV=null;CAM_PAUSED=true;CAM_SCANNING=false;
+  let root=document.getElementById('fifa-cam-root');
+  if(!root){root=document.createElement('div');root.id='fifa-cam-root';document.body.appendChild(root)}
+  root.innerHTML=`<div class="fcam">
+    <div class="fcam-top">
+      <b>📸 Leitura por foto <span class="fcam-cnt" id="foto-cnt">0 lidos</span></b>
+      <div class="fcam-tbtns">
+        <button type="button" class="fcam-btn" id="fcam-zoom" data-action="fotoZoom" title="Zoom para focar melhor sem colar na TV" style="padding:6px 10px">1×</button>
+        <button type="button" class="fcam-btn" data-action="fotoFlip" title="Trocar câmera" style="padding:6px 10px">🔄</button>
+        <button type="button" class="fcam-btn" data-action="fotoConcluir" title="Concluir" style="padding:6px 10px">✕</button>
+      </div>
+    </div>
+    <div class="fcam-stage">
+      <video id="fcam-vid" autoplay playsinline muted style="transform-origin:center center"></video>
+      <div class="fcam-box" id="fcam-box">
+        <div class="fcam-cols"><span>NOME</span><span>NP</span><span>G</span><span>AST</span></div>
+        <div class="fcam-grid"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="fcam-foot">
+      <p class="fcam-st" id="fcam-st">⏳ Abrindo câmera…</p>
+      <div class="fcam-list" id="foto-list"></div>
+      <div id="foto-conf" style="max-height:30vh;overflow:auto"></div>
+      <div class="fcam-acts">
+        <button type="button" class="fcam-btn" id="foto-tirar" data-action="fotoTirar">📸 Tirar foto</button>
+        <button type="button" class="fcam-btn" data-action="fotoDesfazer">↩ Refazer última</button>
+        <button type="button" class="fcam-btn fcam-ok" data-action="fotoConcluir">Concluir</button>
+      </div>
+    </div>
+  </div>`;
+  fotoRender();
+  try{
+    await fifaCamStartStream();
+    fifaCamStatus('⏳ Preparando o leitor (só na 1ª vez)…');
+    await fifaWarmPool();
+    fifaCamStatus('📸 Encaixe NOME, NP, G e AST na moldura, toque na tela para focar e tire a foto.');
+  }catch(e){
+    fifaCamClose(true);FOTO_SES=null;
+    fifaMsg('Não consegui abrir a câmera: '+((e&&e.message)||'verifique a permissão de câmera no navegador.'),true);
+  }
+}
+
+// Várias leituras da mesma foto (larguras e limiares um pouco diferentes). Cada campo vale o que mais se repete
+// e só entra no registro com acordo forte; o resto vai para "Conferir". Fotos seguidas (ao rolar a lista) se somam.
+function fotoRecalc(){
+  const S0=FOTO_SES;if(!S0)return;
+  const top=o=>{let b='',c=0;for(const k in o)if(o[k]>c){b=k;c=o[k]}return{v:b,c}};
+  const hits={},miss={},vistos=[];
+  S0.fotos.forEach(ft=>{
+    const vs=new Set();
+    ft.passes.forEach(jog=>{
+      if(!jog||!jog.length)return;
+      const map=fifaPair(jog);
+      jog.forEach((j,i)=>{
+        if(j.nota==null)return;
+        const p=map.get(i),vt=(o,f,v)=>{o.obs[f][v]=(o.obs[f][v]||0)+1};
+        if(!p){
+          const mk=fifaKey(j.nome);if(mk.length<3)return;
+          const m=miss[mk]||(miss[mk]={n:0,nome:j.nome,obs:{n:{},g:{},a:{},s:{}}});
+          m.n++;vt(m,'n',String(j.nota));vt(m,'g',String(j.g));vt(m,'a',String(j.a));return;
+        }
+        const h=hits[p.k]||(hits[p.k]={k:p.k,n:p.n,seen:0,obs:{n:{},g:{},a:{},s:{}}});
+        h.seen++;vs.add(String(p.k));
+        vt(h,'n',String(j.nota));vt(h,'g',String(j.g));vt(h,'a',String(j.a));vt(h,'s',j.sub||'');
+      });
+    });
+    vistos.push(vs);
+  });
+  Object.values(hits).forEach(h=>{
+    const bn=top(h.obs.n),bg=top(h.obs.g),ba=top(h.obs.a),bs=top(h.obs.s),need=Math.max(3,Math.ceil(h.seen*0.8));
+    h.nota=+bn.v;h.g=+bg.v;h.a=+ba.v;h.sub=bs.v;
+    h.sure=h.seen>=3&&bn.c>=need&&bg.c>=need&&ba.c>=need;
+    const cf=S0.conf[h.k];if(cf){h.nota=cf.n;h.g=cf.g;h.a=cf.a;h.sure=true}
+  });
+  const L=LX('n');
+  S0.written.forEach(k=>{const h=hits[k];if(!h||!h.sure){delete L[k];S0.written.delete(k)}});
+  Object.values(hits).forEach(h=>{
+    if(!h.sure)return;
+    const o=L[h.k]||{y:0,r:0,min:dMin('n'),def:0};
+    L[h.k]={...o,g:h.g,a:h.a,n:Math.min(10,Math.max(NOTA_MIN,h.nota))};
+    if(h.sub)FIFA_SUB[h.k]=h.sub;
+    S0.written.add(h.k);
+  });
+  S0.res={hits,miss,vistos};
+  if(document.getElementById('picked-n'))refreshPicked('n');
+}
+
+async function fotoLerFoto(hr){
+  const S0=FOTO_SES;if(!S0)return;
+  const base=hr.width,fs=[1,0.8,0.65,0.55,0.72],adj=[0,-4,4,0,-2],passes=[];
+  for(let i=0;i<fs.length;i++){
+    const w=Math.max(520,Math.round(base*fs[i])),cv=document.createElement('canvas');
+    cv.width=w;cv.height=Math.max(8,Math.round(hr.height*w/base));
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+    cx.drawImage(hr,0,0,cv.width,cv.height);
+    BIN_ADJ=adj[i];
+    fifaCamStatus('⏳ Lendo a foto… passada '+(i+1)+' de '+fs.length);
+    try{passes.push(await fifaScanCamCanvas(cv))}catch(e){passes.push([])}
+    cv.width=cv.height=0;
+  }
+  BIN_ADJ=0;
+  S0.fotos.push({passes});
+  fotoRecalc();
+}
+
+async function fotoTirar(){
+  const S0=FOTO_SES;if(!S0||S0.busy)return;
+  const vid=document.getElementById('fcam-vid'),hr=fifaCamCropVideo(1000);
+  if(!hr){fifaCamStatus('⏳ A câmera ainda não está pronta. Tente de novo em um instante.');return}
+  S0.busy=true;const bt=document.getElementById('foto-tirar');if(bt)bt.disabled=true;
+  try{if(vid)vid.pause()}catch(e){}
+  try{
+    await fotoLerFoto(hr);
+    const n=S0.fotos.length,vs=S0.res.vistos,cur=vs[n-1]||new Set(),ant=new Set();
+    vs.slice(0,n-1).forEach(s=>s.forEach(k=>ant.add(k)));
+    let rep=0;cur.forEach(k=>{if(ant.has(k))rep++});
+    const novos=cur.size-rep;
+    fifaCamStatus('📸 Foto '+n+': '+novos+(novos===1?' jogador novo':' jogadores novos')+(n>1?', '+rep+' repetido'+(rep===1?'':'s'):'')+'. '+
+      (n>1&&rep===0?'⚠️ Nenhum jogador repetiu: pode ter pulado linhas. Role menos e tire de novo (↩ Refazer última).':'Se a lista rolar no jogo, role e tire outra foto; senão, toque em Concluir.'));
+  }catch(e){
+    BIN_ADJ=0;fifaCamStatus('Não consegui ler esta foto. Tente de novo.');
+  }
+  hr.width=hr.height=0;
+  try{if(vid)vid.play()}catch(e){}
+  S0.busy=false;if(bt)bt.disabled=false;
+  fotoRender();
+}
+
+function fotoRender(){
+  const S0=FOTO_SES;if(!S0)return;
+  const hs=Object.values(S0.res.hits),ok=hs.filter(h=>h.sure),du=hs.filter(h=>!h.sure).sort((a,b)=>b.seen-a.seen);
+  const c=document.getElementById('foto-cnt');
+  if(c)c.textContent=ok.length+(ok.length===1?' lido':' lidos')+(du.length?' · '+du.length+' a conferir':'');
+  const l=document.getElementById('foto-list');
+  if(l)l.innerHTML=ok.length?ok.map(h=>`<span class="fcam-tag">✅ ${esc(h.n)} ${h.nota.toFixed(1)}${h.g?' · '+h.g+'G':''}${h.a?' · '+h.a+'A':''}</span>`).join(''):'<span class="fcam-st">Os jogadores lidos aparecem aqui…</span>';
+  const cf=document.getElementById('foto-conf');
+  if(cf)cf.innerHTML=du.length?'<p class="fcam-st">⚠️ Conferir: confirme ou corrija e toque em Confirmar.</p>'+du.map(h=>`<div class="fcam-list" data-k="${h.k}" style="flex-wrap:wrap"><span class="fcam-tag">❔ ${esc(h.n)}</span><input type="number" data-f="n" step="0.1" min="3" max="10" value="${h.nota.toFixed(1)}" style="width:64px;min-height:36px;padding:4px 6px" aria-label="Nota de ${esc(h.n)}"><span class="fcam-st">G</span><input type="number" data-f="g" min="0" max="9" value="${h.g}" style="width:52px;min-height:36px;padding:4px 6px" aria-label="Gols de ${esc(h.n)}"><span class="fcam-st">A</span><input type="number" data-f="a" min="0" max="9" value="${h.a}" style="width:52px;min-height:36px;padding:4px 6px" aria-label="Assistências de ${esc(h.n)}"><button type="button" class="fcam-btn" data-action="fotoConf" data-k="${h.k}" style="padding:6px 10px">Confirmar</button></div>`).join(''):'';
+}
+
+function fotoConf(k){
+  const S0=FOTO_SES;if(!S0||S0.busy)return;
+  const row=document.querySelector('#foto-conf [data-k="'+k+'"]');if(!row)return;
+  const v=f=>{const i=row.querySelector('[data-f="'+f+'"]');return i?parseFloat(String(i.value).replace(',','.')):NaN};
+  const n=Math.round(v('n')*10)/10,g=Math.round(v('g')),a=Math.round(v('a'));
+  if(!(n>=3&&n<=10)||!(g>=0&&g<=9)||!(a>=0&&a<=9)){fifaCamStatus('Valores inválidos: nota de 3,0 a 10, gols e assistências de 0 a 9.');return}
+  S0.conf[k]={n,g,a};
+  fotoRecalc();fotoRender();
+}
+
+function fotoDesfazer(){
+  const S0=FOTO_SES;if(!S0||S0.busy)return;
+  if(!S0.fotos.length){fifaCamStatus('Ainda não há foto para refazer.');return}
+  S0.fotos.pop();fotoRecalc();fotoRender();
+  fifaCamStatus('↩ Última foto descartada. Tire de novo.');
+}
+
+function fotoConcluir(){
+  const S0=FOTO_SES;if(!S0)return;
+  if(S0.busy){fifaCamStatus('⏳ Aguarde a leitura terminar.');return}
+  const top=o=>{let b='',c=0;for(const k in o)if(o[k]>c){b=k;c=o[k]}return{v:b,c}};
+  const hs=Object.values(S0.res.hits),ok=hs.filter(h=>h.sure).length,du=hs.filter(h=>!h.sure).map(h=>h.n),av=[];
+  const nao=[],ult=s=>norm(s).split(/[^a-z]+/).filter(Boolean).pop()||'',lidos=new Set(hs.map(h=>ult(h.n)));
+  Object.values(S0.res.miss).forEach(m=>{
+    if(lidos.has(ult(m.nome)))return;
+    const bn=top(m.obs.n),bg=top(m.obs.g),ba=top(m.obs.a);
+    if(m.n>=3&&bn.c>=3&&bg.c>=3&&ba.c>=3){if(!FIFA_MISS.some(x=>fifaKey(x.nome)===fifaKey(m.nome)))FIFA_MISS.push({nome:m.nome,nota:+bn.v,g:+bg.v,a:+ba.v,sub:''})}
+    else if(m.n>=2)nao.push(m.nome);
+  });
+  if(du.length)av.push('⚠️ Sem confirmação (não incluídos): '+du.join(', ')+'. Preencha à mão.');
+  if(nao.length)av.push('⚠️ Nome não reconhecido e sem leitura firme: '+nao.join(', ')+'.');
+  const f=document.getElementById('mf');
+  if(f&&f.elements.sl&&f.elements.sr){
+    const away=f.elements.away&&f.elements.away.value==='1',own=(away?+f.elements.sr.value:+f.elements.sl.value)||0;
+    let sg=0,sa=0;Object.values(LX('n')).forEach(x=>{sg+=+x.g||0;sa+=+x.a||0});
+    if(sg!==own&&(sg>0||own>0))av.push('⚠️ Gols lidos: '+sg+'; placar do seu time: '+own+'. Confira os gols.');
+    else if(sa>sg)av.push('⚠️ Há mais assistências ('+sa+') que gols ('+sg+'). Confira.');
+  }
+  fifaCamClose(true);   // desliga a câmera e remove a tela; nenhuma imagem foi guardada
+  FOTO_SES=null;
+  const det=document.querySelector('#mf .match-advanced');if(det&&ok)det.open=true;
+  if(document.getElementById('picked-n'))refreshPicked('n');
+  fifaRenderMiss();
+  let msg=ok?'✅ '+ok+(ok===1?' jogador preenchido':' jogadores preenchidos')+' por foto. '+(FIFA_MISS.length?'Vincule abaixo quem faltou:':'Confira abaixo e salve.'):(FIFA_MISS.length?'Vincule abaixo quem faltou:':'Nenhum jogador foi confirmado por foto.');
+  if(av.length)msg+=' '+av.join(' ');
+  fifaMsg(msg,!ok||av.length>0);
+}
+
 async function fifaCamOpen(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     fifaMsg('A câmera ao vivo precisa do app aberto em endereço seguro (HTTPS) ou instalado.',true);return;
   }
-  CAM_HITS={};CAM_MISS_SEEN={};CAM_PREV=null;CAM_SKIP=0;CAM_PAUSED=false;CAM_SCANNING=false;CAM_ZOOM=1;
+  CAM_HITS={};CAM_MISS_SEEN={};CAM_PREV=null;CAM_SKIP=0;CAM_PAUSED=false;CAM_SCANNING=false;CAM_ZOOM=1;CAM_RES={w:1280,h:720};
   let root=document.getElementById('fifa-cam-root');
   if(!root){root=document.createElement('div');root.id='fifa-cam-root';document.body.appendChild(root)}
   root.innerHTML=`<div class="fcam">

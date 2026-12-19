@@ -763,7 +763,7 @@ document.getElementById('dl-comps').innerHTML=opt(COMPS);
 </script>
 
 <script>
-const APP_VERSION='1.49.0';
+const APP_VERSION='1.51.0';
 const KEY='carreira-tecnico-v1';
 function appLanguage(){return 'pt'}
 const ns=()=>({m:[],p:[],t:[],res:[],aw:[],champs:[],news:[],obs:''});
@@ -1810,7 +1810,7 @@ async function downloadBk(){
 }
 function restoreFile(file){if(!file)return;const rd=new FileReader();rd.onerror=()=>{bkm='Não foi possível ler o arquivo de backup.';render()};rd.onload=()=>restoreText(String(rd.result||''));rd.readAsText(file)}
 function restoreText(text){const box=document.getElementById('bk');if(box)box.value=text;return prepareRestore(text)}
-function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
+function vConfig(){return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${pedidoBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`}
 function assetClubNames(){
  const names=new Set([...Object.keys(CLUB_BADGES),...(CLUB_DB.clubs||[]),...(S.assetClubs||[]),String(S.nome||S.club||'').trim()].filter(Boolean));
  S.order.forEach(se=>S.data[se].m.forEach(m=>{if(m.adv)names.add(String(m.adv).trim())}));
@@ -1837,6 +1837,9 @@ function watchBox(){const w=Array.isArray(S.watch)?S.watch:[];
  return `<h2>Lista de observação${w.length?' ('+w.length+')':''}</h2><p class="sub">Jogadores que você quer contratar. Vale para a carreira toda e não entra no elenco.</p>${w.map((x,i)=>`<div class="cal-item"><div><b>${esc(x.n)}</b><small>${[x.pos,x.v?x.v+' mi':'',x.note].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="x" aria-label="Remover da lista" data-action="watchDel" data-i="${i}">✕</button></div>`).join('')}<form class="fc" data-action="watchAdd"><label>Jogador<input name="n" maxlength="60" autocomplete="off" required></label><label>Posição<input name="pos" maxlength="6" autocomplete="off" placeholder="Ex.: CA"></label><label>Valor-alvo (milhões)<input name="v" inputmode="decimal" autocomplete="off"></label><label>Observação<input name="note" maxlength="100" autocomplete="off"></label><button class="btn">Adicionar à lista</button></form>`}
 var CHK=null;
 function checkData(){const out=[];S.order.forEach(se=>{const d=S.data[se];if(!d)return;const ks=new Set(),dup=new Set();(d.p||[]).forEach(p=>{if(ks.has(p.k))dup.add(p.n);ks.add(String(p.k))});if(dup.size)out.push(se+': jogador repetido no elenco ('+[...dup].join(', ')+')');let nc=0,nd=0,np=0;(d.m||[]).forEach(m=>{if(!m.c)nc++;if(m.date&&!validMatchDate(m.date,se))nd++;Object.keys(m.pl||{}).forEach(k=>{if(!ks.has(String(k)))np++})});if(nc)out.push(se+': '+nc+' partida(s) sem competição');if(nd)out.push(se+': '+nd+' partida(s) com data fora da temporada');if(np)out.push(se+': '+np+' atuação(ões) de jogador que não está mais no elenco');(d.cal||[]).forEach(e=>{if(!validMatchDate(e.date,se))out.push(se+': jogo agendado fora da temporada ('+e.adv+')')})});return out}
+// Texto para colar junto com os prints numa conversa nova com o Claude (Configurações > Pedido de dados).
+const PEDIDO_IA=['Leia os prints da tela "Player Performance" do FIFA e me devolva APENAS um bloco de código JSON, sem explicação, neste formato:','','{"jogadores":[{"nome":"M. Dembélé","nota":7.6,"gols":1,"assistencias":0}]}','','Regras:','- Um item por jogador da lista do meu time, escrevendo o nome exatamente como aparece na tela.','- Nota com ponto decimal. Gols (G) e assistências (AST) como números.','- Se houver mais de um print, junte tudo em um bloco só. Se um jogador aparecer nos dois, coloque uma vez.','- Confira se a soma de gols e assistências bate com a coluna do time à direita. Só avise se não bater.','- Não invente minutos.'].join('\n');
+function pedidoBox(){return `<details class="bkd"><summary>Pedido de dados para o Claude</summary><p class="sub">Cole este texto numa conversa nova com o Claude, anexe os prints da tela de desempenho e envie. Copie a resposta e cole em Registrar partida > Colar dados do Claude.</p><textarea readonly rows="9" style="width:100%;box-sizing:border-box;font-size:12px">${esc(PEDIDO_IA)}</textarea><button type="button" class="btn" data-action="pedCopiar">Copiar texto</button></details>`}
 function checkBox(){const r=CHK;return `<details class="bkd" id="chk-box"${r?' open':''}><summary>Verificar dados</summary><p class="sub">Procura inconsistências nesta carreira (partidas sem competição, datas fora da temporada, jogadores repetidos). Só mostra o que achou, não altera nada.</p><button type="button" class="btn" onclick="CHK=checkData();render()">Verificar agora</button>${r?(r.length?'<ul class="sub">'+r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="sub">Nenhum problema encontrado. ✔</p>'):''}</details>`}
 function assetFill(){const a=document.getElementById('asset-clubs'),b=document.getElementById('asset-comps');if(!a||!b||a.dataset.f)return;const L=assetLists();a.innerHTML=L.clubs.map(n=>assetRow('club',n)).join('');b.innerHTML=L.comps.map(n=>assetRow('comp',n)).join('');a.dataset.f='1'}
 function assetLists(){return{clubs:assetClubNames(),comps:[...new Set([...COMPS,...(S.assetComps||[]),...S.order.flatMap(se=>[...S.data[se].m.map(m=>m.c),...S.data[se].res.map(r=>r.c)].filter(Boolean))])].sort((a,b)=>a.localeCompare(b,'pt-BR'))}}
@@ -2369,6 +2372,10 @@ function onAct(e){const el=e.target&&e.target.closest?e.target.closest('[data-ac
   else if(chg&&a==='lnBnMax'){lnGet().bm=Math.min(15,Math.max(1,+el.value||7));BANCO=lnBench();save();render()}
   else if(clk&&a==='titulo'){const p=S.data[id].p.find(x=>String(x.k)===k);if(p){p.tit={...p.tit,[id+'|'+norm(el.dataset.c)]:+el.dataset.v};save();pfRefresh()}}
   else if(clk&&a==='devolver'){const p=D().p.find(x=>String(x.k)===k);if(p){mark('Jogador devolvido ao clube');p.out='devolvido';save();render()}}
+  else if(clk&&a==='impAplicar'){const t=document.getElementById('fifa-imp-txt');if(t&&fifaImportar(t.value))t.value=''}
+  else if(clk&&a==='camFoto'){fifaCamClose();fotoAbrir()}
+  else if(clk&&a==='camVivo'){fotoConcluir();fifaCamOpen()}
+  else if(clk&&a==='pedCopiar'){const b=el,ok=()=>{b.textContent='Copiado ✔';setTimeout(()=>{b.textContent='Copiar texto'},1800)};try{navigator.clipboard.writeText(PEDIDO_IA).then(ok,()=>{})}catch(e){}}
   else if(clk&&a==='fotoAbrir')fotoAbrir();else if(clk&&a==='fotoTirar')fotoTirar();else if(clk&&a==='fotoDesfazer')fotoDesfazer();else if(clk&&a==='fotoConcluir')fotoConcluir();else if(clk&&a==='fotoConf')fotoConf(k);else if(clk&&a==='fotoZoom')fifaCamToggleZoom();else if(clk&&a==='fotoFlip')fifaCamFlip();
   else if(clk&&a==='elSub'){sub.el=el.dataset.v;render()}
   else if(clk&&a==='ytFil'){fsec.base=el.dataset.v;render()}
@@ -2936,7 +2943,7 @@ function vPartidasBase(){
     <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" onclick="pickAdv()" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
    </div>
    <p class="rule err" id="vserr" role="alert"></p><p class="rule" id="fav"></p><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET?'checked':''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
-   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" onclick="fifaCamOpen()" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><button type="button" class="chip2" data-action="fotoAbrir" style="display:inline-flex;align-items:center;gap:6px">📸 Ler por foto</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera ao vivo, tire uma foto ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden onload="setTimeout(()=>{if(typeof fifaWarmPool==='function')fifaWarmPool()},600)"><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
+   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" onclick="fifaCamOpen()" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera (ao vivo, com botão de foto) ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><details class="fifa-imp" style="margin-top:6px"><summary class="sub">📋 Colar dados do Claude</summary><textarea id="fifa-imp-txt" rows="5" placeholder='{"jogadores":[{"nome":"M. Dembélé","nota":7.6,"gols":1,"assistencias":0,"minutos":90}]}' style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="chip2" data-action="impAplicar">Importar</button></details><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
    <p class="rule" id="ret"></p>
    ${lu?`<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>`:''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`:'<p class="empty">Adicione ao menos um campeonato acima para registrar partidas.</p>'}
@@ -3527,6 +3534,7 @@ function fifaConfereGols(){
 function fifaMsg(txt,err){const el=document.getElementById('fifa-print-msg');if(el){el.textContent=txt||'';el.style.color=err?'var(--loss)':''}}
 function fifaLoadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('Sem internet para carregar o leitor de imagem.'));document.head.appendChild(sc)})}
 async function fifaWorker(){
+  clearTimeout(FIFA_OCR_T);
   if(FIFA_WORKER)return FIFA_WORKER;
   await fifaLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   FIFA_WORKER=await Tesseract.createWorker('eng',1,{});
@@ -3617,24 +3625,38 @@ async function fifaReadPrint(file){
       if(nome.length<2)continue;
       jog.push({nome,nota:fifaParseNota(notas[i]),g:fifaParseInt(gols[i]),a:fifaParseInt(assts[i]),sub:subs[i]||''});
     }
-    const map=fifaPair(jog);
-    const L=LX('n');FIFA_MISS=[];let n=0;
-    jog.forEach((j,i)=>{
-      const p=map.get(i);
-      if(!p){if(j.nota!=null)FIFA_MISS.push(j);return}
-      if(j.nota==null)return;
-      const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
-      L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};
-      if(j.sub)FIFA_SUB[p.k]=j.sub;else delete FIFA_SUB[p.k];
-      n++;
-    });
-    if(n){const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;if(document.getElementById('picked-n'))refreshPicked('n')}
-    fifaRenderMiss();
-    if(!n&&!FIFA_MISS.length)fifaMsg('Li 0 linhas ('+cv.width+'x'+cv.height+').',true);
-    else if(!n)fifaMsg('Nenhum nome bateu direto com '+S.club+'. Vincule abaixo uma vez só:',true);
-    else{const av=fifaConfereGols();fifaMsg('✅ '+n+' jogadores preenchidos!'+(FIFA_MISS.length?' Vincule os que faltaram abaixo:':' Confira abaixo e salve.')+(av.length?' '+av.join(' '):''),av.length>0)}
+    fifaAplicar(jog,cv.width+'x'+cv.height);
   }catch(e){fifaMsg('Erro ao ler o print: '+(e&&e.message||e),true)}
-  FIFA_BUSY=false;
+  FIFA_BUSY=false;fifaOcrIdle();
+}
+// Grava no registro as linhas lidas (print) ou coladas (texto do Claude): pareia os nomes, preenche e confere com o placar.
+function fifaAplicar(jog,dim){
+  const map=fifaPair(jog),L=LX('n');FIFA_MISS=[];let n=0;
+  jog.forEach((j,i)=>{
+    const p=map.get(i);
+    if(!p){if(j.nota!=null)FIFA_MISS.push(j);return}
+    if(j.nota==null)return;
+    const o=L[p.k]||{y:0,r:0,min:dMin('n'),def:0};
+    L[p.k]={...o,g:j.g,a:j.a,n:Math.min(10,Math.max(NOTA_MIN,j.nota))};
+    if(j.min>0)L[p.k].min=Math.min(120,Math.max(1,Math.round(j.min)));
+    if(j.sub)FIFA_SUB[p.k]=j.sub;else delete FIFA_SUB[p.k];
+    n++;
+  });
+  if(n){const det=document.querySelector('#mf .match-advanced');if(det)det.open=true;if(document.getElementById('picked-n'))refreshPicked('n')}
+  fifaRenderMiss();
+  if(!n&&!FIFA_MISS.length)fifaMsg('Li 0 linhas'+(dim?' ('+dim+')':'')+'.',true);
+  else if(!n)fifaMsg('Nenhum nome bateu direto com '+S.club+'. Vincule abaixo uma vez só:',true);
+  else{const av=fifaConfereGols();fifaMsg('✅ '+n+' jogadores preenchidos!'+(FIFA_MISS.length?' Vincule os que faltaram abaixo:':' Confira abaixo e salve.')+(av.length?' '+av.join(' '):''),av.length>0)}
+}
+// Importa o texto que o Claude devolve a partir do print: JSON {"jogadores":[{nome,nota,gols,assistencias,minutos}]} ou linhas "nome; nota; gols; assist; minutos".
+function fifaImportar(txt){
+  const num=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?null:x};
+  let jog=[];
+  try{const m=String(txt).match(/[\[{][\s\S]*[\]}]/);if(m){let o=JSON.parse(m[0]);if(!Array.isArray(o))o=o.jogadores||[];jog=o.map(x=>({nome:String(x.nome||'').trim(),nota:num(x.nota),g:Math.max(0,num(x.gols)||0),a:Math.max(0,num(x.assistencias)||0),min:num(x.minutos),sub:''}))}}catch(e){}
+  if(!jog.length)String(txt).split('\n').forEach(l=>{const c=l.split(/[;|\t]/).map(t=>t.trim());if(c.length>=3&&c[0]&&num(c[1])!=null)jog.push({nome:c[0],nota:num(c[1]),g:Math.max(0,num(c[2])||0),a:Math.max(0,num(c[3])||0),min:num(c[4]),sub:''})});
+  jog=jog.filter(x=>x.nome);
+  if(!jog.length){fifaMsg('Não entendi o texto colado. Use o formato que o Claude enviou.',true);return false}
+  fifaAplicar(jog,'');return true;
 }
 function fifaHandleFiles(files){if(files&&files[0])fifaReadPrint(files[0])}
 document.addEventListener('paste',e=>{
@@ -3646,7 +3668,17 @@ document.addEventListener('paste',e=>{
 
 // ===== Leitura ao vivo pela câmera (sem tirar nem salvar foto) =====
 let CAM_STREAM=null,CAM_TIMER=null,CAM_SCANNING=false,CAM_PAUSED=false,CAM_FACING='environment',CAM_ZOOM=1,CAM_PREV=null,CAM_SKIP=0,CAM_HITS={},CAM_MISS_SEEN={},CAM_RES={w:1280,h:720},FOTO_SES=null,BIN_ADJ=0;
-let FIFA_POOL=null,FIFA_POOL_PROM=null;
+let FIFA_POOL=null,FIFA_POOL_PROM=null,FIFA_OCR_T=null;
+// Desliga os motores de leitura (memória) depois de 1 minuto sem uso; voltam a carregar quando precisar.
+function fifaOcrIdle(){
+  clearTimeout(FIFA_OCR_T);
+  FIFA_OCR_T=setTimeout(async()=>{
+    if(FIFA_BUSY||document.getElementById('fifa-cam-root')||(FIFA_POOL_PROM&&!FIFA_POOL)){fifaOcrIdle();return}
+    const ws=new Set([FIFA_WORKER]);if(FIFA_POOL)['wTxt','wNP','wGA'].forEach(k=>ws.add(FIFA_POOL[k]));
+    FIFA_WORKER=null;FIFA_POOL=null;FIFA_POOL_PROM=null;
+    for(const w of ws){try{if(w)await w.terminate()}catch(e){}}
+  },60000);
+}
 const FIFA_POS_RE=/^(GOL|GK|ZAG|CB|LD|RB|LE|LB|ADD|RWB|ADE|LWB|ALD|ALE|VOL|CDM|MC|CM|MD|RM|ME|LM|MEI|CAM|PD|RW|PE|LW|SA|CF|CA|ST|ATA|TATA|YOU|RES|SUB)\b\s*/i;
 const _hR=new Uint32Array(256),_hG=new Uint32Array(256),_hB=new Uint32Array(256),_hD=new Uint32Array(256);
 function _pct256(h,target){let a=0;for(let i=0;i<256;i++){a+=h[i];if(a>=target)return i}return 255}
@@ -3699,6 +3731,7 @@ function fifaBinarizeStripRGB(srcCanvas,sx,sw,H,bh){
 }
 
 async function fifaWarmPool(){
+  clearTimeout(FIFA_OCR_T);
   if(FIFA_POOL)return FIFA_POOL;
   if(FIFA_POOL_PROM)return FIFA_POOL_PROM;
   FIFA_POOL_PROM=(async()=>{
@@ -3972,6 +4005,7 @@ async function fotoAbrir(){
       <div id="foto-conf" style="max-height:30vh;overflow:auto"></div>
       <div class="fcam-acts">
         <button type="button" class="fcam-btn" id="foto-tirar" data-action="fotoTirar">📸 Tirar foto</button>
+        <button type="button" class="fcam-btn" data-action="camVivo">📹 Ao vivo</button>
         <button type="button" class="fcam-btn" data-action="fotoDesfazer">↩ Refazer última</button>
         <button type="button" class="fcam-btn fcam-ok" data-action="fotoConcluir">Concluir</button>
       </div>
@@ -4162,6 +4196,7 @@ async function fifaCamOpen(){
       <div class="fcam-list" id="fcam-list"></div>
       <div class="fcam-acts">
         <button type="button" class="fcam-btn" onclick="fifaCamRunScan(true)">⚡ Ler agora</button>
+        <button type="button" class="fcam-btn" data-action="camFoto">📸 Foto</button>
         <button type="button" class="fcam-btn" id="fcam-pause" onclick="fifaCamPause()">⏸ Pausar</button>
         <button type="button" class="fcam-btn fcam-ok" id="fcam-ok" onclick="fifaCamClose()">Fechar</button>
       </div>
@@ -4197,7 +4232,7 @@ function fifaCamPause(){
 }
 
 function fifaCamClose(silent){
-  clearInterval(CAM_TIMER);CAM_TIMER=null;CAM_SCANNING=false;
+  clearInterval(CAM_TIMER);CAM_TIMER=null;CAM_SCANNING=false;fifaOcrIdle();
   if(CAM_STREAM){try{CAM_STREAM.getTracks().forEach(t=>t.stop())}catch(e){}CAM_STREAM=null}
   const root=document.getElementById('fifa-cam-root');if(root)root.remove();
   if(silent)return;

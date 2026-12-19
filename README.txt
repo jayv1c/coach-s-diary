@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.49.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.51.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,8 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.51.0: a leitura por foto foi para dentro da câmera (botões Foto e Ao vivo); o leitor de imagem não carrega mais sozinho e é desligado após 1 minuto sem uso; o pedido de dados para o Claude está em Configurações.
+- Versão 1.50.0: Registrar partida ganha Colar dados do Claude: cole o texto que o Claude devolve a partir do print e o app preenche notas, gols, assistências e minutos.
 - Versão 1.49.0: Histórico ganha Crônica (resumo escrito de cada temporada) e Adversários (carrasco, freguês, recordes e retrospecto contra cada time).
 - Versão 1.48.0: o leitor de print acha o título da tela de desempenho em qualquer cor (antes só reconhecia o verde), o que corrige competições com título laranja.
 - Versão 1.47.0: a leitura por print também confere gols e assistências com o placar, como a foto já fazia.

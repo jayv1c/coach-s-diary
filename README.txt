@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.53.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.56.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html: aplicativo completo.
@@ -28,6 +28,9 @@ DADOS E BACKUPS
 - O backup inclui os dados da carreira e imagens personalizadas. Para usar a mesma carreira em vários aparelhos, prefira a sincronização com a nuvem; o backup em arquivo continua valendo como cópia extra.
 
 RECURSOS DESTA VERSÃO
+- Versão 1.56.0: a canetinha do resumo abre o Elenco da partida com − e + para nota, gols e assistências; fases e vagas dos regulamentos agora são por seleção (sem texto em código); amistosos entram na edição completa.
+- Versão 1.55.0: balão de confirmação ao apagar; botão rápido ＋ Partida em Partidas; seletor de ordem removido; Corrigir placar só na edição; craque da carreira com todas as temporadas; regulamentos com edição completa (fases, descrição, rebaixados, vagas por posição) para as competições do país do clube e as internacionais, com vagas padrão da Ligue 1.
+- Versão 1.54.0: resumo da partida igual à prévia: cartões com nota em círculo colorido para quem participou dos gols, posição nas linhas dos demais jogadores e correção do placar mais discreta.
 - Versão 1.53.0: o resumo da partida tem o quadro Placar, com botões − e + para corrigir gols pró e contra e aviso se os gols dos jogadores não batem com o placar.
 - Versão 1.52.0: resumo da partida na lista (toque no placar para minimizar; quem participou dos gols; demais jogadores com notas; canetinha abre a edição); Carrasco e Freguês no retrospecto contra adversários; abas Crônica e Adversários removidas do Histórico.
 - Versão 1.51.0: a leitura por foto foi para dentro da câmera (botões Foto e Ao vivo); o leitor de imagem não carrega mais sozinho e é desligado após 1 minuto sem uso; o pedido de dados para o Claude está em Configurações.

@@ -1,11 +1,11 @@
 // Mantenha APP_VERSION igual ao APP_VERSION do index.html a cada versão publicada.
-const APP_VERSION = '1.56.0';
+const APP_VERSION = '1.58.1';
 const CACHE_PREFIX = 'diario-tecnico-pwa-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 const NAV_TIMEOUT_MS = 3000;
 
 // Essenciais: se falharem, o modo offline não é instalado.
-const CORE = ['./', './index.html'];
+const CORE = ['./', './index.html', './app.js', './styles.css'];
 
 // Opcionais: um arquivo ausente não impede a instalação.
 const CLUBS = ['ars','avl','bha','bla','bou','bre','bur','che','cov','cry','eve','ful','hud','lee','lei','liv','lut','mci','mid','mil','mun','new','nfo','nor','pne','qpr','shu','sou','tot','wat','whu','wol'];

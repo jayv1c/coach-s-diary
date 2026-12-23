@@ -1,5 +1,10 @@
 # Histórico de versões
 
+- Versão 1.63.0: escudo novo, opções da escalação em janela flutuante, tabela do Elenco e Destaques redesenhados.
+- Versão 1.62.0: novo visual dos botões no app todo.
+- Versão 1.61.0: tema estádio (tela inicial, campeonatos, transferências e blocos sem a faixa fosca).
+- Versão 1.60.0: novo visual geral do app (cartões, botões, campos e títulos).
+- Versão 1.59.0: Retrospecto com lista de jogos; botão rápido em Configurações; aba Competições no perfil; novo visual da aba Partidas e do card de partida.
 - Versão 1.58.1: corrige o formulário de edição da partida, que ficava fechado e não deixava trocar a competição.
 - Versão 1.58.0: CSS e JavaScript separados e reformatados; parte dos eventos inline migrada para data-action.
 - Versão 1.57.0: Torneio de pré-temporada; troca de competição na edição; botão Copiar escalação; siglas no calendário; troca de jogadores; janela nos empréstimos.

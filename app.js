@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.58.1';
+const APP_VERSION = '1.63.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -2380,11 +2380,12 @@ function updPen() {
 function retro(name) {
   const q = (name || '').trim().toLowerCase();
   if (!q) return null;
-  const r = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, last: '' };
+  const r = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, last: '', list: [] };
   S.order.forEach((s) =>
     S.data[s].m.forEach((m) => {
       if ((m.adv || '').trim().toLowerCase() !== q) return;
       r.j++;
+      r.list.unshift([m.gp + '–' + m.gc, m.c || 'Sem competição']);
       r.gp += m.gp;
       r.gc += m.gc;
       m.gp > m.gc ? r.v++ : m.gp < m.gc ? r.d++ : r.e++;
@@ -2399,8 +2400,11 @@ function updRet() {
   if (!f || !el) return;
   const n = f.elements.adv.value.trim(),
     r = retro(n);
+  document.getElementById('duelo').hidden = !n;
+  document.getElementById('retg').hidden = !r;
+  document.getElementById('retl').innerHTML = (r ? r.list : []).map(([p, c]) => `<li><b>${p}</b> ${esc(c)}</li>`).join('');
   el.textContent = r
-    ? `Retrospecto contra ${n}: ${r.j} jogo(s), ${r.v}V ${r.e}E ${r.d}D, gols ${r.gp}–${r.gc}. Último: ${r.last}`
+    ? `Retrospecto contra ${n}: ${r.j} jogo(s), ${r.v}V ${r.e}E ${r.d}D, gols ${r.gp}–${r.gc}. Último: ${r.last}. ${r.j < 3 ? 'Carrasco ou freguês: só a partir de 3 jogos.' : r.d > r.v ? 'É seu carrasco.' : r.v > r.d ? 'É seu freguês.' : 'Nem carrasco nem freguês.'}`
     : n
       ? 'Primeira vez contra este adversário.'
       : '';
@@ -2645,7 +2649,7 @@ document.addEventListener(
 let MENU = true,
   menuView = 'home',
   deferredInstall = null;
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><defs><linearGradient id="lgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f8f"/><stop offset="1" stop-color="#14213d"/></linearGradient><clipPath id="lgc"><circle cx="100" cy="100" r="44"/></clipPath></defs><path d="M100 8 L184 34 V108 C184 156 148 192 100 212 C52 192 16 156 16 108 V34 Z" fill="url(#lgg)" stroke="#f4c542" stroke-width="8" stroke-linejoin="round"/><path d="M100 22 L172 44 V108 C172 148 142 180 100 198 C58 180 28 148 28 108 V44 Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/><circle cx="100" cy="100" r="44" fill="#fff"/><g clip-path="url(#lgc)" fill="#14213d"><polygon points="119.4,73.3 114.7,58.8 127.0,49.8 139.4,58.8 134.7,73.3"/><polygon points="131.4,110.2 143.7,101.2 156.1,110.2 151.4,124.7 136.1,124.7"/><polygon points="100.0,133.0 112.4,142.0 107.6,156.5 92.4,156.5 87.6,142.0"/><polygon points="68.6,110.2 63.9,124.7 48.6,124.7 43.9,110.2 56.3,101.2"/><polygon points="80.6,73.3 65.3,73.3 60.6,58.8 73.0,49.8 85.3,58.8"/></g><polygon points="100.0,84.0 115.2,95.1 109.4,112.9 90.6,112.9 84.8,95.1" fill="#14213d"/><g stroke="#14213d" stroke-width="3" stroke-linecap="round"><path d="M100.0 84.0 L100.0 56.0"/><path d="M115.2 95.1 L141.8 86.4"/><path d="M109.4 112.9 L125.9 135.6"/><path d="M90.6 112.9 L74.1 135.6"/><path d="M84.8 95.1 L58.2 86.4"/></g><circle cx="100" cy="100" r="44" fill="none" stroke="#14213d" stroke-width="3"/><path d="M40 150 H160 L151 165 L160 180 H40 L49 165 Z" fill="#f4c542" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/><text x="100" y="173" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="3" fill="#14213d">DT</text></svg>`;
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e8b57"/><stop offset="1" stop-color="#0d3b2a"/></linearGradient><linearGradient id="lgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c8901c"/></linearGradient></defs><path d="M100 6 186 36v72c0 50-36 86-86 106C50 194 14 158 14 108V36z" fill="url(#lgg)" stroke="url(#lgo)" stroke-width="8" stroke-linejoin="round"/><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"><path d="M24 112h152"/><circle cx="100" cy="112" r="38"/></g><g fill="url(#lgo)"><path id="lgs" d="m100 24 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/><use href="#lgs" x="-38" y="10"/><use href="#lgs" x="38" y="10"/></g><rect x="62" y="72" width="76" height="96" rx="10" fill="#f6f1e1"/><rect x="82" y="64" width="36" height="18" rx="6" fill="url(#lgo)"/><g stroke="#14213d" stroke-width="5" stroke-linecap="round" fill="none"><path d="m76 100 12 12m0-12-12 12"/><circle cx="118" cy="144" r="8"/><path d="M82 146c4-28 20-34 40-42" stroke="#c0392b" stroke-dasharray="7 8"/><path d="m112 100 12 3-5 11" stroke="#c0392b"/></g></svg>`;
 function careerInfo(id) {
   let d = null;
   try {
@@ -6882,6 +6886,7 @@ function perfilHtml(k) {
   const tabs = [
     ['hist', '📊 Histórico'],
     ['temp', '📅 Por temporada'],
+    ['comp', '🏟️ Competições'],
     ['best', '⚽ Melhores jogos'],
     ['tit', `🏆 Títulos${totTit ? ` <span class="pf-cnt">(${totTit})</span>` : ''}`],
   ]
@@ -6924,6 +6929,39 @@ function perfilHtml(k) {
       <div class="pf-k">${kp(p.ov || '–', 'Overall', ovClass(p.ov))}${kp(st.n != null ? (+st.n).toFixed(1) : '–', 'Nota')}${kp(st.j, 'Jogos')}${kp(st.mn, 'MIN')}${kp(st.g, 'Gols')}${kp(st.a, 'Ass.')}${kp(isGK ? st.df : fm2(p90(st)), isGK ? 'DEF' : 'G+A/90')}${kp(st.mv || '–', '★')}</div>
       <p class="pf-s">Conquistas nesta temporada</p>${tt.length ? tt.map((x) => `<div class="pf-tit"><span>${x.ico}</span><div class="pf-ti"><b>${esc(x.t)}</b></div></div>`).join('') : '<p class="sub">Nenhum título ou prêmio registrado nesta temporada.</p>'}`;
     }
+  } else if (tab === 'comp') {
+    const cur = R.some((r) => r.s === pfState.sn) ? pfState.sn : 'all',
+      M = new Map();
+    R.filter((r) => cur === 'all' || r.s === cur).forEach(({ s: sn, p }) =>
+      (S.data[sn].m || []).forEach((m) => {
+        const x = (m.pl || {})[p.k];
+        if (!x) return;
+        const key = norm(m.c),
+          c = M.get(key) || { c: m.c || 'Sem competição', j: 0, g: 0, a: 0, mn: 0, ns: 0, nw: 0 };
+        c.j++;
+        c.g += +x.g || 0;
+        c.a += +x.a || 0;
+        c.mn += x.min == null || x.min === '' ? 90 : +x.min;
+        if (x.n !== '' && x.n != null) {
+          c.ns += +x.n;
+          c.nw++;
+        }
+        M.set(key, c);
+      }),
+    );
+    const chip = (v, l) =>
+      `<button type="button" class="chip2${cur === v ? ' on' : ''}" data-action="run" data-on="click" data-fn="pfSetSn" data-s="${esc(v)}">${esc(l)}</button>`;
+    body =
+      `<div class="pf-chips">${chip('all', 'Total')}${R.map((r) => chip(r.s, sl(r.s))).join('')}</div>` +
+      (M.size
+        ? `<div class="scroll"><table class="ptab"><thead><tr><th>Competição</th><th>J</th><th>G</th><th>A</th><th>MIN</th><th>Nota</th></tr></thead><tbody>${[...M.values()]
+            .sort((a, b) => b.j - a.j)
+            .map(
+              (c) =>
+                `<tr><td>${esc(c.c)}</td><td>${c.j}</td><td>${c.g}</td><td>${c.a}</td><td>${c.mn}</td><td>${c.nw ? (c.ns / c.nw).toFixed(1) : '–'}</td></tr>`,
+            )
+            .join('')}</tbody></table></div>`
+        : '<p class="sub">Aparece quando houver atuações registradas nas partidas.</p>');
   } else if (tab === 'best') {
     const bSeas = [...new Set(best.map((b) => b.sn))],
       curB = pfState.bsn !== 'all' && bSeas.includes(pfState.bsn) ? pfState.bsn : 'all';
@@ -8550,7 +8588,7 @@ function totalSeasons() {
 }
 const lineupOn = () => (S.lu === undefined ? true : !!S.lu);
 function matchBox() {
-  return `<details class="bkd" open><summary>⚽ Partidas</summary><label class="chk sw"><input type="checkbox" ${lineupOn() ? 'checked' : ''} onchange="S.lu=this.checked;save();render()"><span>Registrar atuações por partida (gols, assistências, cartões e notas)</span></label><label class="chk sw"><input type="checkbox" ${IX.noLnRemind ? '' : 'checked'} onchange="IX.noLnRemind=!this.checked;saveIx()"><span>Lembrar de revisar a escalação ao registrar uma partida</span></label><p class="sub">Desligado: a partida guarda só campeonato, fase, mando, adversário, placar e pênaltis. Jogos, gols, assistências, cartões e nota passam a ser digitados direto na tabela do Elenco, no fim da temporada. As atuações já registradas continuam somando, mesmo se você desligar esta opção. Evite lançar novamente esses mesmos números como estatísticas acumuladas.</p></details>`;
+  return `<details class="bkd" open><summary>⚽ Partidas</summary><label class="chk sw"><input type="checkbox" ${lineupOn() ? 'checked' : ''} onchange="S.lu=this.checked;save();render()"><span>Registrar atuações por partida (gols, assistências, cartões e notas)</span></label><label class="chk sw"><input type="checkbox" ${IX.noLnRemind ? '' : 'checked'} onchange="IX.noLnRemind=!this.checked;saveIx()"><span>Lembrar de revisar a escalação ao registrar uma partida</span></label><p class="sub">Desligado: a partida guarda só campeonato, fase, mando, adversário, placar e pênaltis. Jogos, gols, assistências, cartões e nota passam a ser digitados direto na tabela do Elenco, no fim da temporada. As atuações já registradas continuam somando, mesmo se você desligar esta opção. Evite lançar novamente esses mesmos números como estatísticas acumuladas.</p>${fabOpt()}</details>`;
 }
 
 const norm = (s) =>
@@ -9673,14 +9711,13 @@ function vPartidasBase() {
     <div class="scs"><div class="sbx"><input class="scb" type="number" name="sl" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da esquerda"><span class="xx">×</span><input class="scb" type="number" name="sr" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da direita"></div><button type="button" class="swapb" data-action="run" data-on="click" data-fn="swapSides">${ico('transf')} Trocar</button></div>
     <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" data-action="run" data-on="click" data-fn="pickAdv" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
    </div>
-   <p class="rule err" id="vserr" role="alert"></p><p class="rule" id="fav"></p><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET ? 'checked' : ''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
+   <p class="rule err" id="vserr" role="alert"></p><details class="ini" id="duelo" hidden><summary>Retrospecto</summary><p class="rule" id="fav"></p><p class="rule" id="ret"></p><details class="ini" id="retg"><summary>Jogos</summary><ul class="bal-list" id="retl"></ul></details></details><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET ? 'checked' : ''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
    <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" data-action="run" data-on="click" data-fn="fifaCamOpen" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera (ao vivo, com botão de foto) ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><details class="fifa-imp" style="margin-top:6px"><summary class="sub">📋 Colar dados do Claude</summary><textarea id="fifa-imp-txt" rows="5" placeholder='{"jogadores":[{"nome":"M. Dembélé","nota":7.6,"gols":1,"assistencias":0,"minutos":90}]}' style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="chip2" data-action="impAplicar">Importar</button></details><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
-   <p class="rule" id="ret"></p>
+   
    ${lu ? `<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>` : ''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`
       : '<p class="empty">Adicione ao menos um campeonato acima para registrar partidas.</p>'
   }
-  ${fabOpt()}
   ${groups.length ? groups.map(grp).join('') : '<p class="empty">Nenhuma partida nesta temporada. Registre a primeira acima.</p>'}
     <details class="add" ${fo.pc || !comps.length ? 'open' : ''} ontoggle="fo.pc=this.open"><summary>🏆 Campeonatos da temporada (${comps.length})</summary>
    <div class="chips" style="margin:6px 0">${comps.map((c) => `<span class="chip3">${esc(c)}${d.m.some((m) => m.c === c) ? '' : ` <button type="button" class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delComp(this.dataset.c)">✕</button>`}</span>`).join('')}</div>

@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.63.0';
+const APP_VERSION = '1.65.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -967,7 +967,7 @@ function head() {
   const r = rec(D()),
     cash = cashBefore() + net(D());
   const it = (l, t, val) => `<div><dt title="${t}">${l}</dt><dd>${val}</dd></div>`;
-  return `<header class="board" style="${hdrStyle()}"><div class="wrap"><div class="ident"><button type="button" class="menu-btn" aria-label="Menu inicial" title="Menu inicial" data-action="run" data-on="click" data-fn="openMenu">☰</button>
+  return `<header class="board" style="${hdrStyle()}"><span class="crest-bg" aria-hidden="true">${avMe()}</span><div class="wrap"><div class="ident"><button type="button" class="menu-btn" aria-label="Menu inicial" title="Menu inicial" data-action="run" data-on="click" data-fn="openMenu">☰</button>
   <span class="head-club-avatar" title="Escudo do clube">${avMe()}</span><strong class="club-name">${esc(S.club)}</strong>
   ${S.order.length > 1 ? `<span class="season-pick"><span class="season-label sl-pill">${esc(S.cur)} ▾</span><select aria-label="Temporada" data-action="run" data-on="change" data-fn="goSeason" data-val="1">${seasonOpts()}</select></span>` : `<button type="button" class="season-label" data-action="run" data-on="click" data-fn="seasonEdit" title="Corrigir a temporada">${esc(S.cur)} ▾</button>`}</div>
   </div></header>`;
@@ -5438,7 +5438,7 @@ function assetLibraryBox() {
         ),
       ]),
     ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  return `<details class="bkd" id="asset-library" ontoggle="if(this.open)assetFill()"><summary>Bases de dados e skins</summary><p class="sub">A base de clubes é compartilhada entre todas as carreiras deste navegador. Ao atualizar um escudo aqui, ele será usado automaticamente no time treinado, nos adversários e no histórico de partidas. Cada competição mantém o logo separado do troféu personalizado. Os dois são salvos por carreira.</p><form class="asset-tools" onsubmit="return addAssetItem(this)"><label>Adicionar item à lista<select name="kind"><option value="club">Clube</option><option value="comp">Competição</option></select></label><label>Nome do item<input name="name" placeholder="Ex.: Real Sociedad" required></label><button class="btn">Adicionar</button></form><details class="asset-section" open><summary>Clubes <span class="asset-count">${clubs.length} itens</span></summary><div class="asset-list" id="asset-clubs"></div></details><details class="asset-section"><summary>Competições <span class="asset-count">${comps.length} itens</span></summary><div class="asset-list" id="asset-comps"></div></details><p class="sub">Os escudos personalizados dos clubes ficam na base global e são compartilhados entre carreiras. Logos e troféus das competições são salvos separadamente em cada carreira. Use o ✕ correspondente para remover apenas a imagem escolhida.</p></details>`;
+  return `<details class="bkd" id="asset-library" ontoggle="if(this.open)assetFill()"><summary>Bases de dados e skins</summary><p class="sub">A base de clubes é compartilhada entre todas as carreiras deste navegador. Ao atualizar um escudo aqui, ele será usado automaticamente no time treinado, nos adversários e no histórico de partidas. Cada competição mantém o logo separado do troféu personalizado. Os dois são salvos por carreira.</p><form class="asset-tools" onsubmit="return addAssetItem(this)"><label>Adicionar item à lista<select name="kind"><option value="club">Clube</option><option value="comp">Competição</option></select></label><label>Nome do item<input name="name" placeholder="Ex.: Real Sociedad" required></label><button class="btn">Adicionar</button></form><details class="asset-section" open><summary>Clubes <span class="asset-count">${clubs.length} itens</span></summary><input type="search" data-action="libq" data-list="asset-clubs" placeholder="Pesquisar clube" aria-label="Pesquisar clube"><div class="asset-list" id="asset-clubs"></div></details><details class="asset-section"><summary>Competições <span class="asset-count">${comps.length} itens</span></summary><input type="search" data-action="libq" data-list="asset-comps" placeholder="Pesquisar competição" aria-label="Pesquisar competição"><div class="asset-list" id="asset-comps"></div></details><p class="sub">Os escudos personalizados dos clubes ficam na base global e são compartilhados entre carreiras. Logos e troféus das competições são salvos separadamente em cada carreira. Use o ✕ correspondente para remover apenas a imagem escolhida.</p></details>`;
 }
 function addAssetItem(f) {
   const o = Object.fromEntries(new FormData(f)),
@@ -6757,7 +6757,11 @@ let pfState = { k: null, tab: 'hist', sn: 'all', bsn: 'all' };
 function pfRefresh() {
   if (pfState.k == null) return;
   const c = document.querySelector('#pf-root .pf-c');
-  if (c) c.innerHTML = perfilHtml(pfState.k);
+  if (c) {
+    const x = (c.querySelector('.pf-tabs') || {}).scrollLeft || 0;
+    c.innerHTML = perfilHtml(pfState.k);
+    c.querySelector('.pf-tabs').scrollLeft = x;
+  }
 }
 function pfSetTab(t) {
   pfState.tab = t;
@@ -7021,6 +7025,23 @@ function perfilOpen(k) {
   }
   m.innerHTML = `<div class="lp" onclick="if(event.target===this)perfilClose()"><div class="lp-c pf-c">${h}</div></div>`;
 }
+let pfDrag = null;
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('.pf-tabs');
+  if (t && e.pointerType === 'mouse') pfDrag = { t, x: e.clientX, s: t.scrollLeft, moved: false };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!pfDrag) return;
+  const d = e.clientX - pfDrag.x;
+  if (Math.abs(d) > 5) pfDrag.moved = true;
+  if (pfDrag.moved) pfDrag.t.scrollLeft = pfDrag.s - d;
+});
+document.addEventListener('pointerup', () => setTimeout(() => (pfDrag = null), 0));
+document.addEventListener('click', (e) => { if (pfDrag && pfDrag.moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('wheel', (e) => {
+  const t = e.target.closest && e.target.closest('.pf-tabs');
+  if (t && t.scrollWidth > t.clientWidth) { e.preventDefault(); t.scrollLeft += e.deltaY + e.deltaX; }
+}, { passive: false });
 function perfilClose() {
   pfState.k = null;
   const m = document.getElementById('pf-root');
@@ -8078,7 +8099,12 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'run') {
+  if (a === 'libq') {
+    const q = norm(el.value);
+    document.querySelectorAll('#' + el.dataset.list + ' .asset-item').forEach((i) => {
+      i.hidden = !!q && !norm((i.querySelector('.asset-name') || i).textContent).includes(q);
+    });
+  } else if (a === 'run') {
     if (e.type === el.dataset.on) {
       const d = el.dataset,
         x = [];
@@ -9692,7 +9718,7 @@ function vPartidasBase() {
   const grp = ([c, ms]) => {
     const q = recM({ m: ms.map((z) => z[0]) }),
       k = ek(c);
-    return `<details class="grp" ${fg[k] === true ? 'open' : ''} ontoggle="fg['${k}']=this.open"><summary>${c ? compLogo(c, 22) : ''} ${esc(fa(c || 'Sem competição'))} <span class="sub">· ${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc}</span></summary>${tieSec(c)}${ms.map(rowF).join('')}</details>`;
+    return `<details class="grp" ${fg[k] === true ? 'open' : ''} ontoggle="fg['${k}']=this.open"><summary>${c ? compLogo(c, 22) : ''} ${esc(fa(c || 'Sem competição'))} <span class="sub">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc}</span></summary>${tieSec(c)}${ms.map(rowF).join('')}</details>`;
   };
   return `<h2>Partidas de ${esc(S.cur)}</h2>
   ${
@@ -9747,7 +9773,7 @@ function compAuto(p, d) {
 }
 function pcDelta(p, d) {
   const pc = d.pc && d.pc[p.k],
-    t = { j: 0, g: 0, a: 0 };
+    t = { j: 0, g: 0, a: 0, df: 0 };
   if (!pc) return t;
   const au = compAuto(p, d);
   Object.entries(pc).forEach(([c, v]) => {
@@ -9756,6 +9782,7 @@ function pcDelta(p, d) {
     t.j += Math.max(-q.j, +u.j || 0);
     t.g += Math.max(-q.g, +u.g || 0);
     t.a += Math.max(-q.a, +u.a || 0);
+    t.df += Math.max(-(q.df || 0), +u.df || 0);
   });
   return t;
 }
@@ -9792,7 +9819,7 @@ function auto(p, d = D()) {
     g: g + q.g,
     a: a + q.a,
     mn: mn + q.j * 90,
-    df,
+    df: Math.max(0, df + q.df),
     mv,
     y,
     r,
@@ -10388,12 +10415,12 @@ function hpcSave(k, f) {
   if (!d) return false;
   const o = Object.fromEntries(new FormData(f)),
     p = (d.p || []).find((x) => String(x.k) === String(k)),
-    au = (p && compAuto(p, d)[HPC.c]) || { j: 0, g: 0, a: 0 },
+    au = (p && compAuto(p, d)[HPC.c]) || { j: 0, g: 0, a: 0, df: 0 },
     dl = (n) => (o[n] === '' || o[n] == null ? 0 : Math.max(0, Math.round(+o[n] || 0)) - au[n]);
   d.pc = d.pc || {};
   const e = (d.pc[k] = d.pc[k] || {}),
-    x = { j: dl('j'), g: dl('g'), a: dl('a'), d: 1 };
-  if (x.j || x.g || x.a) e[HPC.c] = x;
+    x = { j: dl('j'), g: dl('g'), a: dl('a'), df: p && p.pos === 'GOL' ? dl('df') : 0, d: 1 };
+  if (x.j || x.g || x.a || x.df) e[HPC.c] = x;
   else delete e[HPC.c];
   if (!Object.keys(e).length) delete d.pc[k];
   PCE = null;
@@ -10455,7 +10482,7 @@ function vHistComp() {
       h.g += v.g;
       h.a += v.a;
       h.mn += mv ? Math.max(0, au.mn + (v.j - au.j) * 90) : au.mn;
-      h.df += au.df;
+      h.df += Math.max(0, au.df + df('df'));
       h.ns += au.ns;
       h.nc += au.nc;
       h.mvp += au.mv;
@@ -10510,7 +10537,7 @@ function vHistComp() {
   const row = (h) => {
     const ed = PCE === String(h.k) && !all;
     if (ed)
-      return `<div class="hc-edit"><form class="hpc-form" onsubmit="return hpcSave(${h.k},this)"><b>${esc(h.n)}</b><label>Jogos<input name="j" type="number" min="0" inputmode="numeric" placeholder="${h.au.j}" value="${h.j || ''}"></label><label>Gols<input name="g" type="number" min="0" inputmode="numeric" placeholder="${h.au.g}" value="${h.g || ''}"></label><label>Assistências<input name="a" type="number" min="0" inputmode="numeric" placeholder="${h.au.a}" value="${h.a || ''}"></label><button class="btn">Salvar</button><button type="button" class="sm" data-action="run" data-on="click" data-fn="hpcEdit" data-n="${h.k}">Cancelar</button>${h.man ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="hpcClear" data-n="${h.k}">Voltar ao automático</button>` : ''}</form></div>`;
+      return `<div class="hc-edit"><form class="hpc-form" onsubmit="return hpcSave(${h.k},this)"><b>${esc(h.n)}</b><label>Jogos<input name="j" type="number" min="0" inputmode="numeric" placeholder="${h.au.j}" value="${h.j || ''}"></label><label>Gols<input name="g" type="number" min="0" inputmode="numeric" placeholder="${h.au.g}" value="${h.g || ''}"></label><label>Assistências<input name="a" type="number" min="0" inputmode="numeric" placeholder="${h.au.a}" value="${h.a || ''}"></label>${h.pos === 'GOL' ? `<label>Defesas<input name="df" type="number" min="0" inputmode="numeric" placeholder="${h.au.df}" value="${h.df || ''}"></label>` : ''}<button class="btn">Salvar</button><button type="button" class="sm" data-action="run" data-on="click" data-fn="hpcEdit" data-n="${h.k}">Cancelar</button>${h.man ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="hpcClear" data-n="${h.k}">Voltar ao automático</button>` : ''}</form></div>`;
     return `<div class="hrow hc${h.out ? ' gone' : ''}${h.j || h.g || h.a ? '' : ' gone-n'}"><span class="hn">${all ? '' : `<button type="button" class="sm hpc-pen" aria-label="Editar ${esc(h.n)}" data-action="run" data-on="click" data-fn="hpcEdit" data-n="${h.k}">✎</button>`}${posBadge(h.pos)} <span class="nm">${esc(h.n)}</span>${(() => {
       try {
         return natSub({ rows: [{ p: h.p }], out: h.out });

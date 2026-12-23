@@ -1,5 +1,7 @@
 # Histórico de versões
 
+- Versão 1.65.0: Estatísticas, Histórico e Por competição redesenhados; canetinha; defesas de goleiro; fonte dos títulos sem estrela; perfil fixo com abas arrastáveis; cabeçalho com escudo; barra inferior; busca de clubes e competições; campanha abaixo do nome.
+- Versão 1.64.0: corrige o Histórico geral desalinhado e remove linhas pontilhadas.
 - Versão 1.63.0: escudo novo, opções da escalação em janela flutuante, tabela do Elenco e Destaques redesenhados.
 - Versão 1.62.0: novo visual dos botões no app todo.
 - Versão 1.61.0: tema estádio (tela inicial, campeonatos, transferências e blocos sem a faixa fosca).

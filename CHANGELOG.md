@@ -1,5 +1,9 @@
 # Histórico de versões
 
+- Versão 1.67.0: próximo jogo na tela inicial; Jornal ligado ao calendário, com fechamento do mês e mais conteúdo.
+- Versão 1.67.0: próximo jogo na tela inicial; Jornal ligado ao calendário, com fechamento do mês e mais conteúdo.
+- Versão 1.66.1: a lista de adversários passa a abrir na frente das janelas.
+- Versão 1.66.0: calendário novo, janela do dia organizada, botão + para agendar em qualquer data, sigla LIGA.
 - Versão 1.65.0: Estatísticas, Histórico e Por competição redesenhados; canetinha; defesas de goleiro; fonte dos títulos sem estrela; perfil fixo com abas arrastáveis; cabeçalho com escudo; barra inferior; busca de clubes e competições; campanha abaixo do nome.
 - Versão 1.64.0: corrige o Histórico geral desalinhado e remove linhas pontilhadas.
 - Versão 1.63.0: escudo novo, opções da escalação em janela flutuante, tabela do Elenco e Destaques redesenhados.

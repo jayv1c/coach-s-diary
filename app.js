@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.65.0';
+const APP_VERSION = '1.67.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -3373,6 +3373,7 @@ function calPhaseTag(ph) {
 function calCompShort(c) {
   const n = norm(jc(c || ''));
   if (!n) return 'JOGO';
+  if (/^(ligue [12]\b|la ?liga|premier league|serie [ab]\b|bundesliga|eredivisie|liga portugal|championship|brasileirao)/.test(n)) return 'LIGA';
   if (n.includes('torneio de pre-temporada')) return 'PRÉ';
   if (n.includes('supercopa da uefa')) return 'UEFA SC';
   if (/uefa champions|^champions league/.test(n)) return 'UCL';
@@ -3623,7 +3624,10 @@ function calSave(f) {
     i = d.cal.findIndex((x) => x.id === e.id);
   if (i >= 0) d.cal[i] = e;
   else d.cal.push(e);
+  d.calMonths = Object.assign({}, d.calMonths, { [e.date.slice(0, 7)]: 1 });
   CALEDIT = null;
+  CALM = e.date.slice(0, 7);
+  CALSEL = '';
   save();
   render();
   return false;
@@ -3647,6 +3651,7 @@ function calUse(id) {
   const e = (D().cal || []).find((x) => x.id === id);
   if (!e) return;
   CALDRAFT = e;
+  tab = 'partidas';
   sub.pm = 'r';
   fo.m = true;
   render();
@@ -3658,6 +3663,8 @@ function calUse(id) {
 function calDone(m, f) {
   const d = D(),
     cid = f && f.dataset ? f.dataset.calId : '';
+  if (cid || (d.cal || []).some((e) => e.date === m.date))
+    d.calMonths = Object.assign({}, d.calMonths, { [(m.date || '').slice(0, 7)]: 1 });
   d.cal = (d.cal || []).filter(
     (e) => e.id !== cid && !(e.date === m.date && norm(e.adv) === norm(m.adv) && e.c === m.c),
   );
@@ -3747,21 +3754,22 @@ function vCal() {
       gm = pl[0] || sc[0] || null,
       phRaw = (pl[0] && pl[0].ph) || (sc[0] && sc[0].ph) || '',
       phTxt = phRaw ? calPhaseTag(phRaw) : '';
-    let body = '';
-    if (pl.length) {
-      const m = pl[0],
-        rs = m.gp > m.gc ? ['w', 'V'] : m.gp < m.gc ? ['l', 'D'] : ['e', 'E'];
-      body = `<div class="fc-cd-body"><div class="fc-cd-info"><div class="fc-res-row"><span class="fc-rb ${rs[0]}">${rs[1]}</span><b class="fc-sc">${m.gp}-${m.gc}</b></div><span class="fc-comp-lbl">${esc(calCompShort(m.c))}</span></div><div class="fc-cd-crest">${calCrest(m.adv)}</div></div>`;
-    } else if (sc.length) {
-      const e = sc[0],
-        lc = e.loc === 'Fora' ? 'FORA' : e.loc === 'Neutro' ? 'NEUT' : 'CASA';
-      body = `<div class="fc-cd-body"><div class="fc-cd-info"><div class="fc-res-row"><span class="fc-rb s">vs</span><b class="fc-sc ag">${lc}</b></div><span class="fc-comp-lbl">${esc(calCompShort(e.c))}</span></div><div class="fc-cd-crest">${calCrest(e.adv)}</div></div>`;
+    let body = '',
+      rc = '',
+      loc = '';
+    if (gm) {
+      const played = pl.length > 0,
+        lc = gm.loc || 'Casa';
+      rc = played ? (gm.gp > gm.gc ? 'rw' : gm.gp < gm.gc ? 'rl' : 're') : 'rs';
+      loc = lc === 'Fora' ? '✈' : lc === 'Neutro' ? '⚑' : '🏠';
+      body = `<div class="fc-cd-body"><div class="fc-cd-crest">${calCrest(gm.adv)}</div><b class="fc-sc">${played ? gm.gp + '-' + gm.gc : 'vs'}</b><span class="fc-comp-lbl">${esc(calCompShort(gm.c))}</span></div>`;
     }
     const cls = [
       'fc-cd',
       adj ? 'adj' : '',
       off ? 'off' : '',
       gm ? 'has-game' : '',
+      rc,
       dt === td ? 'today' : '',
       CALSEL === dt ? 'on' : '',
       idx >= tot - 7 ? 'last-row' : '',
@@ -3769,16 +3777,17 @@ function vCal() {
       .filter(Boolean)
       .join(' ');
     cells.push(
-      `<button type="button" class="${cls}"${off ? ' disabled' : ''} onclick="${adj ? `calJumpPick('${dt}')` : `calPick('${dt}')`}"><div class="fc-cd-top"><span class="fc-day-n">${dn}</span>${phTxt ? `<span class="cal-phase-tag">${esc(phTxt)}</span>` : ''}</div>${body}</button>`,
+      `<button type="button" class="${cls}"${off ? ' disabled' : ''} data-action="run" data-on="click" data-fn="${adj ? 'calJumpPick' : 'calPick'}" data-s="${dt}"><div class="fc-cd-top"><span class="fc-day-n">${dn}</span>${loc ? `<span class="cal-loc">${loc}</span>` : ''}</div>${body}</button>`,
     );
   }
   let panel = '';
-  if (CALSEL) {
+  const isNew = CALSEL === 'new';
+  if (CALSEL && !d.m.some((m) => m.date === CALSEL)) {
     const sc = d.cal.filter((e) => e.date === CALSEL),
       pl = d.m.filter((m) => m.date === CALSEL),
       ed = CALEDIT && d.cal.find((e) => e.id === CALEDIT),
       c0 = ed ? ed.c : comps[0] || '';
-    panel = `<div class="cal-modal" onclick="if(event.target===this)calPick('${CALSEL}')"><div class="rk-me cal-day cal-sheet"><button type="button" class="chip2 cal-x" data-action="run" data-on="click" data-fn="calPick" data-s="${CALSEL}">Fechar</button><h3 style="padding-right:84px">${CALSEL.slice(8, 10)}/${CALSEL.slice(5, 7)}/${CALSEL.slice(0, 4)}</h3>${pl
+    panel = `<div class="cal-modal" data-action="calBg" data-s="${CALSEL}"><div class="rk-me cal-day cal-sheet"><button type="button" class="chip2 cal-x" data-action="run" data-on="click" data-fn="calPick" data-s="${CALSEL}">Fechar</button><h3>${isNew ? 'Novo jogo' : CALSEL.slice(8, 10) + '/' + CALSEL.slice(5, 7) + '/' + CALSEL.slice(0, 4)}</h3>${pl
       .map((m) => {
         const rs = m.gp > m.gc ? ['w', 'V'] : m.gp < m.gc ? ['l', 'D'] : ['e', 'E'];
         return `<div class="cal-item">${calCrest(m.adv)}<div><b>${esc(S.club)} ${m.gp} × ${m.gc} ${esc(m.adv)}</b><small>${esc(jc(m.c || ''))}${m.ph ? ' · ' + esc(m.ph) : ''} · ${esc(m.loc || 'Casa')} (registrado)</small></div><span class="fc-rb ${rs[0]}">${rs[1]}</span></div>`;
@@ -3786,10 +3795,16 @@ function vCal() {
       .join(
         '',
       )}${sc.map((e) => `<div class="cal-item">${calCrest(e.adv)}<div><b>${esc(e.adv)}</b><small>${esc(jc(e.c || 'Sem competição'))}${e.ph ? ' · ' + esc(e.ph) : ''} · ${esc(e.loc)}</small></div><button type="button" class="sm" data-action="run" data-on="click" data-fn="calUse" data-s="${esc(e.id)}">Registrar</button><button type="button" class="sm" data-action="run" data-on="click" data-fn="calEdit" data-s="${esc(e.id)}">Editar</button><button type="button" class="x" aria-label="Remover do calendário" data-action="run" data-on="click" data-fn="calDel" data-s="${esc(e.id)}">✕</button></div>`).join('')}
-    ${!ed && (sc.length || pl.length) ? '<p class="sub cal-day-lock">Já existe um compromisso ou partida registrada neste dia. Edite o compromisso para mudar a data.</p>' : ''}<form class="cal-form"${!ed && (sc.length || pl.length) ? ' hidden' : ''} onsubmit="return calSave(this)">${ed ? `<label>Data<input type="date" name="date" value="${CALSEL}" required></label>` : `<input type="hidden" name="date" value="${CALSEL}">`}<input type="hidden" name="id" value="${ed ? esc(ed.id) : ''}"><label>Competição<select name="c" onchange="calStages(this)">${comps.map((c) => `<option${c === c0 ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Rodada / fase<select name="ph">${calStageOpts(c0, ed ? ed.ph : '', ed ? ed.id : '')}</select></label><label>Adversário<input name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" value="${ed ? esc(ed.adv) : ''}" required></label><label>Local<select name="loc">${['Casa', 'Fora', 'Neutro'].map((x) => `<option${ed && ed.loc === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label><button class="btn">${ed ? 'Salvar alteração' : 'Adicionar ao calendário'}</button></form></div></div>`;
+    ${!ed && sc.length ? '' : `<form class="cal-form" data-action="calForm">${ed || isNew ? `<label>Data<input type="date" name="date" value="${isNew ? '' : CALSEL}" min="${b.min}" max="${b.max}" required></label>` : `<input type="hidden" name="date" value="${CALSEL}">`}<input type="hidden" name="id" value="${ed ? esc(ed.id) : ''}"><label>Competição<select name="c" data-action="calStg">${comps.map((c) => `<option${c === c0 ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Rodada / fase<select name="ph">${calStageOpts(c0, ed ? ed.ph : '', ed ? ed.id : '')}</select></label><label>Adversário<input name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" value="${ed ? esc(ed.adv) : ''}" required></label><label>Local<select name="loc">${['Casa', 'Fora', 'Neutro'].map((x) => `<option${ed && ed.loc === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label><button class="btn">${ed ? 'Salvar alteração' : 'Adicionar ao calendário'}</button></form>`}</div></div>`;
   }
-  const mLbl = MESES[mo - 1][0].toUpperCase() + MESES[mo - 1].slice(1) + ' ' + y;
-  return `<h2>Calendário de ${esc(S.cur)}</h2><p class="sub">Marque os jogos de cada mês (${b.start} a ${b.end}). Toque em um dia para ver detalhes ou agendar; ao registrar a partida, adversário, competição, rodada e data já vêm preenchidos.</p><div class="fc-cal-panel"><div class="fc-cal-top"><div class="fc-cal-title"><b>Calendário</b><small>Temporada ${esc(S.cur)}</small></div><div class="fc-cal-nav"><button type="button" class="fc-nav-btn" onclick="calNav(-1)"${prevOk ? '' : ' disabled'} aria-label="Mês anterior">‹</button><b>${mLbl}</b><button type="button" class="fc-nav-btn" data-action="run" data-on="click" data-fn="calNav" data-n="1"${nextOk ? '' : ' disabled'} aria-label="Próximo mês">›</button></div></div><div class="fc-cal-dow">${['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'].map((x) => `<span>${x}</span>`).join('')}</div><div class="fc-cal-grid">${cells.join('')}</div></div><p class="sub cal-leg"><span><i class="fc-rb w" style="font-style:normal">V</i> vitória</span><span><i class="fc-rb e" style="font-style:normal">E</i> empate</span><span><i class="fc-rb l" style="font-style:normal">D</i> derrota</span><span><i class="fc-rb s" style="font-style:normal">vs</i> agendado</span><span><b class="cal-phase-tag">27°R</b> / <b class="cal-phase-tag">OT</b> rodada ou fase</span></p>${panel}`;
+  const mLbl = MESES[mo - 1][0].toUpperCase() + MESES[mo - 1].slice(1) + ' ' + y,
+    month = d.m.filter((m) => (m.date || '').slice(0, 7) === ym).sort((p, q) => p.date.localeCompare(q.date)),
+    cnt = [month.length, month.filter((m) => m.gp > m.gc).length, month.filter((m) => m.gp === m.gc).length, month.filter((m) => m.gp < m.gc).length],
+    g = d.m.find((m) => m.date === CALSEL) || month[month.length - 1];
+  const card = g
+    ? `<div class="cal-card ${g.gp > g.gc ? 'rw' : g.gp < g.gc ? 'rl' : 're'}"><div>${esc(jc(g.c || 'Sem competição'))} · ${g.date.slice(8, 10)}/${g.date.slice(5, 7)} · ${esc(g.loc || 'Casa')}</div>${g.ph ? `<span class="cal-rd">${esc(g.ph)}</span>` : ''}<div class="cal-vs"><div>${calCrest(S.club)}<b>${esc(S.club)}</b></div><strong>${g.gp} × ${g.gc}</strong><div>${calCrest(g.adv)}<b>${esc(g.adv)}</b></div></div></div>`
+    : '';
+  return `<div class="fc-cal-top"><button type="button" class="fc-nav-btn" data-action="run" data-on="click" data-fn="calNav" data-n="-1"${prevOk ? '' : ' disabled'} aria-label="Mês anterior">‹</button><h2>${mLbl}</h2><button type="button" class="fc-nav-btn" data-action="run" data-on="click" data-fn="calNav" data-n="1"${nextOk ? '' : ' disabled'} aria-label="Próximo mês">›</button></div><div class="cal-sum">${['Jogos', 'Vitórias', 'Empates', 'Derrotas'].map((t, i) => `<div><b>${cnt[i]}</b>${t}</div>`).join('')}</div><div class="fc-cal-panel"><div class="fc-cal-dow">${['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'].map((x) => `<span>${x}</span>`).join('')}</div><div class="fc-cal-grid">${cells.join('')}</div></div>${card}<button type="button" class="cal-plus" aria-label="Adicionar jogo" data-action="run" data-on="click" data-fn="calPick" data-s="new">+</button>${panel}`;
 }
 function vPartidas() {
   if (sub.pm !== 'e') {
@@ -4597,7 +4612,10 @@ function buildEditions() {
     (S.data[s].news || []).forEach((n) => {
       if (!n || n.kind === 'interview') return;
       let e = null;
-      if (n.kind === 'match' || n.kind === 'milestone') {
+      if (n.kind === 'close') {
+        e = map.get(s + '|' + n.month);
+        if (!e) return;
+      } else if (n.kind === 'match' || n.kind === 'milestone') {
         const id = String(n.key).split(':')[1],
           x = seq.find((q) => q.m.id === id);
         if (!x) return;
@@ -4668,7 +4686,7 @@ function vJornal() {
   const e = eds[at];
   sub.ed = e.key;
   const wk = e.kind === 'm',
-    per = wk ? T3('do mês', 'of the month', 'del mes') : T3('do período', 'of the period', 'del período'),
+    per = wk ? (monthClosed(S.data[e.season], e.key.split('|')[1]) ? T3('do mês', 'of the month', 'del mes') : T3('até aqui', 'so far', 'hasta ahora')) : T3('do período', 'of the period', 'del período'),
     rangeLbl = edRange(e, locale),
     mesCurto = wk ? rangeLbl.split(' ')[0] : rangeLbl;
   const club = S.club,
@@ -4927,11 +4945,24 @@ function vJornal() {
     );
   }
 
-  // Notas curtas da edição (máx 4 cards objetivos e variados)
+  const aberto = wk && !monthClosed(S.data[e.season], e.key.split('|')[1]);
+  if (aberto && J) {
+    const lm = ms[ms.length - 1],
+      art = e.news.find((n) => n.key === 'match:' + lm.id);
+    if (art) {
+      kicker = 'Última partida';
+      leadT = pt(art);
+      leadB = bd(art);
+      quote = lm.gp > lm.gc ? '"Vitória importante, mas já pensamos no próximo."' : lm.gp < lm.gc ? '"Vamos corrigir os erros no treino."' : '"Faltou o detalhe. Seguimos trabalhando."';
+      qWho = 'Coletiva pós-jogo';
+    }
+  }
+
+  // Notas curtas da edição
   const notes = [],
     usedKeys = new Set();
   const pushNote = (id, tag, t, s) => {
-    if (notes.length < 4 && !usedKeys.has(id) && t) {
+    if (notes.length < 6 && !usedKeys.has(id) && t) {
       usedKeys.add(id);
       notes.push({ tag, t, s });
     }
@@ -5029,13 +5060,24 @@ function vJornal() {
       `Fase de ${star.n} repercute na imprensa`,
       `Atuações (${starDet(star)}) colocam atleta em evidência.`,
     );
-  if (J >= 2 && notes.length < 4)
+  if (J >= 2 && notes.length < 6)
     pushNote(
       'bal',
       '📊 Aproveitamento',
       `${ap}% dos pontos disputados`,
       `Saldo de ${sal > 0 ? '+' : ''}${sal} (${GP} marcados e ${GC} sofridos).`,
     );
+
+  if (J) {
+    const gols = (GP / J).toFixed(1);
+    pushNote('num', '🔢 Números', `${gols} gols por jogo`, `${cs} partida(s) sem sofrer gols em ${J} disputadas.`);
+    const home = ms.filter((m) => (m.loc || 'Casa') === 'Casa');
+    if (home.length)
+      pushNote('casa', '🏟️ Mando de campo', `${home.filter((m) => m.gp > m.gc).length} vitória(s) em ${home.length} jogo(s) em casa`, 'O fator casa em pauta.');
+    const nx = [...(S.data[e.season].cal || [])].sort((a, b) => a.date.localeCompare(b.date))[0];
+    if (aberto && nx)
+      pushNote('prox', '🗓️ Agenda', `Próximo: ${nx.adv}`, `${nx.date.slice(8)}/${nx.date.slice(5, 7)} · ${nx.loc}. O elenco já se prepara.`);
+  }
 
   // Termômetro da torcida no fim do mês
   let pct = J
@@ -7397,6 +7439,12 @@ const heroStyle = () => (okHex(S.cor1) ? `background:${S.cor1};color:${txtOn(S.c
 function vHome() {
   return vHomeBase();
 }
+function nextGameCard() {
+  const e = [...(D().cal || [])].sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!e) return '';
+  const r = retro(e.adv);
+  return `<div class="cal-card rs"><div>Próximo jogo · ${e.date.slice(8)}/${e.date.slice(5, 7)} · ${esc(e.loc || 'Casa')}</div><span class="cal-rd">${esc(jc(e.c || 'Sem competição'))}${e.ph ? ' · ' + esc(e.ph) : ''}</span><div class="cal-vs"><div>${calCrest(S.club)}<b>${esc(S.club)}</b></div><strong>×</strong><div>${calCrest(e.adv)}<b>${esc(e.adv)}</b></div></div><p class="sub">${r ? `Retrospecto: ${r.v}V ${r.e}E ${r.d}D em ${r.j} jogo(s)` : 'Primeiro confronto'}</p><button type="button" class="btn" data-action="run" data-on="click" data-fn="calUse" data-s="${esc(e.id)}">Registrar</button></div>`;
+}
 function vHomeBase() {
   const d = D();
   if (sub.home === 'n')
@@ -7471,7 +7519,7 @@ function vHomeBase() {
       return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c, 26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x ? x.r : '')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" onchange="setResC(this.dataset.c,this.value)">${x ? `<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delRes(this.dataset.c)">✕</button>` : ''}</div>${place}</div>`;
     })
     .join('');
-  return `${firstRun ? `<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>` : ''}<div class="qa"><button data-action="run" data-on="click" data-fn="go" data-s="partidas">${ico('partidas')}<span>Registrar partida</span></button><button data-action="run" data-on="click" data-fn="go" data-s="elenco">${ico('elenco')}<span>Central do elenco</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Fechar temporada';go('rank')">${ico('fim')}<span>Fechar temporada</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Troféus e prêmios';go('rank')">${ico('trof')}<span>Sala de troféus</span></button></div>
+  return `${firstRun ? `<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>` : ''}${nextGameCard()}<div class="qa"><button data-action="run" data-on="click" data-fn="go" data-s="partidas">${ico('partidas')}<span>Registrar partida</span></button><button data-action="run" data-on="click" data-fn="go" data-s="elenco">${ico('elenco')}<span>Central do elenco</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Fechar temporada';go('rank')">${ico('fim')}<span>Fechar temporada</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Troféus e prêmios';go('rank')">${ico('trof')}<span>Sala de troféus</span></button></div>
   ${pills(
     'home',
     [
@@ -7580,6 +7628,71 @@ function addNews(season, item) {
     }
     if (typeof sub !== 'undefined' && sub.home === 'n') sub.newsPage = 0;
   }
+}
+function monthClosed(d, ym) {
+  if ((d.cal || []).some((e) => e.date.slice(0, 7) === ym)) return false;
+  return !!(d.calMonths && d.calMonths[ym]) || (d.m || []).some((m) => (m.date || '').slice(0, 7) > ym);
+}
+function monthNews(season) {
+  const d = S.data[season];
+  if (!d) return;
+  const months = [...new Set((d.m || []).map((m) => (m.date || '').slice(0, 7)).filter(Boolean))];
+  const open = months.filter((ym) => !monthClosed(d, ym));
+  d.news = (d.news || []).filter((x) => x.kind !== 'close' || (months.includes(x.month) && !open.includes(x.month)));
+  months
+    .filter((ym) => !open.includes(ym) && !d.news.some((x) => x.key === 'close:' + ym))
+    .forEach((ym) => {
+      const ms = d.m.filter((m) => (m.date || '').slice(0, 7) === ym),
+        v = ms.filter((m) => m.gp > m.gc).length,
+        l = ms.filter((m) => m.gp < m.gc).length,
+        nome = MESES[+ym.slice(5) - 1],
+        title = `Fechamento de ${nome}: ${v}V ${ms.length - v - l}E ${l}D`;
+      addNews(season, {
+        key: 'close:' + ym,
+        kind: 'close',
+        month: ym,
+        importance: 90,
+        title,
+        body: `O mês terminou. Veja no Jornal o craque, os números e o balanço de ${nome}.`,
+      });
+    });
+}
+function matchExtras(match, d) {
+  const h = [...String(match.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7),
+    pick = (a, n = 0) => a[(h + n) % a.length],
+    w = match.gp > match.gc,
+    e = match.gp === match.gc,
+    adv = match.adv,
+    club = S.club;
+  const titles = w
+    ? [`${club} faz o dever de casa contra ${adv}`, `Três pontos na conta: ${club} passa por ${adv}`, `${adv} não resiste e ${club} comemora`, `Noite de sorrisos: ${club} bate ${adv}`, `${club} mostra força diante do ${adv}`]
+    : e
+      ? [`Ficou no quase: ${club} e ${adv} empatam`, `Equilíbrio do início ao fim contra ${adv}`, `${club} soma um ponto diante do ${adv}`, `Ninguém leva a melhor entre ${club} e ${adv}`]
+      : [`Tropeço: ${adv} leva a melhor sobre ${club}`, `Noite para esquecer contra ${adv}`, `${club} sai devendo diante do ${adv}`, `Sinal de alerta após derrota para ${adv}`];
+  const fans = w
+    ? ['Torcida sai cantando do estádio.', 'Nas redes, a torcida já fala em sonhar alto.', 'Arquibancada aplaude o time de pé.']
+    : e
+      ? ['Torcida se divide entre alívio e frustração.', 'Arquibancada queria mais ousadia.', 'O debate nas redes é sobre as chances perdidas.']
+      : ['Torcida cobra reação imediata.', 'Vaias marcam o apito final.', 'Nas redes, a escalação vira assunto.'];
+  const rival = w
+    ? ['"Foram superiores, temos que admitir."', '"Erramos e fomos punidos."', '"Parabéns a eles, fizeram um grande jogo."']
+    : e
+      ? ['"Saímos com a sensação de que dava para mais."', '"Foi um jogo de muito respeito."']
+      : ['"Fizemos exatamente o que planejamos."', '"Meu grupo mereceu cada ponto."', '"Sabíamos onde atacar."'];
+  const notas = Object.entries(match.pl || {})
+    .map(([k, x]) => ({ p: (d.p || []).find((q) => String(q.k) === String(k)), n: x.n }))
+    .filter((v) => v.p && v.n !== '' && v.n != null)
+    .sort((a, b) => b.n - a.n);
+  const upto = d.m.slice(0, d.m.indexOf(match) + 1);
+  let run = 0;
+  for (let i = upto.length - 1; i >= 0 && upto[i].gp >= upto[i].gc; i--) run++;
+  const parts = [pick(fans, 1), `Técnico do ${adv}: ${pick(rival, 2)}`];
+  if (notas.length)
+    parts.push(`Craque do jogo: ${notas[0].p.n} (${(+notas[0].n).toFixed(1)}).` + (notas.length > 2 ? ` Ficou devendo: ${notas[notas.length - 1].p.n} (${(+notas[notas.length - 1].n).toFixed(1)}).` : ''));
+  if (run >= 3) parts.push(`Já são ${run} jogos sem perder.`);
+  if (w && +match.gc === 0) parts.push('A defesa passou a noite sem ser vazada.');
+  if (+match.gp + +match.gc >= 5) parts.push('Chuva de gols para quem gosta de emoção.');
+  return { title: pick(titles), body: parts.join(' ') };
 }
 function maybeMatchNews(match, season) {
   const d = S.data[season];
@@ -7724,10 +7837,13 @@ function maybeMatchNews(match, season) {
   if (hatTrick) importance += 24;
   if (highRating) importance += 12;
   if (winRun || lossRun) importance += 12;
+  const ex = matchExtras(match, d);
+  if (!hatTrick && !upset && margin < 3 && !(assistant && (+assistant.x.a || 0) >= 2)) titleByLang.pt = ex.title;
+  bodyByLang.pt += ' ' + ex.body;
   addNews(season, {
     key,
     kind: 'match',
-    revision: 5,
+    revision: 6,
     matchDate: match.date || '',
     importance: Math.min(100, importance),
     title: titleByLang.pt,
@@ -7739,6 +7855,7 @@ function maybeMatchNews(match, season) {
   try {
     milestoneNews(match, season);
   } catch (e) {}
+  monthNews(season);
 }
 function maybeTransferNews(season, transfer, player) {
   const important = (+player.ov || 0) >= 80 || (+transfer.v || 0) >= 30 || baseClubPoints(transfer.cl) >= 70;
@@ -7785,11 +7902,14 @@ function ensureJournalArticles() {
           changed = true;
         }
         const article = d.news.find((x) => x.key === `match:${m.id}`);
-        if (!article || article.revision !== 5 || article.matchDate !== (m.date || '')) {
+        if (!article || article.revision !== 6 || article.matchDate !== (m.date || '')) {
           maybeMatchNews(m, season);
           changed = true;
         }
       });
+      const before = d.news.length;
+      monthNews(season);
+      if (d.news.length !== before) changed = true;
     });
   } finally {
     NEWS_QUIET = false;
@@ -8099,7 +8219,16 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'libq') {
+  if (a === 'calBg') {
+    if (clk && e.target === el) calPick(el.dataset.s);
+  } else if (a === 'calForm') {
+    if (sbm) {
+      e.preventDefault();
+      calSave(el);
+    }
+  } else if (a === 'calStg') {
+    if (chg) calStages(el);
+  } else if (a === 'libq') {
     const q = norm(el.value);
     document.querySelectorAll('#' + el.dataset.list + ' .asset-item').forEach((i) => {
       i.hidden = !!q && !norm((i.querySelector('.asset-name') || i).textContent).includes(q);
@@ -8190,8 +8319,7 @@ function onAct(e) {
         tbSet,
         unarchCareer,
         undo,
-        updTr,
-      })[d.fn](...x);
+        updTr, calJumpPick})[d.fn](...x);
     }
   } else if (a === 'copyLn') {
     if (chg) {

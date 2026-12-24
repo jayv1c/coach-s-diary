@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.70.0';
+const APP_VERSION = '1.71.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -2094,7 +2094,7 @@ const pickedRows = (c) => {
           minBox = sb
             ? `<label style="display:inline-flex;align-items:center;gap:4px;font-size:.8rem" title="Minutos jogados"><input type="number" min="1" max="120" value="${x.min || dMin(c)}" data-action="ev" data-ev-change="e1" data-p0="${c}" data-p1="${p.k}" style="width:54px;padding:3px 5px;text-align:center">min</label>`
             : '';
-        return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${mvpKeys({ pl: LX(c) }).has(String(p.k)) ? ' <span class="mv">★ MVP</span>' : ''}${sbTag}</b><div class="sub">${posBadge(p.pos)} · ${x.g || 0} G · ${x.a || 0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div>${minBox}<button type="button" class="sm" data-action="ev" data-ev-click="e2" data-p0="${c}" data-p1="${p.k}">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e3" data-p0="${c}" data-p1="${p.k}">✕</button></div>`;
+        return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${mvpKeys({ pl: LX(c) }).has(String(p.k)) ? ' <span class="mv">★ MVP</span>' : ''}${sbTag}</b><div class="sub">${posBadge(p.pos)} · ${x.g || 0} G · ${x.a || 0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div>${p.pos === 'GOL' ? `<label style="display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;color:var(--win)">🧤<input type="number" min="0" value="${x.def || 0}" data-action="ev" data-ev-change="gkDef" data-p0="${c}" data-p1="${p.k}" aria-label="Defesas" style="width:54px;padding:3px 5px;text-align:center;border-color:var(--win)">def.</label>` : ''}${minBox}<button type="button" class="sm" data-action="ev" data-ev-click="e2" data-p0="${c}" data-p1="${p.k}">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e3" data-p0="${c}" data-p1="${p.k}">✕</button></div>`;
       }).join('')
     : '<p class="sub">Nenhum jogador selecionado.</p>';
 };
@@ -6637,12 +6637,12 @@ function vLineup() {
           isSel = lnSel && lnSel.t === 's' && lnSel.i === i;
         if (!p)
           return `<button type="button" class="sq-card empty" data-action="run" data-on="click" data-fn="lpOpen" data-n="${i}"><div class="sq-meta"><b>+ Escalar ${esc(q.pos)}</b><small>${posBadge(q.pos)} Vaga aberta</small></div></button>`;
-        return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" data-action="ev" data-ev-click="e45" data-p0="${i}">${kitSvg(p.nr, q.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}${isCap(p) ? ' <span class="sq-cap">C</span>' : ''}</b><small>${posBadge(q.pos)}${p.nr ? ' #' + p.nr : ''}${p.pos && p.pos !== q.pos ? ' · ' + esc(p.pos) : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
+        return `<button type="button" class="sq-card${isSel ? ' sel' : ''}"${lesAtual(p.k) ? ' style="opacity:.4"' : ''} data-action="ev" data-ev-click="e45" data-p0="${i}">${kitSvg(p.nr, q.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}${isCap(p) ? ' <span class="sq-cap">C</span>' : ''}</b><small>${posBadge(q.pos)}${p.nr ? ' #' + p.nr : ''}${p.pos && p.pos !== q.pos ? ' · ' + esc(p.pos) : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
       })
       .join('');
     const bnCards = bench.map((p) => {
       const isSel = lnSel && lnSel.t === 'b' && String(lnSel.k) === String(p.k);
-      return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" data-action="ev" data-ev-click="e46" data-p0="${esc(String(p.k))}">${kitSvg(p.nr, p.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}</b><small>${posBadge(p.pos)}${p.nr ? ' #' + p.nr : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
+      return `<button type="button" class="sq-card${isSel ? ' sel' : ''}"${lesAtual(p.k) ? ' style="opacity:.4"' : ''} data-action="ev" data-ev-click="e46" data-p0="${esc(String(p.k))}">${kitSvg(p.nr, p.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}</b><small>${posBadge(p.pos)}${p.nr ? ' #' + p.nr : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
     });
     body = `<div class="sq-sec"><div class="sq-sec-h"><b>Titulares (${n}/11)</b><span>Toque em dois jogadores para trocar entre titulares e reservas</span></div><div class="sq-grid">${stCards}</div></div>${lnBenchSecs(bench, bnCards, 'sq-grid')}`;
   }
@@ -6837,6 +6837,7 @@ function campeao(p, sn, comp, jogos) {
   });
   return min >= 90 || ga > 0 || bn >= Math.ceil(ms.length / 2);
 }
+const lesAtual = (k) => ((S.les || {})[k] || []).find((l) => l.ate == null);
 function perfilHtml(k) {
   const R = S.order
     .map((sn) => {
@@ -6935,6 +6936,7 @@ function perfilHtml(k) {
     ['best', '⚽ Melhores jogos'],
     ['tit', `🏆 Títulos${totTit ? ` <span class="pf-cnt">(${totTit})</span>` : ''}`],
     ['feitos', '🎖️ Feitos'],
+    ['les', '🩹 Lesões'],
   ]
     .map(
       ([id, lb]) =>
@@ -7027,6 +7029,12 @@ function perfilHtml(k) {
             .join('') +
           '<p class="sub" style="margin:6px 0 0;font-size:12px">Top 10 pela nota · ★ = melhor da partida</p>'
         : '<p class="sub">Aparecem quando houver partidas com nota registrada.</p>');
+  } else if (tab === 'les') {
+    const br = (d) => (d ? d.split('-').reverse().join('/') : '—'),
+      hist = ((S.les || {})[k] || [])
+        .map((l) => `<div class="pf-tit"><span style="font-size:22px">🩹</span><div class="pf-ti"><b>${esc(l.t)}</b><span>${br(l.de)} · ${l.ate == null ? 'lesionado' : 'recuperado ' + br(l.ate)}</span></div></div>`)
+        .join('');
+    body = `${lesAtual(k) ? `<button type="button" class="btn" data-action="ev" data-ev-click="lesFim" data-p0="${k}">Se recuperou</button>` : `<div class="ef"><label>Lesão<input name="lt" placeholder="ex.: tornozelo"></label><label>Data<input name="ld" type="date" value="${defaultMatchDate(S.cur) || ''}"></label><button type="button" class="btn" data-action="ev" data-ev-click="lesNova" data-p0="${k}">Marcar lesão</button></div>`}<p class="pf-s">Histórico</p>${hist || '<p class="sub">Nenhuma lesão registrada.</p>'}`;
   } else if (tab === 'feitos') {
     let ht = 0,
       pk = 0,
@@ -8219,6 +8227,29 @@ function setCaixaCor(v) {
 const evArg = (v) => (/^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v === 'true' ? true : v === 'false' ? false : v === 'null' ? null : v);
 // Ações dos antigos onclick/onchange/oninput: this é o elemento, event é o evento.
 const EV = {
+  gkDef() {
+    fifaSetMin(this.dataset.p0, evArg(this.dataset.p1), this.value, 'def');
+  },
+  lesNova() {
+    const box = this.parentNode,
+      k = this.dataset.p0;
+    S.les = S.les || {};
+    (S.les[k] = S.les[k] || []).unshift({
+      t: box.querySelector('[name=lt]').value.trim() || 'Lesão',
+      de: box.querySelector('[name=ld]').value,
+      ate: null,
+    });
+    save();
+    render();
+    pfRefresh();
+  },
+  lesFim() {
+    const l = lesAtual(this.dataset.p0);
+    if (l) l.ate = defaultMatchDate(S.cur) || '';
+    save();
+    render();
+    pfRefresh();
+  },
   e1(event) {
     fifaSetMin(this.dataset.p0,evArg(this.dataset.p1),this.value);
   },
@@ -10614,7 +10645,7 @@ function vElenco() {
             ]
               .filter(Boolean)
               .join(' · ');
-            return `<tr><td data-label="Jogador" style="box-shadow:inset 4px 0 0 var(--s-${sectorOf(p.pos)})">${p.nr ? `<span class="nn">${p.nr}</span> ` : ''}${esc(p.n)}<button type="button" class="pf-btn" data-action="ev" data-ev-click="e93" data-p0="${p.k}" aria-label="Ver perfil">${PF_ICO}</button>${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${p.emp ? ` <span class="emp" title="${esc(empLine(p))}">EMP</span>` : ''}${s.mv ? ' <span class="mv" title="Melhor da partida">★' + s.mv + '</span>' : ''}<div class="sub">${posBadge(p.pos)} ${esc(info)}</div>${p.emp ? `<div class="sub emp-l">${esc(empLine(p))}</div>` : ''}</td><td data-label="Nota"><span class="rating ${ratingClass(s.n)}">${s.nt}</span></td><td data-label="Overall" class="${ovClass(p.ov)}">${p.ov || '–'}</td>${ni('j', s.j)}${ni('g', s.g)}${ni('a', s.a)}<td data-label="G+A">${s.g + s.a}</td><td data-label="G+A/J">${fm2(s.j ? (s.g + s.a) / s.j : 0)}</td><td data-label="MIN">${s.mn}</td><td data-label="DEF">${p.pos === 'GOL' ? s.df : '–'}</td><td data-label="G+A/90">${fm2(p90(s))}</td>${ni('y', s.y)}${ni('r', s.r)}<td data-label="Ações" class="act"><button class="sm" aria-label="Editar ${esc(p.n)}" data-action="run" data-on="click" data-fn="ed" data-n="${p.k}">${o ? 'Fechar' : '✎'}</button><button class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e94" data-p0="${i}">✕</button></td></tr>${o ? `<tr class="er"><td colspan="14"><div class="ef">${ei('n', 'Nome', 'text')}${ei('nr', 'Número', 'number', 'min="1" max="99"')}${ei('nat', 'Nacionalidade', 'text', 'list="dl-nat" autocomplete="off"')}<label>Posição<select data-action="ev" data-ev-change="e95" data-p0="${i}">${posOpts(p.pos)}</select></label>${ei('id', 'Idade', 'number')}${ei('ov', 'Overall', 'number')}<label>Pé<select data-action="ev" data-ev-change="e96" data-p0="${i}">${FOOT.map((x) => `<option ${x === p.foot ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>${empEdit(p)}</td></tr>` : ''}`;
+            return `<tr${lesAtual(p.k) ? ' style="opacity:.45"' : ''}><td data-label="Jogador" style="box-shadow:inset 4px 0 0 var(--s-${sectorOf(p.pos)})">${p.nr ? `<span class="nn">${p.nr}</span> ` : ''}${esc(p.n)}<button type="button" class="pf-btn" data-action="ev" data-ev-click="e93" data-p0="${p.k}" aria-label="Ver perfil">${PF_ICO}</button>${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${p.emp ? ` <span class="emp" title="${esc(empLine(p))}">EMP</span>` : ''}${s.mv ? ' <span class="mv" title="Melhor da partida">★' + s.mv + '</span>' : ''}<div class="sub">${posBadge(p.pos)} ${esc(info)}</div>${p.emp ? `<div class="sub emp-l">${esc(empLine(p))}</div>` : ''}</td><td data-label="Nota"><span class="rating ${ratingClass(s.n)}">${s.nt}</span></td><td data-label="Overall" class="${ovClass(p.ov)}">${p.ov || '–'}</td>${ni('j', s.j)}${ni('g', s.g)}${ni('a', s.a)}<td data-label="G+A">${s.g + s.a}</td><td data-label="G+A/J">${fm2(s.j ? (s.g + s.a) / s.j : 0)}</td><td data-label="MIN">${s.mn}</td><td data-label="DEF">${p.pos === 'GOL' ? s.df : '–'}</td><td data-label="G+A/90">${fm2(p90(s))}</td>${ni('y', s.y)}${ni('r', s.r)}<td data-label="Ações" class="act"><button class="sm" aria-label="Editar ${esc(p.n)}" data-action="run" data-on="click" data-fn="ed" data-n="${p.k}">${o ? 'Fechar' : '✎'}</button><button class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e94" data-p0="${i}">✕</button></td></tr>${o ? `<tr class="er"><td colspan="14"><div class="ef">${ei('n', 'Nome', 'text')}${ei('nr', 'Número', 'number', 'min="1" max="99"')}${ei('nat', 'Nacionalidade', 'text', 'list="dl-nat" autocomplete="off"')}<label>Posição<select data-action="ev" data-ev-change="e95" data-p0="${i}">${posOpts(p.pos)}</select></label>${ei('id', 'Idade', 'number')}${ei('ov', 'Overall', 'number')}<label>Pé<select data-action="ev" data-ev-change="e96" data-p0="${i}">${FOOT.map((x) => `<option ${x === p.foot ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>${empEdit(p)}</td></tr>` : ''}`;
           })
           .join(
             '',
@@ -12062,11 +12093,10 @@ function fifaRenderMiss() {
       `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="sub" style="color:var(--loss)">Não achei <b>${esc(j.nome)}</b> (nota ${j.nota.toFixed(1)}):</span><select data-action="run" data-on="change" data-fn="fifaBind" data-n="${idx}" data-val="1" style="max-width:210px;padding:3px 6px"><option value="">Vincular ao jogador…</option>${opts}</select></div>`,
   ).join('');
 }
-function fifaSetMin(c, k, v) {
+function fifaSetMin(c, k, v, f = 'min') {
   const L = LX(c);
   if (!L[k]) return;
-  const m = Math.min(120, Math.max(1, Math.round(+v) || dMin(c)));
-  L[k].min = m;
+  L[k][f] = f === 'def' ? Math.max(0, Math.round(+v) || 0) : Math.min(120, Math.max(1, Math.round(+v) || dMin(c)));
 }
 function fifaDetectSubs(ctx, W, H, y0Base, hBase) {
   const sx = W / 1024,
@@ -12093,7 +12123,7 @@ function fifaDetectSubs(ctx, W, H, y0Base, hBase) {
     }
     const nd = ctx.getImageData(nx, y0, nw, h).data;
     let br = 0;
-    for (let k = 0; k < nd.length; k += 4) if (Math.max(nd[k], nd[k + 1], nd[k + 2]) > 195) br++;
+    for (let k = 0; k < nd.length; k += 4) if (Math.max(nd[k], nd[k + 1], nd[k + 2]) > 215) br++;
     out.push(br / (nd.length / 4) < 0.015 ? 'out' : 'in');
   }
   return out;
@@ -12195,9 +12225,13 @@ function fifaPrepCol(srcCanvas, W, H, x0r, x1r, y0Base, hBase) {
       d = img.data,
       n = cw * ch,
       vals = new Uint8Array(n);
-    let maxV = 0;
+    let maxV = 0,
+      azuis = 0;
+    for (let k = 0; k < n; k++) if (d[k * 4 + 2] > 180 && d[k * 4] < 90 && d[k * 4 + 1] < 130) azuis++;
+    // linha selecionada: no fundo azul vivo o canal azul esconde o texto branco, então é ignorado
+    const sel = azuis > n * 0.5;
     for (let k = 0; k < n; k++) {
-      const v = Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2]);
+      const v = Math.max(d[k * 4], d[k * 4 + 1], sel ? 0 : d[k * 4 + 2]);
       vals[k] = v;
       if (v > maxV) maxV = v;
     }

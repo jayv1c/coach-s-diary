@@ -1,5 +1,7 @@
 # Histórico de versões
 
+- Versão 1.71.0: substituições no leitor de print; histórico de lesões; defesas do goleiro em destaque.
+- Versão 1.70.1: leitor de print volta a ler o jogador selecionado.
 - Versão 1.70.0: onclick, onchange e oninput migrados para data-action.
 - Versão 1.69.0: espaço abaixo do próximo jogo; importar jogadores dentro de Adicionar jogador; Saíram do clube recolhível; jogos do craque; retrospecto com cores; X no banco.
 - Versão 1.68.1: card de próximo jogo bem mais compacto.

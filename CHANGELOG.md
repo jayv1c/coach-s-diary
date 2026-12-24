@@ -1,6 +1,9 @@
 # Histórico de versões
 
-- Versão 1.67.0: próximo jogo na tela inicial; Jornal ligado ao calendário, com fechamento do mês e mais conteúdo.
+- Versão 1.70.0: onclick, onchange e oninput migrados para data-action.
+- Versão 1.69.0: espaço abaixo do próximo jogo; importar jogadores dentro de Adicionar jogador; Saíram do clube recolhível; jogos do craque; retrospecto com cores; X no banco.
+- Versão 1.68.1: card de próximo jogo bem mais compacto.
+- Versão 1.68.0: card de próximo jogo menor; 10 melhores jogos; aba Feitos no perfil do jogador.
 - Versão 1.67.0: próximo jogo na tela inicial; Jornal ligado ao calendário, com fechamento do mês e mais conteúdo.
 - Versão 1.66.1: a lista de adversários passa a abrir na frente das janelas.
 - Versão 1.66.0: calendário novo, janela do dia organizada, botão + para agendar em qualquer data, sigla LIGA.

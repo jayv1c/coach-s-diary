@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.67.0';
+const APP_VERSION = '1.70.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -2092,9 +2092,9 @@ const pickedRows = (c) => {
                 ? ' <span style="color:var(--loss);font-size:.78rem;font-weight:700">↙ Saiu</span>'
                 : '',
           minBox = sb
-            ? `<label style="display:inline-flex;align-items:center;gap:4px;font-size:.8rem" title="Minutos jogados"><input type="number" min="1" max="120" value="${x.min || dMin(c)}" onchange="fifaSetMin('${c}',${p.k},this.value)" style="width:54px;padding:3px 5px;text-align:center">min</label>`
+            ? `<label style="display:inline-flex;align-items:center;gap:4px;font-size:.8rem" title="Minutos jogados"><input type="number" min="1" max="120" value="${x.min || dMin(c)}" data-action="ev" data-ev-change="e1" data-p0="${c}" data-p1="${p.k}" style="width:54px;padding:3px 5px;text-align:center">min</label>`
             : '';
-        return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${mvpKeys({ pl: LX(c) }).has(String(p.k)) ? ' <span class="mv">★ MVP</span>' : ''}${sbTag}</b><div class="sub">${posBadge(p.pos)} · ${x.g || 0} G · ${x.a || 0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div>${minBox}<button type="button" class="sm" onclick="openPlayerStats('${c}',${p.k})">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" onclick="removeMatchPlayer('${c}',${p.k})">✕</button></div>`;
+        return `<div class="picked-player"><div><b>${esc(p.n)}${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${mvpKeys({ pl: LX(c) }).has(String(p.k)) ? ' <span class="mv">★ MVP</span>' : ''}${sbTag}</b><div class="sub">${posBadge(p.pos)} · ${x.g || 0} G · ${x.a || 0} A · Nota <span class="rating ${ratingClass(x.n)}">${rating}</span></div></div>${minBox}<button type="button" class="sm" data-action="ev" data-ev-click="e2" data-p0="${c}" data-p1="${p.k}">Editar dados</button><button type="button" class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e3" data-p0="${c}" data-p1="${p.k}">✕</button></div>`;
       }).join('')
     : '<p class="sub">Nenhum jogador selecionado.</p>';
 };
@@ -2115,7 +2115,7 @@ const selectedLineup = (c) => {
   );
 };
 const lineupBox = (c) =>
-  `<div class="player-picker"><label for="player-search-${c}">Pesquisar jogador do elenco</label><input id="player-search-${c}" type="search" placeholder="Digite o nome do jogador..." autocomplete="off" oninput="searchMatchPlayers('${c}',this.value)"><div id="player-results-${c}" class="player-results"><p class="sub">Comece a digitar para encontrar um jogador.</p></div><div class="picked-list"><h3>Jogadores selecionados</h3><div id="picked-${c}">${selectedLineup(c)}</div></div></div>`;
+  `<div class="player-picker"><label for="player-search-${c}">Pesquisar jogador do elenco</label><input id="player-search-${c}" type="search" placeholder="Digite o nome do jogador..." autocomplete="off" data-action="ev" data-ev-input="e4" data-p0="${c}"><div id="player-results-${c}" class="player-results"><p class="sub">Comece a digitar para encontrar um jogador.</p></div><div class="picked-list"><h3>Jogadores selecionados</h3><div id="picked-${c}">${selectedLineup(c)}</div></div></div>`;
 function searchMatchPlayers(c, q) {
   const box = document.getElementById('player-results-' + c);
   if (!box) return;
@@ -2133,7 +2133,7 @@ function searchMatchPlayers(c, q) {
     ? players
         .map(
           (p) =>
-            `<button type="button" class="player-result" onclick="openPlayerStats('${c}',${p.k})"><span>${esc(p.n)}<small>${posBadge(p.pos)} ${esc(p.pos || '')}</small></span><b>${L[p.k] ? 'Editar' : 'Selecionar'} ›</b></button>`,
+            `<button type="button" class="player-result" data-action="ev" data-ev-click="e2" data-p0="${c}" data-p1="${p.k}"><span>${esc(p.n)}<small>${posBadge(p.pos)} ${esc(p.pos || '')}</small></span><b>${L[p.k] ? 'Editar' : 'Selecionar'} ›</b></button>`,
         )
         .join('')
     : '<p class="sub">Nenhum jogador encontrado no elenco.</p>';
@@ -2307,8 +2307,8 @@ function mEdit(x, i) {
     opts = !x.ph || st.includes(x.ph) ? st : [x.ph, ...st],
     bounds = seasonBounds(S.cur);
   const fi = (f, l, t, ex) =>
-    `<label>${l}<input type="${t}" ${ex || ''} value="${esc(x[f] ?? '')}" onchange="pm(${i},'${f}',${t === 'number' ? '+this.value||0' : 'this.value'})"></label>`;
-  return `<div class="ef">${fi('adv', 'Adversário', 'text', 'list="dl-times" autocomplete="off"')}<label>Data da partida<input type="date" title="A data da partida aparece no jornal e acompanha o período da temporada." value="${esc(x.date || '')}" ${bounds.min ? `min="${bounds.min}" max="${bounds.max}"` : ''} onchange="pm(${i},'date',this.value)"></label><label>Mando<select ${isNeutro(x.ph) ? 'disabled' : ''} onchange="pm(${i},'loc',this.value)">${['Casa', 'Fora', 'Neutro'].map((v) => `<option ${v === x.loc ? 'selected' : ''}>${v}</option>`).join('')}</select></label>${fi('gp', 'Gols pró', 'number', 'min="0"')}${fi('gc', 'Gols contra', 'number', 'min="0"')}${fp(i, x, 'pg', 'Pênaltis pró')}${fp(i, x, 'pc', 'Pênaltis contra')}<label>Competição<select data-action="run" data-on="change" data-fn="pmc" data-n="${i}" data-val="1">${[...new Set([x.c || '', ...D().res.map((r) => r.c), ...COMPS])].map((c) => `<option value="${esc(c)}" ${c === (x.c || '') ? 'selected' : ''}>${esc(c) || '—'}</option>`).join('')}</select></label><label>Rodada / fase<select onchange="pm(${i},'ph',this.value)">${opts.map((s) => `<option value="${esc(s)}" ${s === x.ph ? 'selected' : ''}>${esc(s) || '—'}</option>`).join('')}</select></label></div>`;
+    `<label>${l}<input type="${t}" ${ex || ''} value="${esc(x[f] ?? '')}" data-action="ev" data-ev-change="e5" data-p0="${f}" data-p1="${i}"></label>`;
+  return `<div class="ef">${fi('adv', 'Adversário', 'text', 'list="dl-times" autocomplete="off"')}<label>Data da partida<input type="date" title="A data da partida aparece no jornal e acompanha o período da temporada." value="${esc(x.date || '')}" ${bounds.min ? `min="${bounds.min}" max="${bounds.max}"` : ''} data-action="ev" data-ev-change="e6" data-p0="${i}"></label><label>Mando<select ${isNeutro(x.ph) ? 'disabled' : ''} data-action="ev" data-ev-change="e7" data-p0="${i}">${['Casa', 'Fora', 'Neutro'].map((v) => `<option ${v === x.loc ? 'selected' : ''}>${v}</option>`).join('')}</select></label>${fi('gp', 'Gols pró', 'number', 'min="0"')}${fi('gc', 'Gols contra', 'number', 'min="0"')}${fp(i, x, 'pg', 'Pênaltis pró')}${fp(i, x, 'pc', 'Pênaltis contra')}<label>Competição<select data-action="run" data-on="change" data-fn="pmc" data-n="${i}" data-val="1">${[...new Set([x.c || '', ...D().res.map((r) => r.c), ...COMPS])].map((c) => `<option value="${esc(c)}" ${c === (x.c || '') ? 'selected' : ''}>${esc(c) || '—'}</option>`).join('')}</select></label><label>Rodada / fase<select data-action="ev" data-ev-change="e8" data-p0="${i}">${opts.map((s) => `<option value="${esc(s)}" ${s === x.ph ? 'selected' : ''}>${esc(s) || '—'}</option>`).join('')}</select></label></div>`;
 }
 function banner() {
   const m = bkm;
@@ -2322,7 +2322,7 @@ function banner() {
     stale = lim > 0 && has && (days == null || days >= lim);
   return (
     (UNDO
-      ? `<p class="bkw" id="undo">${esc(UNDO.label)}. <button class="sm" data-action="run" data-on="click" data-fn="undo">Desfazer</button> <button class="x" aria-label="Fechar" onclick="UNDO=null;this.parentNode.remove()">✕</button></p>`
+      ? `<p class="bkw" id="undo">${esc(UNDO.label)}. <button class="sm" data-action="run" data-on="click" data-fn="undo">Desfazer</button> <button class="x" aria-label="Fechar" data-action="ev" data-ev-click="e9">✕</button></p>`
       : '') +
     (m ? `<p class="bkw" role="status" aria-live="polite">${esc(m)}</p>` : '') +
     (stale
@@ -2385,7 +2385,7 @@ function retro(name) {
     S.data[s].m.forEach((m) => {
       if ((m.adv || '').trim().toLowerCase() !== q) return;
       r.j++;
-      r.list.unshift([m.gp + '–' + m.gc, m.c || 'Sem competição']);
+      r.list.unshift([m.gp + '–' + m.gc, m.c || 'Sem competição', s, (m.loc || 'Casa')[0], m.gp > m.gc ? 'w' : m.gp < m.gc ? 'l' : 'd']);
       r.gp += m.gp;
       r.gc += m.gc;
       m.gp > m.gc ? r.v++ : m.gp < m.gc ? r.d++ : r.e++;
@@ -2402,7 +2402,7 @@ function updRet() {
     r = retro(n);
   document.getElementById('duelo').hidden = !n;
   document.getElementById('retg').hidden = !r;
-  document.getElementById('retl').innerHTML = (r ? r.list : []).map(([p, c]) => `<li><b>${p}</b> ${esc(c)}</li>`).join('');
+  document.getElementById('retl').innerHTML = (r ? r.list : []).map(([p, c, sn, lc, rs]) => `<li><b class="jn-pill ${rs}">${p}</b> <span>${esc(sn)} · ${esc(lc)} · ${esc(c)}</span></li>`).join('');
   el.textContent = r
     ? `Retrospecto contra ${n}: ${r.j} jogo(s), ${r.v}V ${r.e}E ${r.d}D, gols ${r.gp}–${r.gc}. Último: ${r.last}. ${r.j < 3 ? 'Carrasco ou freguês: só a partir de 3 jogos.' : r.d > r.v ? 'É seu carrasco.' : r.v > r.d ? 'É seu freguês.' : 'Nem carrasco nem freguês.'}`
     : n
@@ -2476,7 +2476,7 @@ function addSug(i) {
   if (SUG[i]) setResC(SUG[i].c, SUG[i].r);
 }
 const fp = (i, x, f, l) =>
-  `<label>${l}<input type="number" min="0" value="${x[f] ?? ''}" onchange="pm(${i},'${f}',this.value===''?null:+this.value)"></label>`;
+  `<label>${l}<input type="number" min="0" value="${x[f] ?? ''}" data-action="ev" data-ev-change="e10" data-p0="${f}" data-p1="${i}"></label>`;
 
 function allJson(noArch) {
   const fullClubDb = {
@@ -2548,7 +2548,7 @@ function ncTipo(sel) {
   if (sel.form) ncPrev(sel.form);
 }
 const ncFields = () =>
-  `<label>Tipo de temporada<select name="tipo" onchange="ncTipo(this)"><option value="eu">Europeia (agosto a maio, ex.: 2026/27)</option><option value="br">Brasileira (janeiro a dezembro, ex.: 2026)</option></select></label><label>Temporada em que a carreira começa<input name="s" type="number" inputmode="numeric" min="1000" max="9999" value="2026" oninput="ncPrev(this.form)"></label><p class="sub">Temporada inicial: <b class="nc-pv">2026/27</b>. Vale qualquer ano.</p>`;
+  `<label>Tipo de temporada<select name="tipo" data-action="ev" data-ev-change="e11"><option value="eu">Europeia (agosto a maio, ex.: 2026/27)</option><option value="br">Brasileira (janeiro a dezembro, ex.: 2026)</option></select></label><label>Temporada em que a carreira começa<input name="s" type="number" inputmode="numeric" min="1000" max="9999" value="2026" data-action="ev" data-ev-input="e12"></label><p class="sub">Temporada inicial: <b class="nc-pv">2026/27</b>. Vale qualquer ano.</p>`;
 function newCareer(f) {
   const fd = new FormData(f),
     n = String(fd.get('n') || '').trim();
@@ -2755,7 +2755,7 @@ function vMenu() {
     `<b>${c.jogos}</b> <span>jogos</span> · <b>${c.titulos}</b> <span>títulos</span> · <span>${esc(c.temp)}</span>`;
   const back = `<button type="button" class="mn-back" data-action="run" data-on="click" data-fn="menuGo" data-s="home">← Voltar</button>`;
   if (menuView === 'config')
-    return `<div class="menu"><div class="mn-top">${back}</div><label class="mn-skip"><input type="checkbox" ${IX.skipMenu ? 'checked' : ''} onchange="IX.skipMenu=this.checked;saveIx()"><span>Pular o menu ao abrir o app</span></label>${vConfig()}</div>`;
+    return `<div class="menu"><div class="mn-top">${back}</div><label class="mn-skip"><input type="checkbox" ${IX.skipMenu ? 'checked' : ''} data-action="ev" data-ev-change="e13"><span>Pular o menu ao abrir o app</span></label>${vConfig()}</div>`;
   if (menuView === 'new')
     return `<div class="menu"><div class="mn-top">${back}<h2>Nova carreira</h2></div><form class="mn-new" onsubmit="return newCareer(this)"><label>Novo time para treinar<input name="n" list="dl-career-clubs" autocomplete="off" placeholder="Buscar ou digitar o clube" required></label><datalist id="dl-career-clubs">${databaseClubNames()
       .map((n) => `<option value="${esc(n)}">`)
@@ -2944,7 +2944,7 @@ function showBalance(season) {
   document.querySelectorAll('.bal-modal').forEach((x) => x.remove());
   const el = document.createElement('div');
   el.className = 'bal-modal';
-  el.innerHTML = `<div class="bal-wrap"><div class="bal-bar"><button type="button" class="btn" onclick="saveBalanceImage('${jq(season)}',false)">Salvar imagem</button>${navigator.share ? `<button type="button" class="chip2" onclick="saveBalanceImage('${jq(season)}',true)">Compartilhar</button>` : ''}<button type="button" class="chip2" onclick="this.closest('.bal-modal').remove()">Fechar</button></div>${vBalance(season)}</div>`;
+  el.innerHTML = `<div class="bal-wrap"><div class="bal-bar"><button type="button" class="btn" data-action="ev" data-ev-click="e14" data-p0="${esc(season)}">Salvar imagem</button>${navigator.share ? `<button type="button" class="chip2" data-action="ev" data-ev-click="e15" data-p0="${esc(season)}">Compartilhar</button>` : ''}<button type="button" class="chip2" data-action="ev" data-ev-click="e16">Fechar</button></div>${vBalance(season)}</div>`;
   document.body.appendChild(el);
 }
 async function saveBalanceImage(season, share) {
@@ -3200,7 +3200,7 @@ function vClubRank() {
   const card = me
     ? `<div class="rk-me"><h3>Seu clube</h3><ul class="bal-list"><li><span>Posição</span><b>${me.rank}º</b></li><li><span>Nota</span><b>${me.points.toFixed(1)}</b></li><li><span>Reputação</span><b>${me.rep}</b></li>${nx ? `<li><span>Próximo nível</span><b>${nx.name} (faltam ${nx.need.toFixed(1)})</b></li>` : ''}</ul></div>`
     : '';
-  return `<details class="stats-extra"><summary>Ranking de clubes</summary><p class="sub">A nota-base é uma estimativa própria do app para a grandeza e a força atual de cada clube, feita com referência em rankings reais, na tradição do clube e no nível da liga em que joga, e vai até 85. Títulos e vice-campeonatos registrados somam um bônus de até 15 pontos (o vice vale 40% do título e os mais antigos valem menos), então a nota máxima é 100. A reputação combina a nota-base com os títulos e vices, que pesam mais aqui, e evolui entre Local, Regional, Nacional, Continental e Mundial. Esta base é um retrato offline, não atualiza sozinha. <a href="https://www.iffhs.com/" target="_blank" rel="noopener">Referência IFFHS</a> · <a href="https://www.concacaf.com/competitions/champions-cup/news/toluca-fc-leads-the-latest-concacaf-club-rankings" target="_blank" rel="noopener">Referência CONCACAF</a></p>${card}<label>Buscar clube<input type="search" placeholder="Digite o nome do clube" oninput="filterClubRankRows(this.value)"></label><div class="scroll"><table id="club-rank-table"><thead><tr><th>#</th><th>Clube</th><th>Reputação</th><th>Nota-base</th><th>Bônus</th><th>Nota</th><th>Títulos</th><th>Vices</th></tr></thead><tbody>${rows.map((x) => `<tr data-club="${esc(norm(x.name))}"><td>${x.rank}</td><td>${esc(x.name)}</td><td>${x.rep}</td><td>${x.base.toFixed(1)}</td><td>${x.bonus.toFixed(1)}</td><td><b>${x.points.toFixed(1)}</b></td><td>${x.titles}</td><td>${x.vices}</td></tr>`).join('')}</tbody></table></div></details>`;
+  return `<details class="stats-extra"><summary>Ranking de clubes</summary><p class="sub">A nota-base é uma estimativa própria do app para a grandeza e a força atual de cada clube, feita com referência em rankings reais, na tradição do clube e no nível da liga em que joga, e vai até 85. Títulos e vice-campeonatos registrados somam um bônus de até 15 pontos (o vice vale 40% do título e os mais antigos valem menos), então a nota máxima é 100. A reputação combina a nota-base com os títulos e vices, que pesam mais aqui, e evolui entre Local, Regional, Nacional, Continental e Mundial. Esta base é um retrato offline, não atualiza sozinha. <a href="https://www.iffhs.com/" target="_blank" rel="noopener">Referência IFFHS</a> · <a href="https://www.concacaf.com/competitions/champions-cup/news/toluca-fc-leads-the-latest-concacaf-club-rankings" target="_blank" rel="noopener">Referência CONCACAF</a></p>${card}<label>Buscar clube<input type="search" placeholder="Digite o nome do clube" data-action="ev" data-ev-input="e17"></label><div class="scroll"><table id="club-rank-table"><thead><tr><th>#</th><th>Clube</th><th>Reputação</th><th>Nota-base</th><th>Bônus</th><th>Nota</th><th>Títulos</th><th>Vices</th></tr></thead><tbody>${rows.map((x) => `<tr data-club="${esc(norm(x.name))}"><td>${x.rank}</td><td>${esc(x.name)}</td><td>${x.rep}</td><td>${x.base.toFixed(1)}</td><td>${x.bonus.toFixed(1)}</td><td><b>${x.points.toFixed(1)}</b></td><td>${x.titles}</td><td>${x.vices}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
 function favInfo(adv) {
   const m = rankMap(),
@@ -4182,7 +4182,7 @@ function cloudMark() {
 function cloudToast(t) {
   const el = document.createElement('div');
   el.className = 'hl-toast';
-  el.innerHTML = `<div style="flex:1;min-width:0"><small>☁ Sincronização</small><b>${esc(t)}</b></div><button type="button" class="chip2" onclick="openCloud();this.closest('.hl-toast').remove()">Abrir</button><button type="button" class="chip2" aria-label="Fechar" onclick="this.closest('.hl-toast').remove()">×</button>`;
+  el.innerHTML = `<div style="flex:1;min-width:0"><small>☁ Sincronização</small><b>${esc(t)}</b></div><button type="button" class="chip2" data-action="ev" data-ev-click="e18">Abrir</button><button type="button" class="chip2" aria-label="Fechar" data-action="ev" data-ev-click="e19">×</button>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 9000);
 }
@@ -4213,9 +4213,9 @@ function cloudBox() {
   if (!cfg)
     body = `<p class="sub">Entre com e-mail e senha para ter a mesma carreira em vários aparelhos. Primeiro conecte o app ao seu Firebase gratuito (passo a passo no README).</p><label>Código de conexão<input id="clcode" autocomplete="off" placeholder="chave;endereço-do-banco"></label><button type="button" class="btn" data-action="run" data-on="click" data-fn="cloudSaveCode">Salvar código</button>`;
   else if (!inn)
-    body = `<label>E-mail<input id="cl-email" type="email" autocomplete="username" value="${esc(IX.cloudEmail || '')}"></label><label>Senha<input id="cl-pw" type="password" autocomplete="current-password" oninput="pwDraft=this.value" value="${esc(pwDraft || '')}"></label><div class="backup-actions"><button type="button" class="btn" data-action="run" data-on="click" data-fn="cloudLogin" data-s="in">Entrar</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudLogin" data-s="up">Criar conta</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudReset">Esqueci a senha</button></div><p class="sub"><a href="#" onclick="IX.cloud=null;saveIx();render();return false">Trocar o código de conexão</a></p>`;
+    body = `<label>E-mail<input id="cl-email" type="email" autocomplete="username" value="${esc(IX.cloudEmail || '')}"></label><label>Senha<input id="cl-pw" type="password" autocomplete="current-password" data-action="ev" data-ev-input="e20" value="${esc(pwDraft || '')}"></label><div class="backup-actions"><button type="button" class="btn" data-action="run" data-on="click" data-fn="cloudLogin" data-s="in">Entrar</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudLogin" data-s="up">Criar conta</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudReset">Esqueci a senha</button></div><p class="sub"><a href="#" data-action="ev" data-ev-click="e21">Trocar o código de conexão</a></p>`;
   else
-    body = `<p class="sub">Conectado como <b>${esc(a.email || '')}</b>${IX.cloudLastAt ? '<br>Última sincronização: ' + new Date(IX.cloudLastAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}${IX.cloudDirty ? '<br>Há alterações aguardando envio.' : ''}</p>${CL.conflict ? `<div class="rk-me"><p>Este aparelho e a nuvem têm mudanças diferentes. Qual versão manter?</p><div class="backup-actions"><button type="button" class="btn" onclick="cloudResolve(true)">Usar a nuvem</button><button type="button" class="chip2" onclick="cloudResolve(false)">Usar este aparelho</button></div><p class="sub">Se usar a nuvem, o que está neste aparelho é substituído. Se usar este aparelho, a nuvem é substituída.</p></div>` : ''}<div class="backup-actions"><button type="button" class="btn" onclick="cloudSync(false)">Sincronizar agora</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudOut">Sair</button></div><label class="mn-skip"><input type="checkbox" ${IX.cloudAuto === false ? '' : 'checked'} onchange="IX.cloudAuto=this.checked;saveIx()"><span>Sincronizar automaticamente</span></label>`;
+    body = `<p class="sub">Conectado como <b>${esc(a.email || '')}</b>${IX.cloudLastAt ? '<br>Última sincronização: ' + new Date(IX.cloudLastAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}${IX.cloudDirty ? '<br>Há alterações aguardando envio.' : ''}</p>${CL.conflict ? `<div class="rk-me"><p>Este aparelho e a nuvem têm mudanças diferentes. Qual versão manter?</p><div class="backup-actions"><button type="button" class="btn" data-action="ev" data-ev-click="e22">Usar a nuvem</button><button type="button" class="chip2" data-action="ev" data-ev-click="e23">Usar este aparelho</button></div><p class="sub">Se usar a nuvem, o que está neste aparelho é substituído. Se usar este aparelho, a nuvem é substituída.</p></div>` : ''}<div class="backup-actions"><button type="button" class="btn" data-action="ev" data-ev-click="e24">Sincronizar agora</button><button type="button" class="chip2" data-action="run" data-on="click" data-fn="cloudOut">Sair</button></div><label class="mn-skip"><input type="checkbox" ${IX.cloudAuto === false ? '' : 'checked'} data-action="ev" data-ev-change="e25"><span>Sincronizar automaticamente</span></label>`;
   return `<details class="bkd"${CL.conflict ? ' open' : ''}><summary>Sincronizar com a nuvem</summary>${msg}${body}</details>`;
 }
 function reconcileNews() {
@@ -5131,7 +5131,7 @@ function vJornal() {
     <div class="jn-title"><h1>${wk ? 'Crônica do Mês' : esc(rangeLbl)}</h1><span class="jn-badge">${esc(club)} · ${esc(e.season)}</span></div>
     <div class="jn-sub"><span>📅 ${esc(rangeLbl)}</span><span>${J} ${J === 1 ? 'partida' : 'partidas'}</span></div>
   </header>
-  <div class="ed-nav"><button type="button" class="chip2" data-action="run" data-on="click" data-fn="edGo" data-n="${at - 1}" ${at ? '' : 'disabled'} aria-label="${T3('Edição anterior', 'Previous edition', 'Edición anterior')}">←</button><select onchange="sub.ed=this.value;render()">${opts}</select><button type="button" class="chip2" data-action="run" data-on="click" data-fn="edGo" data-n="${at + 1}" ${at < eds.length - 1 ? '' : 'disabled'} aria-label="${T3('Próxima edição', 'Next edition', 'Edición siguiente')}">→</button></div>
+  <div class="ed-nav"><button type="button" class="chip2" data-action="run" data-on="click" data-fn="edGo" data-n="${at - 1}" ${at ? '' : 'disabled'} aria-label="${T3('Edição anterior', 'Previous edition', 'Edición anterior')}">←</button><select data-action="ev" data-ev-change="e26">${opts}</select><button type="button" class="chip2" data-action="run" data-on="click" data-fn="edGo" data-n="${at + 1}" ${at < eds.length - 1 ? '' : 'disabled'} aria-label="${T3('Próxima edição', 'Next edition', 'Edición siguiente')}">→</button></div>
   <article class="jn-lead"><div class="jn-kick">${esc(kicker)}</div><h2>${esc(leadT)}</h2><p>${esc(leadB)}</p>${quote ? `<div class="jn-quote">${esc(quote)} <span>— ${esc(qWho)}</span></div>` : ''}</article>
   ${
     J
@@ -5176,10 +5176,10 @@ function showHl() {
   const el = document.createElement('div');
   if (it.kind === 'champion') {
     el.className = 'hl-modal';
-    el.innerHTML = `<div class="hl-card"><div style="font-size:34px">📰</div><small>${T3('EDIÇÃO EXTRA', 'EXTRA EDITION', 'EDICIÓN EXTRA')}</small><h2>${esc(title)}</h2><p>${esc(body)}</p><div class="hl-actions"><button type="button" class="btn" data-k="${esc(it.key)}" onclick="openHl(this.dataset.k)">${T3('Ler no Jornal', 'Read in the paper', 'Leer en el periódico')}</button><button type="button" class="chip2" onclick="this.closest('.hl-modal').remove()">${T3('Fechar', 'Close', 'Cerrar')}</button></div></div>`;
+    el.innerHTML = `<div class="hl-card"><div style="font-size:34px">📰</div><small>${T3('EDIÇÃO EXTRA', 'EXTRA EDITION', 'EDICIÓN EXTRA')}</small><h2>${esc(title)}</h2><p>${esc(body)}</p><div class="hl-actions"><button type="button" class="btn" data-k="${esc(it.key)}" data-action="ev" data-ev-click="e27">${T3('Ler no Jornal', 'Read in the paper', 'Leer en el periódico')}</button><button type="button" class="chip2" data-action="ev" data-ev-click="e28">${T3('Fechar', 'Close', 'Cerrar')}</button></div></div>`;
   } else {
     el.className = 'hl-toast';
-    el.innerHTML = `<div style="flex:1;min-width:0"><small>📰 ${T3('Destaque no Jornal', 'Newspaper highlight', 'Destacado en el periódico')}${more}</small><b>${esc(title)}</b></div><button type="button" class="chip2" data-k="${esc(it.key)}" onclick="openHl(this.dataset.k)">${T3('Ler', 'Read', 'Leer')}</button><button type="button" class="chip2" aria-label="${T3('Fechar', 'Close', 'Cerrar')}" onclick="this.closest('.hl-toast').remove()">×</button>`;
+    el.innerHTML = `<div style="flex:1;min-width:0"><small>📰 ${T3('Destaque no Jornal', 'Newspaper highlight', 'Destacado en el periódico')}${more}</small><b>${esc(title)}</b></div><button type="button" class="chip2" data-k="${esc(it.key)}" data-action="ev" data-ev-click="e27">${T3('Ler', 'Read', 'Leer')}</button><button type="button" class="chip2" aria-label="${T3('Fechar', 'Close', 'Cerrar')}" data-action="ev" data-ev-click="e19">×</button>`;
     setTimeout(() => el.remove(), 9000);
   }
   document.body.appendChild(el);
@@ -5230,13 +5230,13 @@ function backupBox() {
     (IX.lastBk ? ' · último: ' + new Date(IX.lastBk).toLocaleDateString('pt-BR') : '') +
     '</summary><p class="sub">Suas alterações são salvas automaticamente neste aparelho com suporte a imagens no IndexedDB (sem limite de 5 MB). O backup inclui temporadas, elenco, partidas, transferências, campeões registrados, notícias e imagens personalizadas.</p>' +
     storageNote() +
-    '<label>Lembrete de backup<select onchange="IX.bkRemind=+this.value;saveIx()"><option value="7"' +
+    '<label>Lembrete de backup<select data-action="ev" data-ev-change="e29"><option value="7"' +
     (IX.bkRemind == null || IX.bkRemind == 7 ? ' selected' : '') +
     '>A cada 7 dias</option><option value="30"' +
     (IX.bkRemind == 30 ? ' selected' : '') +
     '>A cada 30 dias</option><option value="0"' +
     (IX.bkRemind === 0 ? ' selected' : '') +
-    '>Nunca lembrar</option></select></label><div class="backup-actions"><button class="btn" data-action="run" data-on="click" data-fn="downloadBk">Baixar backup (.json)</button> <button class="sm" type="button" data-action="run" data-on="click" data-fn="exportCSV">Exportar CSV</button></div><label>Restaurar de um arquivo<input type="file" accept=".json,application/json" onchange="restoreFile(this.files[0]);this.value=String()"></label><div class="backup-paste-zone" style="margin-top:14px;padding:12px;background:var(--surf);border:1px dashed var(--line);border-radius:10px"><label style="margin:0 0 6px 0;font-weight:600">Ou cole o texto do arquivo de backup (.json)<textarea id="bk-paste-text" oninput="pasteDraft=this.value" placeholder="Cole aqui todo o texto copiado de um arquivo .json de backup..." style="width:100%;height:85px;margin-top:6px;font-family:monospace;font-size:11px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical;box-sizing:border-box">' +
+    '>Nunca lembrar</option></select></label><div class="backup-actions"><button class="btn" data-action="run" data-on="click" data-fn="downloadBk">Baixar backup (.json)</button> <button class="sm" type="button" data-action="run" data-on="click" data-fn="exportCSV">Exportar CSV</button></div><label>Restaurar de um arquivo<input type="file" accept=".json,application/json" data-action="ev" data-ev-change="e30"></label><div class="backup-paste-zone" style="margin-top:14px;padding:12px;background:var(--surf);border:1px dashed var(--line);border-radius:10px"><label style="margin:0 0 6px 0;font-weight:600">Ou cole o texto do arquivo de backup (.json)<textarea id="bk-paste-text" data-action="ev" data-ev-input="e31" placeholder="Cole aqui todo o texto copiado de um arquivo .json de backup..." style="width:100%;height:85px;margin-top:6px;font-family:monospace;font-size:11px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical;box-sizing:border-box">' +
     (pasteDraft ? esc(pasteDraft) : '') +
     '</textarea></label><button type="button" class="btn sm" style="margin-top:6px" data-action="run" data-on="click" data-fn="restoreFromPastedText">Carregar backup colado</button></div>' +
     (pendingRestore
@@ -5316,13 +5316,13 @@ function assetRow(kind, name) {
   if (kind === 'club') {
     const current = CLUB_DB.images && CLUB_DB.images[norm(name)],
       fallback = clubBadgeFile(name) ? './assets/clubs/' + clubBadgeFile(name) : '';
-    return `<div class="asset-item"><img class="asset-preview" data-club="${esc(name)}" src="${current || fallback || './icons/icon-192.png'}" alt=""><span class="asset-name">${esc(name)}</span><span class="asset-actions"><label class="sm">${current ? 'Trocar escudo' : 'Adicionar escudo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(key)}" onchange="setImg(this.dataset.assetKey,this.files[0])"></label>${current ? `<button type="button" class="x" title="Remover escudo personalizado" data-asset-key="${esc(key)}" onclick="delImg(this.dataset.assetKey)">✕</button>` : ''}</span></div>`;
+    return `<div class="asset-item"><img class="asset-preview" data-club="${esc(name)}" src="${current || fallback || './icons/icon-192.png'}" alt=""><span class="asset-name">${esc(name)}</span><span class="asset-actions"><label class="sm">${current ? 'Trocar escudo' : 'Adicionar escudo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(key)}" data-action="ev" data-ev-change="e32"></label>${current ? `<button type="button" class="x" title="Remover escudo personalizado" data-asset-key="${esc(key)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}</span></div>`;
   }
   const logoKey = key,
     trophyKey = 'trophy:' + norm(name),
     logo = S.img && S.img[logoKey],
     cup = S.img && (S.img[trophyKey] || S.img[name]);
-  return `<div class="asset-item comp-asset-item"><span class="asset-name">${esc(name)}</span><div class="asset-previews"><div><small>Logo</small>${compLogo(name, 36)}</div><div><small>Troféu</small>${trophy(name, 36)}</div></div><span class="asset-actions"><label class="sm">${logo ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(logoKey)}" onchange="setImg(this.dataset.assetKey,this.files[0])"></label>${logo ? `<button type="button" class="x" title="Remover logo personalizado" data-asset-key="${esc(logoKey)}" onclick="delImg(this.dataset.assetKey)">✕</button>` : ''}<label class="sm">${cup ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-asset-key="${esc(trophyKey)}" onchange="setImg(this.dataset.assetKey,this.files[0])"></label>${cup ? `<button type="button" class="x" title="Remover troféu personalizado" data-comp="${esc(name)}" onclick="delTrophyImg(this.dataset.comp)">✕</button>` : ''}</span></div>`;
+  return `<div class="asset-item comp-asset-item"><span class="asset-name">${esc(name)}</span><div class="asset-previews"><div><small>Logo</small>${compLogo(name, 36)}</div><div><small>Troféu</small>${trophy(name, 36)}</div></div><span class="asset-actions"><label class="sm">${logo ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-change="e32"></label>${logo ? `<button type="button" class="x" title="Remover logo personalizado" data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}<label class="sm">${cup ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-asset-key="${esc(trophyKey)}" data-action="ev" data-ev-change="e32"></label>${cup ? `<button type="button" class="x" title="Remover troféu personalizado" data-comp="${esc(name)}" data-action="ev" data-ev-click="e34">✕</button>` : ''}</span></div>`;
 }
 var BX = {};
 function goalAdd(f) {
@@ -5444,7 +5444,7 @@ function pedidoBox() {
 }
 function checkBox() {
   const r = CHK;
-  return `<details class="bkd" id="chk-box"${r ? ' open' : ''}><summary>Verificar dados</summary><p class="sub">Procura inconsistências nesta carreira (partidas sem competição, datas fora da temporada, jogadores repetidos). Só mostra o que achou, não altera nada.</p><button type="button" class="btn" onclick="CHK=checkData();render()">Verificar agora</button>${r ? (r.length ? '<ul class="sub">' + r.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="sub">Nenhum problema encontrado. ✔</p>') : ''}</details>`;
+  return `<details class="bkd" id="chk-box"${r ? ' open' : ''}><summary>Verificar dados</summary><p class="sub">Procura inconsistências nesta carreira (partidas sem competição, datas fora da temporada, jogadores repetidos). Só mostra o que achou, não altera nada.</p><button type="button" class="btn" data-action="ev" data-ev-click="e35">Verificar agora</button>${r ? (r.length ? '<ul class="sub">' + r.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="sub">Nenhum problema encontrado. ✔</p>') : ''}</details>`;
 }
 function assetFill() {
   const a = document.getElementById('asset-clubs'),
@@ -5505,7 +5505,7 @@ function careersBox() {
     .filter((c) => !c.arch)
     .map(
       (c) =>
-        `<div class="row"><span>${c.id === IX.cur ? '●' : '○'}</span><div>${esc(c.name)}</div>${c.id === IX.cur ? '<span class="sub">atual</span>' : `<button class="sm" data-action="run" data-on="click" data-fn="switchCareer" data-s="${c.id}">Abrir</button>`}<button class="sm" data-action="run" data-on="click" data-fn="archAsk" data-s="${c.id}">Arquivar</button>${IX.list.length > 1 ? (confC === c.id ? `<span><button class="sm" data-action="run" data-on="click" data-fn="delCareer" data-s="${c.id}">Apagar mesmo</button> <button class="sm" onclick="confC=null;render()">Não</button></span>` : `<button class="x" aria-label="Apagar carreira ${esc(c.name)}" onclick="confC='${c.id}';render()">✕</button>`) : '<span></span>'}</div>`,
+        `<div class="row"><span>${c.id === IX.cur ? '●' : '○'}</span><div>${esc(c.name)}</div>${c.id === IX.cur ? '<span class="sub">atual</span>' : `<button class="sm" data-action="run" data-on="click" data-fn="switchCareer" data-s="${c.id}">Abrir</button>`}<button class="sm" data-action="run" data-on="click" data-fn="archAsk" data-s="${c.id}">Arquivar</button>${IX.list.length > 1 ? (confC === c.id ? `<span><button class="sm" data-action="run" data-on="click" data-fn="delCareer" data-s="${c.id}">Apagar mesmo</button> <button class="sm" data-action="ev" data-ev-click="e36">Não</button></span>` : `<button class="x" aria-label="Apagar carreira ${esc(c.name)}" data-action="ev" data-ev-click="e37" data-p0="${c.id}">✕</button>`) : '<span></span>'}</div>`,
     )
     .join('')}
   <form onsubmit="return newCareer(this)"><label>Novo time para treinar<input name="n" list="dl-career-clubs" autocomplete="off" placeholder="Buscar ou digitar o clube" required></label><datalist id="dl-career-clubs">${databaseClubNames()
@@ -5756,7 +5756,7 @@ function vRankBase() {
     ? `<div class="rw"><span>Maior goleada a favor</span><b>${big.df > 0 ? big.m.gp + '–' + big.m.gc + ' vs ' + esc(big.m.adv) + sfx(big.s) : '–'}</b></div><div class="rw"><span>Pior derrota</span><b>${worst.df < 0 ? worst.m.gp + '–' + worst.m.gc + ' vs ' + esc(worst.m.adv) + sfx(worst.s) : '–'}</b></div><div class="rw"><span>Maior sequência invicta</span><b>${bu} jogos</b></div><div class="rw"><span>Maior sequência de vitórias</span><b>${bw} jogos</b></div><div class="rw"><span>Invicto agora</span><b>${u} jogos</b></div><div class="rw"><span>Hat-tricks</span><b>${ht.length}</b></div>${ht.length ? `<p class="sub">${esc(ht.slice(0, 5).join(', '))}${ht.length > 5 ? '…' : ''}</p>` : ''}${statSeason === 'all' && ts && ts[1] > 0 ? `<div class="rw"><span>Temporada com mais gols</span><b>${esc(ts[0])} (${ts[1]})</b></div>` : ''}`
     : '<p class="sub">Sem partidas registradas.</p>';
   return `<h2>${statSeason === 'all' ? 'Estatísticas da carreira' : 'Estatísticas de ' + esc(statSeason)}</h2>${filters}
-  ${cr ? `<p>🌟 <b>${statSeason === 'all' ? 'Craque da carreira' : 'Craque da temporada'}:</b> ${esc(cr.p.n)} · Nota ${cr.s.nt} · ${cr.s.g} G · ${cr.s.a} A</p>` : `<p class="sub">O ${statSeason === 'all' ? 'craque da carreira' : 'craque da temporada'} aparece quando um jogador tiver nota registrada em pelo menos 3 jogos.</p>`}
+  ${cr ? `<p>🌟 <b>${statSeason === 'all' ? 'Craque da carreira' : 'Craque da temporada'}:</b> ${esc(cr.p.n)} · Nota ${cr.s.nt} · ${cr.s.j} J · ${cr.s.g} G · ${cr.s.a} A</p>` : `<p class="sub">O ${statSeason === 'all' ? 'craque da carreira' : 'craque da temporada'} aparece quando um jogador tiver nota registrada em pelo menos 3 jogos.</p>`}
   <h2>Destaques</h2>
   <div class="ldr">${cards || '<p class="empty">Os destaques aparecem quando houver atuações registradas.</p>'}</div><p class="sub">G+A/90 só entra com ${minp}+ MIN e a nota média, com ${minj}+ jogos.</p>
   <h2>Recordes</h2>
@@ -6541,7 +6541,7 @@ function lpHtml() {
       `<button type="button" class="lp-i" data-action="run" data-on="click" data-fn="lpPick" data-s="${esc(String(p.k))}">${posBadge(p.pos)}<span>${p.nr ? `<span class="nn">#${p.nr}</span> ` : ''}${esc(p.n)}</span>${p.ov ? `<b class="${ovClass(p.ov)}" style="margin-left:auto">${p.ov}</b>` : ''}${inl.has(String(p.k)) ? `<em style="${p.ov ? 'margin-left:6px' : ''}">em campo</em>` : ''}</button>`,
     A = all.filter((p) => p.pos === s.pos).sort(posCmp),
     B = all.filter((p) => p.pos !== s.pos).sort(posCmp);
-  return `<div class="lp" onclick="if(event.target===this)lpClose()"><div class="lp-c"><div class="lp-h"><b>Escalar em ${s.pos}</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="lpClose">Fechar</button></div>${l.s[lpSlot] != null ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lpRemove">Remover desta posição</button>` : ''}<p class="lp-s">Função desta posição</p><div class="lp-r">${POS.map((r) => `<button type="button" class="sm${r === s.pos ? ' on' : ''}" data-action="run" data-on="click" data-fn="lpRole" data-s="${r}">${r}</button>`).join('')}</div>${A.length ? `<p class="lp-s">Jogadores de ${s.pos}</p>${A.map(item).join('')}` : ''}${B.length ? `<p class="lp-s">${A.length ? 'Outras posições' : 'Todos os jogadores'}</p>${B.map(item).join('')}` : ''}${all.length ? '' : '<p class="empty">Cadastre jogadores no Elenco primeiro.</p>'}</div></div>`;
+  return `<div class="lp" data-action="ev" data-ev-click="e38"><div class="lp-c"><div class="lp-h"><b>Escalar em ${s.pos}</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="lpClose">Fechar</button></div>${l.s[lpSlot] != null ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lpRemove">Remover desta posição</button>` : ''}<p class="lp-s">Função desta posição</p><div class="lp-r">${POS.map((r) => `<button type="button" class="sm${r === s.pos ? ' on' : ''}" data-action="run" data-on="click" data-fn="lpRole" data-s="${r}">${r}</button>`).join('')}</div>${A.length ? `<p class="lp-s">Jogadores de ${s.pos}</p>${A.map(item).join('')}` : ''}${B.length ? `<p class="lp-s">${A.length ? 'Outras posições' : 'Todos os jogadores'}</p>${B.map(item).join('')}` : ''}${all.length ? '' : '<p class="empty">Cadastre jogadores no Elenco primeiro.</p>'}</div></div>`;
 }
 const lnBench = () => {
   const l = lnGet(),
@@ -6558,7 +6558,7 @@ const lnBenchSecs = (list, cards, grid) => {
       const h = list
         .map((p, i) =>
           sel.includes(String(p.k)) === on
-            ? `<div>${cards[i]}<button type="button" class="sm" data-action="lnBn" data-k="${p.k}">${on ? '− Tirar do banco' : '+ Banco'}</button></div>`
+            ? `<div>${cards[i]}<button type="button" class="sm" data-action="lnBn" data-k="${p.k}"${on ? ' aria-label="Tirar do banco"' : ''}>${on ? '✕' : '+ Banco'}</button></div>`
             : '',
         )
         .join('');
@@ -6597,21 +6597,21 @@ function vLineup() {
     if (lnSel.t === 's') {
       const sp = lpPl(l.s[lnSel.i]),
         spos = sl[lnSel.i].pos;
-      selBar = `<div class="ln-selbar"><span>Selecionado: <b>${esc(sp.n)} (${esc(spos)})</b> — toque em outro jogador para trocar</span><div class="ln-selbar-act"><button type="button" class="sm" onclick="const i=lnSel.i;lnSel=null;render();lpOpen(i)">Função / lista</button><button type="button" class="sm" onclick="lnGet().s[lnSel.i]=null;lnSel=null;lnChanged()">Tirar</button><button type="button" class="sm" onclick="lnSel=null;render()">Cancelar</button></div></div>`;
+      selBar = `<div class="ln-selbar"><span>Selecionado: <b>${esc(sp.n)} (${esc(spos)})</b> — toque em outro jogador para trocar</span><div class="ln-selbar-act"><button type="button" class="sm" data-action="ev" data-ev-click="e39">Função / lista</button><button type="button" class="sm" data-action="ev" data-ev-click="e40">Tirar</button><button type="button" class="sm" data-action="ev" data-ev-click="e41">Cancelar</button></div></div>`;
     } else {
       const bp = lpPl(lnSel.k);
       if (bp)
-        selBar = `<div class="ln-selbar"><span>Selecionado: <b>${esc(bp.n)} (reserva)</b> — toque em um titular ou vaga para escalar</span><div class="ln-selbar-act"><button type="button" class="sm" onclick="lnSel=null;render()">Cancelar</button></div></div>`;
+        selBar = `<div class="ln-selbar"><span>Selecionado: <b>${esc(bp.n)} (reserva)</b> — toque em um titular ou vaga para escalar</span><div class="ln-selbar-act"><button type="button" class="sm" data-action="ev" data-ev-click="e41">Cancelar</button></div></div>`;
     }
   }
-  const subTabs = `<div class="chips ln-subtabs"><button type="button" class="chip2${vw === 'c' ? ' on' : ''}" onclick="sub.ln='c';render()">⚽ Campo</button><button type="button" class="chip2${vw === 'l' ? ' on' : ''}" onclick="sub.ln='l';render()">${SHIRT_ICO} Titulares e Reservas</button></div>`;
+  const subTabs = `<div class="chips ln-subtabs"><button type="button" class="chip2${vw === 'c' ? ' on' : ''}" data-action="ev" data-ev-click="e42">⚽ Campo</button><button type="button" class="chip2${vw === 'l' ? ' on' : ''}" data-action="ev" data-ev-click="e43">${SHIRT_ICO} Titulares e Reservas</button></div>`;
   const tools = `<div class="tools"><label class="so">Formação<select data-action="run" data-on="change" data-fn="lnForm" data-val="1">${Object.keys(
     FORMS,
   )
     .map((f) => `<option${f === l.f ? ' selected' : ''}>${f}</option>`)
     .join(
       '',
-    )}</select></label>${n < 11 && allP.length ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnAuto">Completar 11</button>` : ''}<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnClear">Limpar</button>${vw === 'c' ? `<button type="button" class="sm" onclick="lnEdit=!lnEdit;lnSel=null;render()">${lnEdit ? 'Concluir edição' : 'Editar posições'}</button>` : ''}${edited ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnReset">Restaurar formação</button>` : ''}<span class="sub" style="margin:0">${n}/11 escalados${edited ? ' · formação editada' : ''}</span></div>${lnEdit && vw === 'c' ? '<p class="sub">Arraste cada posição para ajustar no campo. Toque nela para trocar o jogador ou a função (ex.: MC para VOL).</p>' : ''}`;
+    )}</select></label>${n < 11 && allP.length ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnAuto">Completar 11</button>` : ''}<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnClear">Limpar</button>${vw === 'c' ? `<button type="button" class="sm" data-action="ev" data-ev-click="e44">${lnEdit ? 'Concluir edição' : 'Editar posições'}</button>` : ''}${edited ? `<button type="button" class="sm" data-action="run" data-on="click" data-fn="lnReset">Restaurar formação</button>` : ''}<span class="sub" style="margin:0">${n}/11 escalados${edited ? ' · formação editada' : ''}</span></div>${lnEdit && vw === 'c' ? '<p class="sub">Arraste cada posição para ajustar no campo. Toque nela para trocar o jogador ou a função (ex.: MC para VOL).</p>' : ''}`;
   let body = '';
   if (vw === 'c') {
     const pSlots = sl
@@ -6619,13 +6619,13 @@ function vLineup() {
         const p = lpPl(l.s[i]),
           isSel = lnSel && lnSel.t === 's' && lnSel.i === i;
         if (!p)
-          return `<button type="button" class="fc-slot empty${lnEdit ? ' edit' : ''}" data-i="${i}" style="left:${q.x}%;top:${q.y}%" onclick="lnCardTap('s',${i})" aria-label="Escalar ${esc(q.pos)}"><div class="fc-shield empty"><span class="fc-pos">${esc(q.pos)}</span><span class="fc-plus">+</span></div><span class="fc-name">${esc(q.pos)}</span></button>`;
-        return `<button type="button" class="fc-slot${isSel ? ' sel' : ''}${lnEdit ? ' edit' : ''}" data-i="${i}" style="left:${q.x}%;top:${q.y}%" onclick="lnCardTap('s',${i})" aria-label="${esc(p.n)} (${esc(q.pos)})">${isCap(p) ? '<span class="fc-cap">C</span>' : ''}<div class="fc-shield"><span class="fc-pos">${esc(q.pos)}</span><span class="fc-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span>${kitSvg(p.nr, q.pos === 'GOL')}</div><span class="fc-name">${esc(p.n)}</span></button>`;
+          return `<button type="button" class="fc-slot empty${lnEdit ? ' edit' : ''}" data-i="${i}" style="left:${q.x}%;top:${q.y}%" data-action="ev" data-ev-click="e45" data-p0="${i}" aria-label="Escalar ${esc(q.pos)}"><div class="fc-shield empty"><span class="fc-pos">${esc(q.pos)}</span><span class="fc-plus">+</span></div><span class="fc-name">${esc(q.pos)}</span></button>`;
+        return `<button type="button" class="fc-slot${isSel ? ' sel' : ''}${lnEdit ? ' edit' : ''}" data-i="${i}" style="left:${q.x}%;top:${q.y}%" data-action="ev" data-ev-click="e45" data-p0="${i}" aria-label="${esc(p.n)} (${esc(q.pos)})">${isCap(p) ? '<span class="fc-cap">C</span>' : ''}<div class="fc-shield"><span class="fc-pos">${esc(q.pos)}</span><span class="fc-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span>${kitSvg(p.nr, q.pos === 'GOL')}</div><span class="fc-name">${esc(p.n)}</span></button>`;
       })
       .join('');
     const bSlots = bench.map((p) => {
       const isSel = lnSel && lnSel.t === 'b' && String(lnSel.k) === String(p.k);
-      return `<button type="button" class="fc-slot bench${isSel ? ' sel' : ''}" onclick="lnCardTap('b','${jq(String(p.k))}')" aria-label="${esc(p.n)} (reserva)"><div class="fc-shield"><span class="fc-pos">${esc(p.pos)}</span><span class="fc-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span>${kitSvg(p.nr, p.pos === 'GOL')}</div><span class="fc-name">${esc(p.n)}</span></button>`;
+      return `<button type="button" class="fc-slot bench${isSel ? ' sel' : ''}" data-action="ev" data-ev-click="e46" data-p0="${esc(String(p.k))}" aria-label="${esc(p.n)} (reserva)"><div class="fc-shield"><span class="fc-pos">${esc(p.pos)}</span><span class="fc-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span>${kitSvg(p.nr, p.pos === 'GOL')}</div><span class="fc-name">${esc(p.n)}</span></button>`;
     });
     body = `<div class="fc-arena"><div class="fc-pitch">${fcPitchSvg()}${pSlots}</div></div>${lnBenchSecs(bench, bSlots, 'fc-bench-grid')}</div>`;
   } else {
@@ -6637,12 +6637,12 @@ function vLineup() {
           isSel = lnSel && lnSel.t === 's' && lnSel.i === i;
         if (!p)
           return `<button type="button" class="sq-card empty" data-action="run" data-on="click" data-fn="lpOpen" data-n="${i}"><div class="sq-meta"><b>+ Escalar ${esc(q.pos)}</b><small>${posBadge(q.pos)} Vaga aberta</small></div></button>`;
-        return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" onclick="lnCardTap('s',${i})">${kitSvg(p.nr, q.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}${isCap(p) ? ' <span class="sq-cap">C</span>' : ''}</b><small>${posBadge(q.pos)}${p.nr ? ' #' + p.nr : ''}${p.pos && p.pos !== q.pos ? ' · ' + esc(p.pos) : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
+        return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" data-action="ev" data-ev-click="e45" data-p0="${i}">${kitSvg(p.nr, q.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}${isCap(p) ? ' <span class="sq-cap">C</span>' : ''}</b><small>${posBadge(q.pos)}${p.nr ? ' #' + p.nr : ''}${p.pos && p.pos !== q.pos ? ' · ' + esc(p.pos) : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
       })
       .join('');
     const bnCards = bench.map((p) => {
       const isSel = lnSel && lnSel.t === 'b' && String(lnSel.k) === String(p.k);
-      return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" onclick="lnCardTap('b','${jq(String(p.k))}')">${kitSvg(p.nr, p.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}</b><small>${posBadge(p.pos)}${p.nr ? ' #' + p.nr : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
+      return `<button type="button" class="sq-card${isSel ? ' sel' : ''}" data-action="ev" data-ev-click="e46" data-p0="${esc(String(p.k))}">${kitSvg(p.nr, p.pos === 'GOL')}<div class="sq-meta"><b>${esc(p.n)}</b><small>${posBadge(p.pos)}${p.nr ? ' #' + p.nr : ''}</small></div><span class="sq-ovr ${ovClass(p.ov)}">${p.ov || '–'}</span></button>`;
     });
     body = `<div class="sq-sec"><div class="sq-sec-h"><b>Titulares (${n}/11)</b><span>Toque em dois jogadores para trocar entre titulares e reservas</span></div><div class="sq-grid">${stCards}</div></div>${lnBenchSecs(bench, bnCards, 'sq-grid')}`;
   }
@@ -6742,7 +6742,7 @@ function lnRemind() {
     m.id = 'rem-root';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp"><div class="lp-c"><div class="lp-h"><b>Revise a escalação</b></div><p class="sub">Estes titulares já vêm selecionados neste registro.</p>${lnChips()}${lnMini()}<label class="chk"><input type="checkbox" id="rem-off"><span>Não mostrar de novo</span></label><div class="rem-btns"><button type="button" class="sm" onclick="remGo(true)">Ajustar escalação</button><button type="button" class="btn" onclick="remGo(false)">Usar assim e continuar</button></div></div></div>`;
+  m.innerHTML = `<div class="lp"><div class="lp-c"><div class="lp-h"><b>Revise a escalação</b></div><p class="sub">Estes titulares já vêm selecionados neste registro.</p>${lnChips()}${lnMini()}<label class="chk"><input type="checkbox" id="rem-off"><span>Não mostrar de novo</span></label><div class="rem-btns"><button type="button" class="sm" data-action="ev" data-ev-click="e47">Ajustar escalação</button><button type="button" class="btn" data-action="ev" data-ev-click="e48">Usar assim e continuar</button></div></div></div>`;
 }
 function remGo(adj) {
   const off = document.getElementById('rem-off');
@@ -6924,8 +6924,7 @@ function perfilHtml(k) {
     }),
   );
   const indList = [...aMap.values()].sort((a, b) => b.s.length - a.s.length);
-  const totTit = clubCnt,
-    totPre = indCnt + cr.length;
+  const totTit = clubCnt;
   const tab = pfState.tab || 'hist',
     labs = R.map((r) => sl(r.s)),
     kp = (v, l, cl) => `<div><b${cl ? ` class="${cl}"` : ''}>${v}</b><span>${l}</span></div>`;
@@ -6935,6 +6934,7 @@ function perfilHtml(k) {
     ['comp', '🏟️ Competições'],
     ['best', '⚽ Melhores jogos'],
     ['tit', `🏆 Títulos${totTit ? ` <span class="pf-cnt">(${totTit})</span>` : ''}`],
+    ['feitos', '🎖️ Feitos'],
   ]
     .map(
       ([id, lb]) =>
@@ -7015,7 +7015,7 @@ function perfilHtml(k) {
       bSeas.length > 1
         ? `<div class="pf-chips"><button type="button" class="chip2${curB === 'all' ? ' on' : ''}" data-action="run" data-on="click" data-fn="pfSetBSn" data-s="all">Carreira toda</button>${bSeas.map((s) => `<button type="button" class="chip2${curB === s ? ' on' : ''}" data-action="run" data-on="click" data-fn="pfSetBSn" data-s="${esc(s)}">${esc(sl(s))}</button>`).join('')}</div>`
         : '';
-    const list = best.filter((b) => curB === 'all' || b.sn === curB).slice(0, 5);
+    const list = best.filter((b) => curB === 'all' || b.sn === curB).slice(0, 10);
     body =
       bChips +
       (list.length
@@ -7025,8 +7025,27 @@ function perfilHtml(k) {
                 `<div class="bj"><span class="rating ${ratingClass(b.n)}">${b.n.toFixed(1)}</span><div><b>vs ${esc(b.m.adv || '')} ${b.m.gp}–${b.m.gc}</b>${b.mv ? ' <span class="mv">★</span>' : ''}<br><small>${esc(fa(b.m.c || ''))} · ${esc(b.sn)} · ${+b.x.g || 0} G · ${+b.x.a || 0} A${isGK && (+b.x.def || 0) ? ' · ' + +b.x.def + ' DEF' : ''}</small></div></div>`,
             )
             .join('') +
-          '<p class="sub" style="margin:6px 0 0;font-size:12px">Top 5 pela nota · ★ = melhor da partida</p>'
+          '<p class="sub" style="margin:6px 0 0;font-size:12px">Top 10 pela nota · ★ = melhor da partida</p>'
         : '<p class="sub">Aparecem quando houver partidas com nota registrada.</p>');
+  } else if (tab === 'feitos') {
+    let ht = 0,
+      pk = 0,
+      mn = 0;
+    R.forEach(({ s: sn, p }) =>
+      (S.data[sn].m || []).forEach((m) => {
+        const g = +((m.pl || {})[p.k] || {}).g || 0;
+        if (g === 4) pk++;
+        else if (g === 5) mn++;
+        else if (g === 3 || g >= 6) ht += Math.floor(g / 3);
+      }),
+    );
+    const row = (ico, t, s, n) =>
+      `<div class="pf-tit"><span style="font-size:22px">${ico}</span><div class="pf-ti"><b>${t}</b><span>${s}</span></div><span class="pf-tn">${n}×</span></div>`;
+    const iHtml =
+      (cr.length ? row('⭐', `Craque da temporada (${esc(S.club)})`, cr.map(esc).join(' · '), cr.length) : '') +
+      indList.map((x) => row('🏅', esc(x.a), x.s.map(esc).join(' · '), x.s.length)).join('') +
+      (T.mv ? row('★', 'Melhor da partida', 'Carreira toda', T.mv) : '');
+    body = `${isGK ? '' : `<p class="pf-s" style="margin-top:4px">Gols num jogo</p><div class="pf-k">${kp(ht, 'Hat-tricks')}${kp(pk, 'Pôquer')}${kp(mn, 'Manita')}</div>`}<p class="pf-s">Prêmios individuais</p>${iHtml || '<p class="sub">Nenhum prêmio individual registrado para este jogador.</p>'}<p class="sub" style="margin-top:10px">Capitão: <b>${caps.length ? esc(caps.join(', ')) : '–'}</b></p>`;
   } else {
     const cHtml = clubList.length
       ? clubList
@@ -7036,20 +7055,7 @@ function perfilHtml(k) {
           )
           .join('')
       : '<p class="sub">Nenhum título com o clube enquanto esteve no elenco.</p>';
-    const crCard = cr.length
-      ? `<div class="pf-tit"><span style="font-size:22px">⭐</span><div class="pf-ti"><b>Craque da temporada (${esc(S.club)})</b><span>${cr.map(esc).join(' · ')}</span></div><span class="pf-tn">${cr.length}×</span></div>`
-      : '';
-    const iHtml =
-      crCard || indList.length
-        ? crCard +
-          indList
-            .map(
-              (x) =>
-                `<div class="pf-tit"><span style="font-size:22px">🏅</span><div class="pf-ti"><b>${esc(x.a)}</b><span>${x.s.map(esc).join(' · ')}</span></div><span class="pf-tn">${x.s.length}×</span></div>`,
-            )
-            .join('')
-        : '<p class="sub">Nenhum prêmio individual registrado para este jogador.</p>';
-    body = `<p class="pf-s" style="margin-top:4px">Títulos com o clube</p>${cHtml}<p class="pf-s">Prêmios individuais (${totPre})</p>${iHtml}<p class="sub" style="margin-top:10px">★ Melhor da partida: <b>${T.mv}</b> · Capitão: <b>${caps.length ? esc(caps.join(', ')) : '–'}</b></p>`;
+    body = `<p class="pf-s" style="margin-top:4px">Títulos com o clube</p>${cHtml}`;
   }
   return `<div class="lp-h"><b>Perfil do jogador</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="perfilClose">Fechar</button></div>
   <div class="pf-h">${posBadge(last.pos)}<h3>${esc(last.n)}</h3>${nt ? `<span class="sub">${esc(nt)}</span>` : ''}${caps.length ? ` <span class="cap" title="Capitão">C</span>` : ''}${T.mv ? ` <span class="mv">★${T.mv}</span>` : ''}</div>
@@ -7065,7 +7071,7 @@ function perfilOpen(k) {
     m.id = 'pf-root';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp" onclick="if(event.target===this)perfilClose()"><div class="lp-c pf-c">${h}</div></div>`;
+  m.innerHTML = `<div class="lp" data-action="ev" data-ev-click="e49"><div class="lp-c pf-c">${h}</div></div>`;
 }
 let pfDrag = null;
 document.addEventListener('pointerdown', (e) => {
@@ -7107,7 +7113,7 @@ function seasonEdit() {
     document.body.appendChild(m);
   }
   const opts = '';
-  m.innerHTML = `<div class="lp" onclick="if(event.target===this)seClose()"><div class="lp-c"><div class="lp-h"><b>Corrigir a temporada</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="seClose">Fechar</button></div><p class="sub">Troca o nome da temporada atual (${esc(S.cur)}). Jogadores, partidas e tudo o que já foi registrado continuam nela.</p><label class="so">Nova temporada<input id="se-sel" type="number" inputmode="numeric" min="1000" max="9999" value="${sYr(S.cur)}"></label><div class="rem-btns"><button type="button" class="btn" data-action="run" data-on="click" data-fn="seApply">Aplicar</button></div></div></div>`;
+  m.innerHTML = `<div class="lp" data-action="ev" data-ev-click="e50"><div class="lp-c"><div class="lp-h"><b>Corrigir a temporada</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="seClose">Fechar</button></div><p class="sub">Troca o nome da temporada atual (${esc(S.cur)}). Jogadores, partidas e tudo o que já foi registrado continuam nela.</p><label class="so">Nova temporada<input id="se-sel" type="number" inputmode="numeric" min="1000" max="9999" value="${sYr(S.cur)}"></label><div class="rem-btns"><button type="button" class="btn" data-action="run" data-on="click" data-fn="seApply">Aplicar</button></div></div></div>`;
 }
 function seClose() {
   const m = document.getElementById('se-root');
@@ -7137,7 +7143,7 @@ function seasonAdd() {
     m.id = 'se-root';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp" onclick="if(event.target===this)seClose()"><div class="lp-c"><div class="lp-h"><b>Outra temporada</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="seClose">Fechar</button></div><p class="sub">Digite o ano em que a temporada começa (1000 a 9999). Ela abre no formato da sua carreira e o calendário se ajusta sozinho.</p><label class="so">Ano<input id="se-yr" type="number" inputmode="numeric" min="1000" max="9999" value="${sYr(S.cur)}" oninput="document.getElementById('se-pv').textContent=sNorm(this.value)||'ano inválido'"></label><p class="sub">Temporada: <b id="se-pv">${esc(S.cur)}</b></p><div class="rem-btns"><button type="button" class="btn" data-action="run" data-on="click" data-fn="seAddGo">Abrir</button></div></div></div>`;
+  m.innerHTML = `<div class="lp" data-action="ev" data-ev-click="e50"><div class="lp-c"><div class="lp-h"><b>Outra temporada</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="seClose">Fechar</button></div><p class="sub">Digite o ano em que a temporada começa (1000 a 9999). Ela abre no formato da sua carreira e o calendário se ajusta sozinho.</p><label class="so">Ano<input id="se-yr" type="number" inputmode="numeric" min="1000" max="9999" value="${sYr(S.cur)}" data-action="ev" data-ev-input="e51"></label><p class="sub">Temporada: <b id="se-pv">${esc(S.cur)}</b></p><div class="rem-btns"><button type="button" class="btn" data-action="run" data-on="click" data-fn="seAddGo">Abrir</button></div></div></div>`;
 }
 function seAddGo() {
   const e = document.getElementById('se-yr'),
@@ -7259,7 +7265,7 @@ function archAsk(id) {
     m.id = 'ar-root';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp" onclick="if(event.target===this)archClose()"><div class="lp-c"><div class="lp-h"><b>Arquivar carreira</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="archClose">Fechar</button></div><p class="sub">Arquivar <b>${esc(c.name)}</b> compacta os dados dessa carreira e apaga as imagens dela deste aparelho para liberar espaço. Você continua vendo o resumo e pode desarquivar quando quiser.</p><label class="chk"><input type="checkbox" id="ar-bk" checked><span>Baixar o backup completo antes (recomendado)</span></label><div class="rem-btns"><button type="button" class="sm" data-action="run" data-on="click" data-fn="archClose">Cancelar</button><button type="button" class="btn" data-action="run" data-on="click" data-fn="archGo" data-s="${id}">Arquivar</button></div></div></div>`;
+  m.innerHTML = `<div class="lp" data-action="ev" data-ev-click="e52"><div class="lp-c"><div class="lp-h"><b>Arquivar carreira</b><button type="button" class="sm" data-action="run" data-on="click" data-fn="archClose">Fechar</button></div><p class="sub">Arquivar <b>${esc(c.name)}</b> compacta os dados dessa carreira e apaga as imagens dela deste aparelho para liberar espaço. Você continua vendo o resumo e pode desarquivar quando quiser.</p><label class="chk"><input type="checkbox" id="ar-bk" checked><span>Baixar o backup completo antes (recomendado)</span></label><div class="rem-btns"><button type="button" class="sm" data-action="run" data-on="click" data-fn="archClose">Cancelar</button><button type="button" class="btn" data-action="run" data-on="click" data-fn="archGo" data-s="${id}">Arquivar</button></div></div></div>`;
 }
 function archClose() {
   const m = document.getElementById('ar-root');
@@ -7514,12 +7520,12 @@ function vHomeBase() {
       const place = OLD_EURO.has(c)
         ? x?.inheritedFrom
           ? `<p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c, x?.groupPlace, x?.inheritedFrom)}</p>`
-          : `<label class="group-place">Posição final no grupo<select data-c="${esc(c)}" onchange="setGroupPlace(this.dataset.c,this.value)"><option value="">Selecione</option>${[1, 2, 3, 4].map((n) => `<option value="${n}" ${+x?.groupPlace === n ? 'selected' : ''}>${n}º lugar</option>`).join('')}</select></label><p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c, x?.groupPlace, x?.inheritedFrom)}</p>`
+          : `<label class="group-place">Posição final no grupo<select data-c="${esc(c)}" data-action="ev" data-ev-change="e53"><option value="">Selecione</option>${[1, 2, 3, 4].map((n) => `<option value="${n}" ${+x?.groupPlace === n ? 'selected' : ''}>${n}º lugar</option>`).join('')}</select></label><p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c, x?.groupPlace, x?.inheritedFrom)}</p>`
         : '';
-      return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c, 26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x ? x.r : '')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" onchange="setResC(this.dataset.c,this.value)">${x ? `<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delRes(this.dataset.c)">✕</button>` : ''}</div>${place}</div>`;
+      return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c, 26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x ? x.r : '')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" data-action="ev" data-ev-change="e54">${x ? `<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" data-action="ev" data-ev-click="e55">✕</button>` : ''}</div>${place}</div>`;
     })
     .join('');
-  return `${firstRun ? `<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>` : ''}${nextGameCard()}<div class="qa"><button data-action="run" data-on="click" data-fn="go" data-s="partidas">${ico('partidas')}<span>Registrar partida</span></button><button data-action="run" data-on="click" data-fn="go" data-s="elenco">${ico('elenco')}<span>Central do elenco</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Fechar temporada';go('rank')">${ico('fim')}<span>Fechar temporada</span></button><button onclick="sub.st='s';statsDetailOpenRequest='Troféus e prêmios';go('rank')">${ico('trof')}<span>Sala de troféus</span></button></div>
+  return `${firstRun ? `<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>` : ''}${nextGameCard()}<div class="qa"><button data-action="run" data-on="click" data-fn="go" data-s="partidas">${ico('partidas')}<span>Registrar partida</span></button><button data-action="run" data-on="click" data-fn="go" data-s="elenco">${ico('elenco')}<span>Central do elenco</span></button><button data-action="ev" data-ev-click="e56">${ico('fim')}<span>Fechar temporada</span></button><button data-action="ev" data-ev-click="e57">${ico('trof')}<span>Sala de troféus</span></button></div>
   ${pills(
     'home',
     [
@@ -7530,7 +7536,7 @@ function vHomeBase() {
     't',
   )}
   <div class="hero" style="${heroStyle()}"><div><span class="sub2">Aproveitamento${car ? ' na carreira' : ''}</span><b class="big">${aprov}%</b></div><div class="hr">${car ? '' : `<span class="sub2">Últimos jogos</span><div class="dots">${dots || '<span class="sub2">Nenhum jogo ainda</span>'}</div>`}<span class="sub2">Saldo de gols <b class="sd">${saldo > 0 ? '+' : ''}${saldo}</b></span></div></div>
-  <div class="ch0"><h3>${car ? 'Números da carreira' : 'Números de ' + esc(S.cur)}</h3>${car ? '' : `<button class="sm" onclick="editT=!editT;render()">${editT ? 'Concluir' : '✎ Editar'}</button>`}</div>
+  <div class="ch0"><h3>${car ? 'Números da carreira' : 'Números de ' + esc(S.cur)}</h3>${car ? '' : `<button class="sm" data-action="ev" data-ev-click="e58">${editT ? 'Concluir' : '✎ Editar'}</button>`}</div>
   <div class="tiles">${rows.map(tile).join('')}</div>
   ${ed ? '<p class="sub">Digite os totais da temporada, inclusive de jogos que você não registrou. As partidas novas somam por cima. Gols e assistências de cada jogador ficam na aba Elenco.</p>' : ''}
   ${!car && (art || gar) ? `<div class="hls">${art ? `<div class="tile wide"><span>Artilheiro</span><b class="nm">${esc(art.p.n)}</b><em>${art.s.g} gol${art.s.g > 1 ? 's' : ''}</em></div>` : ''}${gar ? `<div class="tile wide"><span>Mais assistências</span><b class="nm">${esc(gar.p.n)}</b><em>${gar.s.a} assistência${gar.s.a > 1 ? 's' : ''}</em></div>` : ''}</div>` : ''}
@@ -7919,7 +7925,7 @@ function ensureJournalArticles() {
 }
 
 const sortSel = (k, o, d) =>
-  `<label class="so">Ordenar por<select onchange="so['${k}']=this.value;render()">${o.map(([v, l]) => `<option value="${v}" ${(so[k] || d) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  `<label class="so">Ordenar por<select data-action="ev" data-ev-change="e59" data-p0="${k}">${o.map(([v, l]) => `<option value="${v}" ${(so[k] || d) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 const RECANT = [
   ['rec', 'Mais recentes'],
   ['ant', 'Mais antigas'],
@@ -7928,7 +7934,7 @@ function elTools(cnt, sec) {
   const chips = ['TODOS', 'GOL', 'DEF', 'MEI', 'ATQ']
     .map(
       (s) =>
-        `<button type="button" class="chip2${sec === s ? ' on' : ''}" ${s !== 'TODOS' ? `style="--c:var(--s-${s})"` : ''} onclick="fsec.elenco='${s}';render()">${s === 'TODOS' ? 'Todos' : s} ${s === 'TODOS' ? cnt.n : cnt[s]}</button>`,
+        `<button type="button" class="chip2${sec === s ? ' on' : ''}" ${s !== 'TODOS' ? `style="--c:var(--s-${s})"` : ''} data-action="ev" data-ev-click="e60" data-p0="${s}">${s === 'TODOS' ? 'Todos' : s} ${s === 'TODOS' ? cnt.n : cnt[s]}</button>`,
     )
     .join('');
   return `<div class="tools">${capSel()}${sortSel(
@@ -7987,7 +7993,7 @@ function undo() {
 }
 
 const pills = (k, items, def) =>
-  `<div class="chips pl">${items.map(([v, l]) => `<button type="button" class="chip2${(sub[k] || def) === v ? ' on' : ''}" onclick="sub['${k}']='${v}';render()">${l}</button>`).join('')}</div>`;
+  `<div class="chips pl">${items.map(([v, l]) => `<button type="button" class="chip2${(sub[k] || def) === v ? ' on' : ''}" data-action="ev" data-ev-click="e61" data-p0="${k}" data-p1="${v}">${l}</button>`).join('')}</div>`;
 const vStats = () => {
   let k = sub.st || 't';
   if (k === 'c') k = 'h';
@@ -8008,7 +8014,7 @@ const vStats = () => {
 const vCarr = () => vStats();
 
 const tfld = (i, t, f, l, ex) =>
-  `<label>${l}<input ${ex || ''} value="${esc(t[f] || '')}" onchange="te(${i},'${f}',this.value)"></label>`;
+  `<label>${l}<input ${ex || ''} value="${esc(t[f] || '')}" data-action="ev" data-ev-change="e62" data-p0="${f}" data-p1="${i}"></label>`;
 function te(i, f, v) {
   const d = D(),
     t = d.t[i];
@@ -8104,13 +8110,13 @@ function vTrof() {
     .slice(0, 8);
   const shelves = [];
   for (let i = 0; i < tl.length; i += 3) shelves.push(tl.slice(i, i + 3));
-  const cab = `<div class="cab">${shelves.map((sh) => `<div class="shelf">${sh.map(([c, v]) => `<div class="ti"><div class="tw">${trophy(c, 70)}<span class="cnt">×${v.length}</span></div><div class="tn">${esc(c)}</div><div class="ty">${v.map(esc).join(', ')}</div><div class="tu"><label class="up">${S.img && (S.img['trophy:' + norm(c)] || S.img[c]) ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-c="trophy:${esc(norm(c))}" onchange="setImg(this.dataset.c,this.files[0])"></label>${S.img && (S.img['trophy:' + norm(c)] || S.img[c]) ? ` <button type="button" class="x" aria-label="Remover troféu personalizado" data-comp="${esc(c)}" onclick="delTrophyImg(this.dataset.comp)">✕</button>` : ''}</div></div>`).join('')}</div><div class="plank"></div>`).join('')}</div>`;
+  const cab = `<div class="cab">${shelves.map((sh) => `<div class="shelf">${sh.map(([c, v]) => `<div class="ti"><div class="tw">${trophy(c, 70)}<span class="cnt">×${v.length}</span></div><div class="tn">${esc(c)}</div><div class="ty">${v.map(esc).join(', ')}</div><div class="tu"><label class="up">${S.img && (S.img['trophy:' + norm(c)] || S.img[c]) ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-c="trophy:${esc(norm(c))}" data-action="ev" data-ev-change="e63"></label>${S.img && (S.img['trophy:' + norm(c)] || S.img[c]) ? ` <button type="button" class="x" aria-label="Remover troféu personalizado" data-comp="${esc(c)}" data-action="ev" data-ev-click="e34">✕</button>` : ''}</div></div>`).join('')}</div><div class="plank"></div>`).join('')}</div>`;
   return `<h2>Sala de troféus</h2>
   ${tl.length ? `<p class="hl1"><b class="big2">${total}</b> título${total > 1 ? 's' : ''} na carreira</p>${cab}<p class="sub">Os títulos vêm dos resultados marcados como Campeão. O logo representa a competição; a imagem do troféu é independente e aparece nesta estante. Você pode adicionar um troféu personalizado para cada competição.</p>` : '<p class="empty">Nenhum título ainda. Marque "Campeão" como resultado de um campeonato no Resumo da temporada.</p>'}
   <h2>Prêmios individuais</h2>
   <datalist id="dl-sq">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
   <details class="add" ${fo.aw || !byS.length ? 'open' : ''} ontoggle="fo.aw=this.open"><summary>+ Adicionar prêmio em ${esc(S.cur)}</summary><form onsubmit="return addAw(this)"><label>Prêmio<input name="a" list="dl-aw" autocomplete="off" placeholder="Digite e escolha" required></label><label>Quem recebeu<input name="p" list="dl-sq" autocomplete="off" placeholder="Jogador ou técnico" required></label><label>Competição (opcional)<input name="c" list="dl-comps" autocomplete="off" placeholder="Digite e escolha"></label><button class="btn">Adicionar</button></form></details>
-  ${byS.length ? byS.map(([s, l]) => `<details class="season-awards"><summary>${esc(s)} · ${l.length} prêmio${l.length === 1 ? '' : 's'}</summary>${l.map((a) => `<div class="row"><span>🏅</span><div>${esc(a.a)}<div class="sub">${esc(a.p)}${a.c ? ' · ' + esc(a.c) : ''}</div></div><span></span>${s === S.cur ? `<button class="x" aria-label="Apagar prêmio" onclick="del('aw',${a.i})">✕</button>` : '<span></span>'}</div>`).join('')}</details>`).join('') : '<p class="empty">Nenhum prêmio registrado.</p>'}
+  ${byS.length ? byS.map(([s, l]) => `<details class="season-awards"><summary>${esc(s)} · ${l.length} prêmio${l.length === 1 ? '' : 's'}</summary>${l.map((a) => `<div class="row"><span>🏅</span><div>${esc(a.a)}<div class="sub">${esc(a.p)}${a.c ? ' · ' + esc(a.c) : ''}</div></div><span></span>${s === S.cur ? `<button class="x" aria-label="Apagar prêmio" data-action="ev" data-ev-click="e64" data-p0="${a.i}">✕</button>` : '<span></span>'}</div>`).join('')}</details>`).join('') : '<p class="empty">Nenhum prêmio registrado.</p>'}
   ${rk.length > 1 || (rk.length && rk[0][1] > 1) ? `<h3>Mais premiados</h3>${rk.map(([n, c]) => `<div class="rw"><span>${esc(n)}</span><b>${c}</b></div>`).join('')}` : ''}`;
 }
 
@@ -8210,7 +8216,324 @@ function setCaixaCor(v) {
     render();
   }
 }
+const evArg = (v) => (/^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v === 'true' ? true : v === 'false' ? false : v === 'null' ? null : v);
+// Ações dos antigos onclick/onchange/oninput: this é o elemento, event é o evento.
+const EV = {
+  e1(event) {
+    fifaSetMin(this.dataset.p0,evArg(this.dataset.p1),this.value);
+  },
+  e2(event) {
+    openPlayerStats(this.dataset.p0,evArg(this.dataset.p1));
+  },
+  e3(event) {
+    removeMatchPlayer(this.dataset.p0,evArg(this.dataset.p1));
+  },
+  e4(event) {
+    searchMatchPlayers(this.dataset.p0,this.value);
+  },
+  e5(event) {
+    pm(evArg(this.dataset.p1),this.dataset.p0,this.type==='number'?+this.value||0:this.value);
+  },
+  e6(event) {
+    pm(evArg(this.dataset.p0),'date',this.value);
+  },
+  e7(event) {
+    pm(evArg(this.dataset.p0),'loc',this.value);
+  },
+  e8(event) {
+    pm(evArg(this.dataset.p0),'ph',this.value);
+  },
+  e9(event) {
+    UNDO=null;this.parentNode.remove();
+  },
+  e10(event) {
+    pm(evArg(this.dataset.p1),this.dataset.p0,this.value===''?null:+this.value);
+  },
+  e11(event) {
+    ncTipo(this);
+  },
+  e12(event) {
+    ncPrev(this.form);
+  },
+  e13(event) {
+    IX.skipMenu=this.checked;saveIx();
+  },
+  e14(event) {
+    saveBalanceImage(this.dataset.p0,false);
+  },
+  e15(event) {
+    saveBalanceImage(this.dataset.p0,true);
+  },
+  e16(event) {
+    this.closest('.bal-modal').remove();
+  },
+  e17(event) {
+    filterClubRankRows(this.value);
+  },
+  e18(event) {
+    openCloud();this.closest('.hl-toast').remove();
+  },
+  e19(event) {
+    this.closest('.hl-toast').remove();
+  },
+  e20(event) {
+    pwDraft=this.value;
+  },
+  e21(event) {
+    IX.cloud=null;saveIx();render();return false;
+  },
+  e22(event) {
+    cloudResolve(true);
+  },
+  e23(event) {
+    cloudResolve(false);
+  },
+  e24(event) {
+    cloudSync(false);
+  },
+  e25(event) {
+    IX.cloudAuto=this.checked;saveIx();
+  },
+  e26(event) {
+    sub.ed=this.value;render();
+  },
+  e27(event) {
+    openHl(this.dataset.k);
+  },
+  e28(event) {
+    this.closest('.hl-modal').remove();
+  },
+  e29(event) {
+    IX.bkRemind=+this.value;saveIx();
+  },
+  e30(event) {
+    restoreFile(this.files[0]);this.value=String();
+  },
+  e31(event) {
+    pasteDraft=this.value;
+  },
+  e32(event) {
+    setImg(this.dataset.assetKey,this.files[0]);
+  },
+  e33(event) {
+    delImg(this.dataset.assetKey);
+  },
+  e34(event) {
+    delTrophyImg(this.dataset.comp);
+  },
+  e35(event) {
+    CHK=checkData();render();
+  },
+  e36(event) {
+    confC=null;render();
+  },
+  e37(event) {
+    confC=this.dataset.p0;render();
+  },
+  e38(event) {
+    if(event.target===this)lpClose();
+  },
+  e39(event) {
+    const i=lnSel.i;lnSel=null;render();lpOpen(i);
+  },
+  e40(event) {
+    lnGet().s[lnSel.i]=null;lnSel=null;lnChanged();
+  },
+  e41(event) {
+    lnSel=null;render();
+  },
+  e42(event) {
+    sub.ln='c';render();
+  },
+  e43(event) {
+    sub.ln='l';render();
+  },
+  e44(event) {
+    lnEdit=!lnEdit;lnSel=null;render();
+  },
+  e45(event) {
+    lnCardTap('s',evArg(this.dataset.p0));
+  },
+  e46(event) {
+    lnCardTap('b',this.dataset.p0);
+  },
+  e47(event) {
+    remGo(true);
+  },
+  e48(event) {
+    remGo(false);
+  },
+  e49(event) {
+    if(event.target===this)perfilClose();
+  },
+  e50(event) {
+    if(event.target===this)seClose();
+  },
+  e51(event) {
+    document.getElementById('se-pv').textContent=sNorm(this.value)||'ano inválido';
+  },
+  e52(event) {
+    if(event.target===this)archClose();
+  },
+  e53(event) {
+    setGroupPlace(this.dataset.c,this.value);
+  },
+  e54(event) {
+    setResC(this.dataset.c,this.value);
+  },
+  e55(event) {
+    delRes(this.dataset.c);
+  },
+  e56(event) {
+    sub.st='s';statsDetailOpenRequest='Fechar temporada';go('rank');
+  },
+  e57(event) {
+    sub.st='s';statsDetailOpenRequest='Troféus e prêmios';go('rank');
+  },
+  e58(event) {
+    editT=!editT;render();
+  },
+  e59(event) {
+    so[this.dataset.p0]=this.value;render();
+  },
+  e60(event) {
+    fsec.elenco=this.dataset.p0;render();
+  },
+  e61(event) {
+    sub[this.dataset.p0]=this.dataset.p1;render();
+  },
+  e62(event) {
+    te(evArg(this.dataset.p1),this.dataset.p0,this.value);
+  },
+  e63(event) {
+    setImg(this.dataset.c,this.files[0]);
+  },
+  e64(event) {
+    del('aw',evArg(this.dataset.p0));
+  },
+  e65(event) {
+    setImg('__crest',this.files[0]);
+  },
+  e66(event) {
+    delImg('__crest');
+  },
+  e67(event) {
+    S.cor1=this.value;save();render();
+  },
+  e68(event) {
+    S.cor2=this.value;save();render();
+  },
+  e69(event) {
+    delete S.cor1;delete S.cor2;delete S.acc;save();render();
+  },
+  e70(event) {
+    cmp[this.dataset.p0]=+this.value;render();
+  },
+  e71(event) {
+    cmp.sc='c';render();
+  },
+  e72(event) {
+    cmp.sc='t';render();
+  },
+  e73(event) {
+    S.lu=this.checked;save();render();
+  },
+  e74(event) {
+    IX.noLnRemind=!this.checked;saveIx();
+  },
+  e75(event) {
+    pkList(this.value);
+  },
+  e76(event) {
+    pkClick(event);
+  },
+  e77(event) {
+    del('m',evArg(this.dataset.p0));
+  },
+  e78(event) {
+    updStage();updPen();
+  },
+  e79(event) {
+    rememberStage(this.value);autoTie();updPen();
+  },
+  e80(event) {
+    updRet();updVs();
+  },
+  e81(event) {
+    etToggle(this.checked);
+  },
+  e82(event) {
+    fifaHandleFiles(this.files);this.value='';
+  },
+  e83(event) {
+    delComp(this.dataset.c);
+  },
+  e84(event) {
+    empSet(evArg(this.dataset.p0),'m',+this.value);
+  },
+  e85(event) {
+    updLoan(this.form);
+  },
+  e86(event) {
+    empSet(evArg(this.dataset.p0),'cl',this.value);
+  },
+  e87(event) {
+    empSet(evArg(this.dataset.p0),'opt',this.checked?1:0);
+  },
+  e88(event) {
+    empSet(evArg(this.dataset.p0),'ov',num(this.value));
+  },
+  e89(event) {
+    empDeal(evArg(this.dataset.p0),'compra');
+  },
+  e90(event) {
+    empDeal(evArg(this.dataset.p0),'venda');
+  },
+  e91(event) {
+    pov(evArg(this.dataset.p1),this.dataset.p0,this.value);
+  },
+  e92(event) {
+    pe(evArg(this.dataset.p1),this.dataset.p0,this.type==='number'?+this.value:this.value);
+  },
+  e93(event) {
+    event.stopPropagation();perfilOpen(evArg(this.dataset.p0));
+  },
+  e94(event) {
+    del('p',evArg(this.dataset.p0));
+  },
+  e95(event) {
+    pe(evArg(this.dataset.p0),'pos',this.value);
+  },
+  e96(event) {
+    pe(evArg(this.dataset.p0),'foot',this.value);
+  },
+  e97(event) {
+    te(evArg(this.dataset.p0),'v',num(this.value));
+  },
+  e98(event) {
+    sub.champSeason=this.value;render();
+  },
+  e99(event) {
+    removeChampion(this.dataset.season,this.dataset.comp);
+  },
+  e100(event) {
+    tab='partidas';goSeason(this.dataset.p0);
+  },
+  e101(event) {
+    seasonDeleteConfirm=null;render();
+  },
+  e102(event) {
+    fifaCamRunScan(true);
+  },
+};
 function onAct(e) {
+  const path = [];
+  for (let n = e.target; n && n.getAttribute; n = n.parentNode) if (n.getAttribute('data-ev-' + e.type)) path.push(n);
+  for (const n of path) {
+    const fn = EV[n.getAttribute('data-ev-' + e.type)];
+    if (fn && fn.call(n, e) === false) e.preventDefault();
+    if (e.cancelBubble) return;
+  }
   const el = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
   if (!el) return;
   const a = el.dataset.action,
@@ -8361,19 +8684,23 @@ function onAct(e) {
   else if (clk && a === 'lnRen') lnRen(id);
   else if (clk && a === 'lnDel') lnDel(id);
   else if (clk && a === 'lnBn') {
-    const L = lnGet(),
-      l = lnBench().filter((x) => x !== k);
-    if (!lnBench().includes(k)) {
-      if (l.length >= (L.bm || 7)) {
-        alert('O banco está cheio.');
-        return;
+    const toggle = () => {
+      const L = lnGet(),
+        l = lnBench().filter((x) => x !== k);
+      if (!lnBench().includes(k)) {
+        if (l.length >= (L.bm || 7)) {
+          alert('O banco está cheio.');
+          return;
+        }
+        l.push(k);
       }
-      l.push(k);
-    }
-    L.bn = l;
-    BANCO = lnBench();
-    save();
-    render();
+      L.bn = l;
+      BANCO = lnBench();
+      save();
+      render();
+    };
+    if (lnBench().includes(k)) bub('Tirar do banco?', toggle);
+    else toggle();
   } else if (chg && a === 'lnBnMax') {
     lnGet().bm = Math.min(15, Math.max(1, +el.value || 7));
     BANCO = lnBench();
@@ -8591,10 +8918,10 @@ function appearBox() {
         }" data-action="run" data-on="click" data-fn="setDens" data-s="${v}">${l}</button>`,
     )
     .join('')}</div>
-  <p class="sub">Escudo do clube (aparece no registro de partida)</p><div class="crest"><div class="av">${avMe()}</div><label class="sm">Escolher imagem<input type="file" accept="image/*" hidden onchange="setImg('__crest',this.files[0])"></label>${S.img && S.img.__crest ? '<button type="button" class="sm" onclick="delImg(\'__crest\')">Remover</button>' : ''}</div>
+  <p class="sub">Escudo do clube (aparece no registro de partida)</p><div class="crest"><div class="av">${avMe()}</div><label class="sm">Escolher imagem<input type="file" accept="image/*" hidden data-action="ev" data-ev-change="e65"></label>${S.img && S.img.__crest ? '<button type="button" class="sm" data-action="ev" data-ev-click="e66">Remover</button>' : ''}</div>
   <p class="sub">Cor do app: botões e destaques (desta carreira)</p><div class="sw8">${ACCS.map(([n, c]) => `<button type="button" class="swc${(okHex(S.acc) ? S.acc : ACC0) === c ? ' on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-action="run" data-on="click" data-fn="setAcc" data-s="${c}"></button>`).join('')}<label class="swc custom" title="Outra cor"><input type="color" value="${okHex(S.acc) ? S.acc : ACC0}" data-action="run" data-on="change" data-fn="setAcc" data-val="1" aria-label="Outra cor"></label></div>
-  <p class="sub">Cores do topo (desta carreira)</p><div class="ef"><label>Cor principal<input type="color" value="${okHex(S.cor1) ? S.cor1 : '#14213d'}" onchange="S.cor1=this.value;save();render()"></label><label>Cor de destaque<input type="color" value="${okHex(S.cor2) ? S.cor2 : '#f2c94c'}" onchange="S.cor2=this.value;save();render()"></label></div>
-  <button class="sm" onclick="delete S.cor1;delete S.cor2;delete S.acc;save();render()">Voltar às cores padrão</button></details>`;
+  <p class="sub">Cores do topo (desta carreira)</p><div class="ef"><label>Cor principal<input type="color" value="${okHex(S.cor1) ? S.cor1 : '#14213d'}" data-action="ev" data-ev-change="e67"></label><label>Cor de destaque<input type="color" value="${okHex(S.cor2) ? S.cor2 : '#f2c94c'}" data-action="ev" data-ev-change="e68"></label></div>
+  <button class="sm" data-action="ev" data-ev-click="e69">Voltar às cores padrão</button></details>`;
 }
 
 let cmp = { a: null, b: null, sc: 'c' };
@@ -8682,7 +9009,7 @@ function vCmp() {
   const na = H[ka].n,
     nb = H[kb].n;
   const sel = (id, cur) =>
-    `<select onchange="cmp.${id}=+this.value;render()">${pl.map((x) => `<option value="${x.k}" ${x.k === cur ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>`;
+    `<select data-action="ev" data-ev-change="e70" data-p0="${id}">${pl.map((x) => `<option value="${x.k}" ${x.k === cur ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>`;
   const cell = (v, o, d, f) =>
     `<td class="${d && v != null && o != null && (d > 0 ? v > o : v < o) ? 'best' : ''}">${v == null ? '–' : f ? f(v) : v}</td>`;
   const num = [
@@ -8705,7 +9032,7 @@ function vCmp() {
     });
   return `<h2>Comparar jogadores</h2>
   <div class="tools"><label>Jogador A${sel('a', ka)}</label><label>Jogador B${sel('b', kb)}</label></div>
-  <div class="chips" style="margin:0 0 10px"><button type="button" class="chip2${cmp.sc === 'c' ? ' on' : ''}" onclick="cmp.sc='c';render()">Carreira</button><button type="button" class="chip2${cmp.sc === 't' ? ' on' : ''}" onclick="cmp.sc='t';render()">Só ${esc(S.cur)}</button></div>
+  <div class="chips" style="margin:0 0 10px"><button type="button" class="chip2${cmp.sc === 'c' ? ' on' : ''}" data-action="ev" data-ev-click="e71">Carreira</button><button type="button" class="chip2${cmp.sc === 't' ? ' on' : ''}" data-action="ev" data-ev-click="e72">Só ${esc(S.cur)}</button></div>
   <div class="scroll"><table class="cmp"><thead><tr><th></th><th>${esc(na)}</th><th>${esc(nb)}</th></tr></thead><tbody>
   ${txt('Posição', la.pos ? posBadge(la.pos) : '–', lb.pos ? posBadge(lb.pos) : '–')}${txt('Nacionalidade', esc(la.nat || '–'), esc(lb.nat || '–'))}${txt('Idade', la.id || '–', lb.id || '–')}${txt('Pé', esc(la.foot || '–'), esc(lb.foot || '–'))}
   ${num.map(([l, a, b, d, f]) => `<tr><td>${l}</td>${cell(a, b, d, f)}${cell(b, a, d, f)}</tr>`).join('')}</tbody></table></div>
@@ -8742,7 +9069,7 @@ function totalSeasons() {
 }
 const lineupOn = () => (S.lu === undefined ? true : !!S.lu);
 function matchBox() {
-  return `<details class="bkd" open><summary>⚽ Partidas</summary><label class="chk sw"><input type="checkbox" ${lineupOn() ? 'checked' : ''} onchange="S.lu=this.checked;save();render()"><span>Registrar atuações por partida (gols, assistências, cartões e notas)</span></label><label class="chk sw"><input type="checkbox" ${IX.noLnRemind ? '' : 'checked'} onchange="IX.noLnRemind=!this.checked;saveIx()"><span>Lembrar de revisar a escalação ao registrar uma partida</span></label><p class="sub">Desligado: a partida guarda só campeonato, fase, mando, adversário, placar e pênaltis. Jogos, gols, assistências, cartões e nota passam a ser digitados direto na tabela do Elenco, no fim da temporada. As atuações já registradas continuam somando, mesmo se você desligar esta opção. Evite lançar novamente esses mesmos números como estatísticas acumuladas.</p>${fabOpt()}</details>`;
+  return `<details class="bkd" open><summary>⚽ Partidas</summary><label class="chk sw"><input type="checkbox" ${lineupOn() ? 'checked' : ''} data-action="ev" data-ev-change="e73"><span>Registrar atuações por partida (gols, assistências, cartões e notas)</span></label><label class="chk sw"><input type="checkbox" ${IX.noLnRemind ? '' : 'checked'} data-action="ev" data-ev-change="e74"><span>Lembrar de revisar a escalação ao registrar uma partida</span></label><p class="sub">Desligado: a partida guarda só campeonato, fase, mando, adversário, placar e pênaltis. Jogos, gols, assistências, cartões e nota passam a ser digitados direto na tabela do Elenco, no fim da temporada. As atuações já registradas continuam somando, mesmo se você desligar esta opção. Evite lançar novamente esses mesmos números como estatísticas acumuladas.</p>${fabOpt()}</details>`;
 }
 
 const norm = (s) =>
@@ -9151,7 +9478,7 @@ function armPickers() {
 }
 document.body.insertAdjacentHTML(
   'beforeend',
-  '<div id="pkov" class="pkov" style="display:none" role="dialog" aria-modal="true"><div class="pkh"><input id="pkq" type="search" placeholder="Buscar…" autocomplete="off" oninput="pkList(this.value)" onkeydown="pkKey(event)"><button type="button" class="sm" data-action="run" data-on="click" data-fn="pkClose">Fechar</button></div><div id="pkt" class="pkt"></div><div id="pkl" class="pkl" onclick="pkClick(event)"></div></div>',
+  '<div id="pkov" class="pkov" style="display:none" role="dialog" aria-modal="true"><div class="pkh"><input id="pkq" type="search" placeholder="Buscar…" autocomplete="off" data-action="ev" data-ev-input="e75" onkeydown="pkKey(event)"><button type="button" class="sm" data-action="run" data-on="click" data-fn="pkClose">Fechar</button></div><div id="pkt" class="pkt"></div><div id="pkl" class="pkl" data-action="ev" data-ev-click="e76"></div></div>',
 );
 if (document.addEventListener) {
   document.addEventListener('click', (e) => {
@@ -9836,7 +10163,7 @@ function vPartidasBase() {
     return `<div class="mrow m${r}" data-mi="${i}"><div class="sb" data-action="rsToggle" data-i="${i}" aria-expanded="${op}" style="cursor:pointer"><span class="t l${away ? '' : ' me'}">${clubBadge(L, 26)}<span class="team-name">${esc(L)}</span></span><span class="sc2"><b>${a}</b><i>×</i><b>${b}</b></span><span class="t r${away ? ' me' : ''}">${clubBadge(Rn, 26)}<span class="team-name">${esc(Rn)}</span></span></div>
     ${
       op
-        ? `<div class="mm"><span class="rs ${r}">${r === 'V' ? 'Vitória' : r === 'D' ? 'Derrota' : 'Empate'}</span><span class="sub">${meta}</span><button class="x" aria-label="Apagar partida" onclick="del('m',${i})">✕</button></div>${rs}
+        ? `<div class="mm"><span class="rs ${r}">${r === 'V' ? 'Vitória' : r === 'D' ? 'Derrota' : 'Empate'}</span><span class="sub">${meta}</span><button class="x" aria-label="Apagar partida" data-action="ev" data-ev-click="e77" data-p0="${i}">✕</button></div>${rs}
     <details class="ed" ${openM === i ? 'open' : ''}><summary${rs ? ' hidden' : ''}>${lu ? `Editar partida e atuações (${n} jogadores)` : 'Editar partida'}</summary>${mEdit(x, i)}${lu ? `<p class="sub">Gols dos jogadores: ${gs} · placar: ${x.gp}</p>${lineupBox(i)}` : ''}</details>`
         : ''
     }</div>`;
@@ -9855,18 +10182,18 @@ function vPartidasBase() {
   <form id="mf" class="mfm" onsubmit="return add('m',this,event)">${lnChips()}<label class="chk sw"><input type="checkbox" data-action="copyLn" ${IX.noCopyLn ? '' : 'checked'}><span>Copiar escalação</span></label>
    ${calChips()}<input type="hidden" name="away" value="0">
    <div class="mfsel">
-    <label>Competição<select name="c" onchange="updStage();updPen()">${comps.map((c) => `<option ${c === last ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-    <label>Rodada / fase<select name="ph" onchange="rememberStage(this.value);autoTie();updPen()"></select></label>
+    <label>Competição<select name="c" data-action="ev" data-ev-change="e78">${comps.map((c) => `<option ${c === last ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label>Rodada / fase<select name="ph" data-action="ev" data-ev-change="e79"></select></label>
    </div>
     <div class="match-date-field"><label>Data da partida<input type="date" name="date" data-action="run" data-on="change" data-fn="calByDate" data-val="1" title="A data da partida aparece no jornal e acompanha o período da temporada." value="${nextMatchDate}" ${bounds.min ? `min="${bounds.min}" max="${bounds.max}"` : ''} required></label><small>${bounds.min ? `${bounds.start} – ${bounds.end}` : ''}</small></div><p id="dateErr" class="stage-error" role="alert"></p>
    <p class="rule" id="rl"></p><p id="stageErr" class="stage-error" role="alert"></p>${!lu ? '<p class="sub stage-error">Registro de atuações desligado: os jogadores, gols e assistências desta partida não serão calculados automaticamente. Ative em Configurações &gt; Partidas.</p>' : ''}
    <div class="vs" id="vsbox">
     <div class="tm" id="tmMe"><span class="lbl"></span><div class="av">${avMe()}</div><div class="nm">${esc(S.club)}</div></div>
     <div class="scs"><div class="sbx"><input class="scb" type="number" name="sl" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da esquerda"><span class="xx">×</span><input class="scb" type="number" name="sr" value="0" min="0" inputmode="numeric" onfocus="this.select()" aria-label="Gols do time da direita"></div><button type="button" class="swapb" data-action="run" data-on="click" data-fn="swapSides">${ico('transf')} Trocar</button></div>
-    <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" data-action="run" data-on="click" data-fn="pickAdv" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" oninput="updRet();updVs()" onchange="updRet();updVs()" aria-label="Adversário"></div>
+    <div class="tm" id="tmOp"><span class="lbl"></span><button type="button" class="av avp empty" id="vsav" data-action="run" data-on="click" data-fn="pickAdv" aria-label="Selecionar adversário">+</button><input class="vsnm" name="adv" list="dl-times" autocomplete="off" placeholder="Selecionar" data-action="ev" data-ev-input="e80" data-ev-change="e80" aria-label="Adversário"></div>
    </div>
-   <p class="rule err" id="vserr" role="alert"></p><details class="ini" id="duelo" hidden><summary>Retrospecto</summary><p class="rule" id="fav"></p><p class="rule" id="ret"></p><details class="ini" id="retg"><summary>Jogos</summary><ul class="bal-list" id="retl"></ul></details></details><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET ? 'checked' : ''} onchange="etToggle(this.checked)"><span>Prorrogação</span></label>
-   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" data-action="run" data-on="click" data-fn="fifaCamOpen" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden onchange="fifaHandleFiles(this.files);this.value=''"></label><span class="sub">aponte a câmera (ao vivo, com botão de foto) ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><details class="fifa-imp" style="margin-top:6px"><summary class="sub">📋 Colar dados do Claude</summary><textarea id="fifa-imp-txt" rows="5" placeholder='{"jogadores":[{"nome":"M. Dembélé","nota":7.6,"gols":1,"assistencias":0,"minutos":90}]}' style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="chip2" data-action="impAplicar">Importar</button></details><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
+   <p class="rule err" id="vserr" role="alert"></p><details class="ini" id="duelo" hidden><summary>Retrospecto</summary><p class="rule" id="fav"></p><p class="rule" id="ret"></p><details class="ini" id="retg"><summary>Jogos</summary><ul class="bal-list" id="retl"></ul></details></details><label class="et-btn" style="display:none"><input type="checkbox" name="et" ${matchET ? 'checked' : ''} data-action="ev" data-ev-change="e81"><span>Prorrogação</span></label>
+   <div class="fifa-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fifaHandleFiles(event.dataTransfer.files)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip2" data-action="run" data-on="click" data-fn="fifaCamOpen" onpointerenter="fifaWarmPool()" style="display:inline-flex;align-items:center;gap:6px">📹 Ler pela câmera</button><label class="chip2" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 Ler print do FIFA<input type="file" accept="image/*" hidden data-action="ev" data-ev-change="e82"></label><span class="sub">aponte a câmera (ao vivo, com botão de foto) ou envie/cole print (<b>Ctrl+V</b>)</span></div><div id="fifa-print-msg" class="sub" style="margin-top:4px"></div><details class="fifa-imp" style="margin-top:6px"><summary class="sub">📋 Colar dados do Claude</summary><textarea id="fifa-imp-txt" rows="5" placeholder='{"jogadores":[{"nome":"M. Dembélé","nota":7.6,"gols":1,"assistencias":0,"minutos":90}]}' style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="chip2" data-action="impAplicar">Importar</button></details><div id="fifa-print-miss"></div></div><details class="match-advanced"><summary>Detalhes opcionais: pênaltis e atuações</summary><div class="pens"><label class="pen">Pênaltis do seu time<input type="number" name="pg" min="0" inputmode="numeric"></label><label class="pen">Pênaltis do adversário<input type="number" name="pc" min="0" inputmode="numeric"></label></div>
    
    ${lu ? `<div class="lu"><h3>Quem atuou (opcional)</h3>${lineupBox('n')}</div>` : ''}</details>
    <div class="match-actions"><button class="btn" type="submit">Salvar partida</button><button class="sm" type="submit" name="after" value="again">Salvar e registrar outra</button></div></form></details>`
@@ -9874,7 +10201,7 @@ function vPartidasBase() {
   }
   ${groups.length ? groups.map(grp).join('') : '<p class="empty">Nenhuma partida nesta temporada. Registre a primeira acima.</p>'}
     <details class="add" ${fo.pc || !comps.length ? 'open' : ''} ontoggle="fo.pc=this.open"><summary>🏆 Campeonatos da temporada (${comps.length})</summary>
-   <div class="chips" style="margin:6px 0">${comps.map((c) => `<span class="chip3">${esc(c)}${d.m.some((m) => m.c === c) ? '' : ` <button type="button" class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" onclick="delComp(this.dataset.c)">✕</button>`}</span>`).join('')}</div>
+   <div class="chips" style="margin:6px 0">${comps.map((c) => `<span class="chip3">${esc(c)}${d.m.some((m) => m.c === c) ? '' : ` <button type="button" class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" data-action="ev" data-ev-click="e83">✕</button>`}</span>`).join('')}</div>
    <form onsubmit="return addComp(this)"><label>Adicionar campeonato<input name="c" list="dl-comps" autocomplete="off" placeholder="Digite e escolha" required></label><button class="btn">Adicionar</button></form>
    <p class="sub">Só os campeonatos desta lista aparecem ao registrar partidas. Quem já tem partidas não pode ser removido.</p></details>`;
 }
@@ -10042,10 +10369,10 @@ function empTr(t) {
   if (!e) return '';
   return ' · ' + [empDur(e.m), empOpt(e)].filter(Boolean).join(' · ');
 }
-const empDurSel = (m, fn) =>
-  `<select onchange="${fn}">${[6, 12, 24].map((x) => `<option value="${x}" ${+m === x ? 'selected' : ''}>${empDur(x)}</option>`).join('')}</select>`;
+const empDurSel = (m, k) =>
+  `<select data-action="ev" data-ev-change="e84" data-p0="${k}">${[6, 12, 24].map((x) => `<option value="${x}" ${+m === x ? 'selected' : ''}>${empDur(x)}</option>`).join('')}</select>`;
 const loanFields = () =>
-  `<label class="lf" style="display:none">Duração do empréstimo<select name="em"><option value="6">6 meses</option><option value="12" selected>1 ano</option><option value="24">2 anos</option></select></label><label class="lf" style="display:none">Janela<select name="jw"><option value="1">1ª janela</option><option value="2">2ª janela</option></select></label><label class="chk sw lf" style="display:none"><input type="checkbox" name="eopt" onchange="updLoan(this.form)"><span>Tem opção de compra</span></label><label class="lfv" style="display:none">Valor da opção de compra (milhões)<input type="number" name="eov" step="any" min="0" inputmode="decimal"></label>`;
+  `<label class="lf" style="display:none">Duração do empréstimo<select name="em"><option value="6">6 meses</option><option value="12" selected>1 ano</option><option value="24">2 anos</option></select></label><label class="lf" style="display:none">Janela<select name="jw"><option value="1">1ª janela</option><option value="2">2ª janela</option></select></label><label class="chk sw lf" style="display:none"><input type="checkbox" name="eopt" data-action="ev" data-ev-change="e85"><span>Tem opção de compra</span></label><label class="lfv" style="display:none">Valor da opção de compra (milhões)<input type="number" name="eov" step="any" min="0" inputmode="decimal"></label>`;
 function updLoan(f) {
   if (!f) return;
   const el = f.elements;
@@ -10129,12 +10456,12 @@ function empEdit(p) {
     e = p.emp;
   const base = `<label>Vínculo<select data-action="run" data-on="change" data-fn="empMode" data-n="${k}" data-val="1"><option value="" ${e ? '' : 'selected'}>Contrato com o meu clube</option><option value="in" ${e ? 'selected' : ''}>Emprestado ao meu clube</option></select></label>`;
   if (!e) return `<div class="ef lnbox">${base}</div>`;
-  return `<div class="ef lnbox">${base}<label>Clube de origem<input value="${esc(e.cl || '')}" list="dl-times" autocomplete="off" onchange="empSet(${k},'cl',this.value)"></label><label>Duração${empDurSel(e.m, `empSet(${k},'m',+this.value)`)}</label><label>Janela<select data-action="empJan" data-k="${k}"><option value="1">1ª janela</option><option value="2" ${e.jw === 2 ? 'selected' : ''}>2ª janela</option></select></label><label class="chk sw"><input type="checkbox" ${e.opt ? 'checked' : ''} onchange="empSet(${k},'opt',this.checked?1:0)"><span>Tem opção de compra</span></label>${e.opt ? `<label>Valor da compra (milhões)<input id="empov-${k}" type="number" step="any" min="0" inputmode="decimal" value="${e.ov || ''}" onchange="empSet(${k},'ov',num(this.value))"></label><button type="button" class="sm" onclick="empDeal(${k},'compra')">Comprar jogador</button>` : ''}${e.t === 'in' ? `<button type="button" class="sm" data-action="devolver" data-k="${k}">Devolver ao clube</button>` : ''}</div>`;
+  return `<div class="ef lnbox">${base}<label>Clube de origem<input value="${esc(e.cl || '')}" list="dl-times" autocomplete="off" data-action="ev" data-ev-change="e86" data-p0="${k}"></label><label>Duração${empDurSel(e.m, k)}</label><label>Janela<select data-action="empJan" data-k="${k}"><option value="1">1ª janela</option><option value="2" ${e.jw === 2 ? 'selected' : ''}>2ª janela</option></select></label><label class="chk sw"><input type="checkbox" ${e.opt ? 'checked' : ''} data-action="ev" data-ev-change="e87" data-p0="${k}"><span>Tem opção de compra</span></label>${e.opt ? `<label>Valor da compra (milhões)<input id="empov-${k}" type="number" step="any" min="0" inputmode="decimal" value="${e.ov || ''}" data-action="ev" data-ev-change="e88" data-p0="${k}"></label><button type="button" class="sm" data-action="ev" data-ev-click="e89" data-p0="${k}">Comprar jogador</button>` : ''}${e.t === 'in' ? `<button type="button" class="sm" data-action="devolver" data-k="${k}">Devolver ao clube</button>` : ''}</div>`;
 }
 function empOutBox(p) {
   const k = p.k,
     e = p.emp;
-  return `<details class="ed"><summary>Empréstimo</summary><div class="ef"><label>Clube<input value="${esc(e.cl || '')}" list="dl-times" autocomplete="off" onchange="empSet(${k},'cl',this.value)"></label><label>Duração${empDurSel(e.m, `empSet(${k},'m',+this.value)`)}</label><label>Janela<select data-action="empJan" data-k="${k}"><option value="1">1ª janela</option><option value="2" ${e.jw === 2 ? 'selected' : ''}>2ª janela</option></select></label><label class="chk sw"><input type="checkbox" ${e.opt ? 'checked' : ''} onchange="empSet(${k},'opt',this.checked?1:0)"><span>Tem opção de compra</span></label>${e.opt ? `<label>Valor da compra (milhões)<input id="empov-${k}" type="number" step="any" min="0" inputmode="decimal" value="${e.ov || ''}" onchange="empSet(${k},'ov',num(this.value))"></label><button type="button" class="sm" onclick="empDeal(${k},'venda')">Clube comprou</button>` : ''}<button type="button" class="sm" data-action="run" data-on="click" data-fn="empBack" data-n="${k}">Voltou ao clube</button></div></details>`;
+  return `<details class="ed"><summary>Empréstimo</summary><div class="ef"><label>Clube<input value="${esc(e.cl || '')}" list="dl-times" autocomplete="off" data-action="ev" data-ev-change="e86" data-p0="${k}"></label><label>Duração${empDurSel(e.m, k)}</label><label>Janela<select data-action="empJan" data-k="${k}"><option value="1">1ª janela</option><option value="2" ${e.jw === 2 ? 'selected' : ''}>2ª janela</option></select></label><label class="chk sw"><input type="checkbox" ${e.opt ? 'checked' : ''} data-action="ev" data-ev-change="e87" data-p0="${k}"><span>Tem opção de compra</span></label>${e.opt ? `<label>Valor da compra (milhões)<input id="empov-${k}" type="number" step="any" min="0" inputmode="decimal" value="${e.ov || ''}" data-action="ev" data-ev-change="e88" data-p0="${k}"></label><button type="button" class="sm" data-action="ev" data-ev-click="e90" data-p0="${k}">Clube comprou</button>` : ''}<button type="button" class="sm" data-action="run" data-on="click" data-fn="empBack" data-n="${k}">Voltou ao clube</button></div></details>`;
 }
 function carryPlayer(p) {
   const { ovr, base, out, ent, emp, ...r } = p;
@@ -10262,13 +10589,12 @@ function vElenco() {
    
    <label>Pé<select name="foot">${FOOT.map((x) => `<option>${x}</option>`).join('')}</select></label>
    
-   <label>Situação<select name="sit" onchange="updLoan(this.form)"><option value="">Contrato com o meu clube</option><option value="in">Emprestado ao meu clube</option><option value="out">Meu jogador, emprestado a outro clube</option></select></label>
+   <label>Situação<select name="sit" data-action="ev" data-ev-change="e85"><option value="">Contrato com o meu clube</option><option value="in">Emprestado ao meu clube</option><option value="out">Meu jogador, emprestado a outro clube</option></select></label>
    <label class="lf" style="display:none">Clube do empréstimo<input name="ecl" list="dl-times" autocomplete="off" placeholder="Digite e escolha"></label>
    ${loanFields()}
    <details class="ini"><summary>Estatísticas já acumuladas (opcional)</summary><div class="ef">${sx.map(([n, t]) => `<label>${t}<input type="number" name="${n}" min="0"></label>`).join('')}<label>Nota média<input type="number" name="sn" min="0" max="10" step="0.1"></label></div><p class="sub">Para números de antes do app. As partidas registradas daqui para frente somam por cima.</p></details>
-   <button class="btn">Adicionar jogador</button></form></details>
+   <button class="btn">Adicionar jogador</button></form>${srcs.length ? `<form class="import-squad" onsubmit="return impSquad(this)"><label>Importar jogadores da temporada anterior<select name="src">${srcs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label><button class="sm">Importar jogadores</button></form>` : ''}</details>
 
-  ${srcs.length ? `<form class="import-squad" onsubmit="return impSquad(this)"><label>Importar jogadores da temporada anterior<select name="src">${srcs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label><button class="sm">Importar jogadores</button></form>` : ''}
   ${elTools(cnt, sec)}
   ${
     l.length
@@ -10278,9 +10604,9 @@ function vElenco() {
               o = editK === p.k,
               b = p.base || {};
             const ni = (f, x) =>
-              `<td data-label="${LB[f]}"><input class="ni${(f === 'n' ? b.n != null : !!b[f]) ? ' ov' : ''}" type="number" min="0" ${f === 'n' ? 'step="0.1" max="10"' : ''} value="${x}" aria-label="${LB[f]} de ${esc(p.n)}" onchange="pov(${i},'${f}',this.value)"></td>`;
+              `<td data-label="${LB[f]}"><input class="ni${(f === 'n' ? b.n != null : !!b[f]) ? ' ov' : ''}" type="number" min="0" ${f === 'n' ? 'step="0.1" max="10"' : ''} value="${x}" aria-label="${LB[f]} de ${esc(p.n)}" data-action="ev" data-ev-change="e91" data-p0="${f}" data-p1="${i}"></td>`;
             const ei = (f, lab, t, ex) =>
-              `<label>${lab}<input type="${t}" ${ex || ''} value="${esc(p[f] || '')}" onchange="pe(${i},'${f}',${t === 'number' ? '+this.value' : 'this.value'})"></label>`;
+              `<label>${lab}<input type="${t}" ${ex || ''} value="${esc(p[f] || '')}" data-action="ev" data-ev-change="e92" data-p0="${f}" data-p1="${i}"></label>`;
             const info = [
               natTag(p.nat),
               p.id ? p.id + 'A' : '',
@@ -10288,7 +10614,7 @@ function vElenco() {
             ]
               .filter(Boolean)
               .join(' · ');
-            return `<tr><td data-label="Jogador" style="box-shadow:inset 4px 0 0 var(--s-${sectorOf(p.pos)})">${p.nr ? `<span class="nn">${p.nr}</span> ` : ''}${esc(p.n)}<button type="button" class="pf-btn" onclick="event.stopPropagation();perfilOpen(${p.k})" aria-label="Ver perfil">${PF_ICO}</button>${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${p.emp ? ` <span class="emp" title="${esc(empLine(p))}">EMP</span>` : ''}${s.mv ? ' <span class="mv" title="Melhor da partida">★' + s.mv + '</span>' : ''}<div class="sub">${posBadge(p.pos)} ${esc(info)}</div>${p.emp ? `<div class="sub emp-l">${esc(empLine(p))}</div>` : ''}</td><td data-label="Nota"><span class="rating ${ratingClass(s.n)}">${s.nt}</span></td><td data-label="Overall" class="${ovClass(p.ov)}">${p.ov || '–'}</td>${ni('j', s.j)}${ni('g', s.g)}${ni('a', s.a)}<td data-label="G+A">${s.g + s.a}</td><td data-label="G+A/J">${fm2(s.j ? (s.g + s.a) / s.j : 0)}</td><td data-label="MIN">${s.mn}</td><td data-label="DEF">${p.pos === 'GOL' ? s.df : '–'}</td><td data-label="G+A/90">${fm2(p90(s))}</td>${ni('y', s.y)}${ni('r', s.r)}<td data-label="Ações" class="act"><button class="sm" aria-label="Editar ${esc(p.n)}" data-action="run" data-on="click" data-fn="ed" data-n="${p.k}">${o ? 'Fechar' : '✎'}</button><button class="x" aria-label="Remover ${esc(p.n)}" onclick="del('p',${i})">✕</button></td></tr>${o ? `<tr class="er"><td colspan="14"><div class="ef">${ei('n', 'Nome', 'text')}${ei('nr', 'Número', 'number', 'min="1" max="99"')}${ei('nat', 'Nacionalidade', 'text', 'list="dl-nat" autocomplete="off"')}<label>Posição<select onchange="pe(${i},'pos',this.value)">${posOpts(p.pos)}</select></label>${ei('id', 'Idade', 'number')}${ei('ov', 'Overall', 'number')}<label>Pé<select onchange="pe(${i},'foot',this.value)">${FOOT.map((x) => `<option ${x === p.foot ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>${empEdit(p)}</td></tr>` : ''}`;
+            return `<tr><td data-label="Jogador" style="box-shadow:inset 4px 0 0 var(--s-${sectorOf(p.pos)})">${p.nr ? `<span class="nn">${p.nr}</span> ` : ''}${esc(p.n)}<button type="button" class="pf-btn" data-action="ev" data-ev-click="e93" data-p0="${p.k}" aria-label="Ver perfil">${PF_ICO}</button>${isCap(p) ? ' <span class="cap" title="Capitão">C</span>' : ''}${p.emp ? ` <span class="emp" title="${esc(empLine(p))}">EMP</span>` : ''}${s.mv ? ' <span class="mv" title="Melhor da partida">★' + s.mv + '</span>' : ''}<div class="sub">${posBadge(p.pos)} ${esc(info)}</div>${p.emp ? `<div class="sub emp-l">${esc(empLine(p))}</div>` : ''}</td><td data-label="Nota"><span class="rating ${ratingClass(s.n)}">${s.nt}</span></td><td data-label="Overall" class="${ovClass(p.ov)}">${p.ov || '–'}</td>${ni('j', s.j)}${ni('g', s.g)}${ni('a', s.a)}<td data-label="G+A">${s.g + s.a}</td><td data-label="G+A/J">${fm2(s.j ? (s.g + s.a) / s.j : 0)}</td><td data-label="MIN">${s.mn}</td><td data-label="DEF">${p.pos === 'GOL' ? s.df : '–'}</td><td data-label="G+A/90">${fm2(p90(s))}</td>${ni('y', s.y)}${ni('r', s.r)}<td data-label="Ações" class="act"><button class="sm" aria-label="Editar ${esc(p.n)}" data-action="run" data-on="click" data-fn="ed" data-n="${p.k}">${o ? 'Fechar' : '✎'}</button><button class="x" aria-label="Remover ${esc(p.n)}" data-action="ev" data-ev-click="e94" data-p0="${i}">✕</button></td></tr>${o ? `<tr class="er"><td colspan="14"><div class="ef">${ei('n', 'Nome', 'text')}${ei('nr', 'Número', 'number', 'min="1" max="99"')}${ei('nat', 'Nacionalidade', 'text', 'list="dl-nat" autocomplete="off"')}<label>Posição<select data-action="ev" data-ev-change="e95" data-p0="${i}">${posOpts(p.pos)}</select></label>${ei('id', 'Idade', 'number')}${ei('ov', 'Overall', 'number')}<label>Pé<select data-action="ev" data-ev-change="e96" data-p0="${i}">${FOOT.map((x) => `<option ${x === p.foot ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>${empEdit(p)}</td></tr>` : ''}`;
           })
           .join(
             '',
@@ -10297,12 +10623,12 @@ function vElenco() {
   }
   ${
     out.length
-      ? `<h3>Saíram do clube</h3>${out
+      ? `<details class="ini" open><summary>Saíram do clube</summary>${out
           .map((p) => {
             const s = stats(p);
             return `<div class="row"><span></span><div>${esc(p.n)}<div class="sub">${p.out === 'venda' ? 'Vendido' : p.out === 'devolvido' ? 'Devolvido ao clube' : 'Cedido por empréstimo'} · ${s.j} jogos · ${s.g} gols · ${s.a} ass.</div>${p.out === 'empout' && p.emp ? `<div class="sub emp-l">${esc(empLine(p))}</div>${empOutBox(p)}` : ''}</div><span></span><span></span></div>`;
           })
-          .join('')}<p class="sub">Para desfazer uma saída, apague a transferência na aba Transferências.</p>`
+          .join('')}<p class="sub">Para desfazer uma saída, apague a transferência na aba Transferências.</p></details>`
       : ''
   }`;
 }
@@ -10408,7 +10734,7 @@ function vTransfBase() {
         )
       : ''
   }
-  ${l.length ? l.map(([t, i]) => `<div class="mrow"><div class="row"><span class="sc ${sg(t) > 0 ? 'pos' : 'neg'}">${sg(t) > 0 ? '+' : '−'}${fm(t.v)}</span><div><div>${esc(t.j)}</div><div class="sub">${t.sw ? 'Troca · ' : ''}${TL[t.tipo] || ''} ${esc(t.cl || '—')}${esc(empTr(t))}</div></div><span></span><button class="x" aria-label="Apagar transferência" data-action="run" data-on="click" data-fn="delT" data-n="${i}">✕</button></div><details class="ed" ${openT === i ? 'open' : ''}><summary>Editar</summary><div class="ef">${tfld(i, t, 'j', 'Jogador')}${tfld(i, t, 'cl', 'Clube', 'list="dl-times" autocomplete="off"')}<label>Valor (milhões)<input type="number" step="any" min="0" value="${t.v}" onchange="te(${i},'v',num(this.value))"></label></div></details></div>`).join('') : '<p class="empty">Nenhuma transferência nesta temporada.</p>'}${l.length ? '</details>' : ''}`;
+  ${l.length ? l.map(([t, i]) => `<div class="mrow"><div class="row"><span class="sc ${sg(t) > 0 ? 'pos' : 'neg'}">${sg(t) > 0 ? '+' : '−'}${fm(t.v)}</span><div><div>${esc(t.j)}</div><div class="sub">${t.sw ? 'Troca · ' : ''}${TL[t.tipo] || ''} ${esc(t.cl || '—')}${esc(empTr(t))}</div></div><span></span><button class="x" aria-label="Apagar transferência" data-action="run" data-on="click" data-fn="delT" data-n="${i}">✕</button></div><details class="ed" ${openT === i ? 'open' : ''}><summary>Editar</summary><div class="ef">${tfld(i, t, 'j', 'Jogador')}${tfld(i, t, 'cl', 'Clube', 'list="dl-times" autocomplete="off"')}<label>Valor (milhões)<input type="number" step="any" min="0" value="${t.v}" data-action="ev" data-ev-change="e97" data-p0="${i}"></label></div></details></div>`).join('') : '<p class="empty">Nenhuma transferência nesta temporada.</p>'}${l.length ? '</details>' : ''}`;
 }
 
 const finOf = (d) => d.fin || {};
@@ -10956,7 +11282,7 @@ function filterClubRankRows(q) {
 function vChampions() {
   const season = sub.champSeason && S.order.includes(sub.champSeason) ? sub.champSeason : S.cur,
     all = S.order.slice().reverse();
-  return `<details class="stats-extra"><summary>Campeões das competições</summary><p class="sub">Registre o campeão e, se quiser, o vice de cada torneio, mesmo que seu clube não tenha participado. Os dois pontuam no ranking interno (o vice com bônus menor) e o título pode gerar notícia.</p><form onsubmit="return registerChampion(this)"><label>Temporada<select name="season" onchange="sub.champSeason=this.value;render()">${all.map((s) => `<option value="${esc(s)}" ${s === season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label><label>Competição<input name="comp" list="dl-comps" autocomplete="off" placeholder="Ex.: UEFA Champions League" required></label><label>Clube campeão<input name="club" list="dl-times" autocomplete="off" placeholder="Ex.: Bayern de Munique" required></label><label>Clube vice (opcional)<input name="vice" list="dl-times" autocomplete="off" placeholder="Ex.: Real Madrid"></label><button class="btn">Registrar campeão</button></form>${all
+  return `<details class="stats-extra"><summary>Campeões das competições</summary><p class="sub">Registre o campeão e, se quiser, o vice de cada torneio, mesmo que seu clube não tenha participado. Os dois pontuam no ranking interno (o vice com bônus menor) e o título pode gerar notícia.</p><form onsubmit="return registerChampion(this)"><label>Temporada<select name="season" data-action="ev" data-ev-change="e98">${all.map((s) => `<option value="${esc(s)}" ${s === season ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label><label>Competição<input name="comp" list="dl-comps" autocomplete="off" placeholder="Ex.: UEFA Champions League" required></label><label>Clube campeão<input name="club" list="dl-times" autocomplete="off" placeholder="Ex.: Bayern de Munique" required></label><label>Clube vice (opcional)<input name="vice" list="dl-times" autocomplete="off" placeholder="Ex.: Real Madrid"></label><button class="btn">Registrar campeão</button></form>${all
     .map((s) => {
       const champs = seasonChampions(s),
         lang = appLanguage(),
@@ -10972,7 +11298,7 @@ function vChampions() {
               : champs.length === 1
                 ? 'campeão'
                 : 'campeões';
-      return `<details class="season-champions"><summary>${esc(s)} · ${champs.length} ${count}</summary>${champs.length ? champs.map((c) => `<div class="row"><span>${trophy(c.competition, 30)}</span><div><b>${esc(c.competition)}</b><div class="sub">${esc(c.club)}${c.vice ? ' · vice: ' + esc(c.vice) : ''}</div></div><span></span><button class="x" aria-label="Remover campeão de ${esc(c.competition)} em ${esc(s)}" data-season="${esc(s)}" data-comp="${esc(c.competition)}" onclick="removeChampion(this.dataset.season,this.dataset.comp)">✕</button></div>`).join('') : '<p class="sub">Nenhum campeão registrado nesta temporada.</p>'}</details>`;
+      return `<details class="season-champions"><summary>${esc(s)} · ${champs.length} ${count}</summary>${champs.length ? champs.map((c) => `<div class="row"><span>${trophy(c.competition, 30)}</span><div><b>${esc(c.competition)}</b><div class="sub">${esc(c.club)}${c.vice ? ' · vice: ' + esc(c.vice) : ''}</div></div><span></span><button class="x" aria-label="Remover campeão de ${esc(c.competition)} em ${esc(s)}" data-season="${esc(s)}" data-comp="${esc(c.competition)}" data-action="ev" data-ev-click="e99">✕</button></div>`).join('') : '<p class="sub">Nenhum campeão registrado nesta temporada.</p>'}</details>`;
     })
     .join('')}</details>`;
 }
@@ -10988,7 +11314,7 @@ function vTemp() {
       const x = S.data[s],
         r = rec(x),
         ch = seasonChampions(s).filter((c) => norm(c.club) === norm(S.club));
-      return `<div class="row"><span class="sc">${esc(s)}</span><div><div>${r.j} J · ${r.v}V ${r.e}E ${r.l}D · ${r.gp}:${r.gc} G${ch.length ? ' · ' + ch.map((c) => trophy(c.competition, 24)).join(' ') : ''}</div></div><button class="sm" data-action="run" data-on="click" data-fn="showBalance" data-s="${esc(s)}">Balanço</button> <button class="sm" onclick="tab='partidas';goSeason('${jq(s)}')">Abrir</button>${S.order.length > 1 ? (seasonDeleteConfirm === s ? `<span class="season-delete-confirm"><button class="sm" data-action="run" data-on="click" data-fn="delSeason" data-s="${esc(s)}">Apagar mesmo</button> <button class="sm" onclick="seasonDeleteConfirm=null;render()">Cancelar</button></span>` : `<button class="x" aria-label="Apagar temporada ${esc(s)}" data-action="run" data-on="click" data-fn="delSeason" data-s="${esc(s)}">✕</button>`) : '<span></span>'}</div>`;
+      return `<div class="row"><span class="sc">${esc(s)}</span><div><div>${r.j} J · ${r.v}V ${r.e}E ${r.l}D · ${r.gp}:${r.gc} G${ch.length ? ' · ' + ch.map((c) => trophy(c.competition, 24)).join(' ') : ''}</div></div><button class="sm" data-action="run" data-on="click" data-fn="showBalance" data-s="${esc(s)}">Balanço</button> <button class="sm" data-action="ev" data-ev-click="e100" data-p0="${esc(s)}">Abrir</button>${S.order.length > 1 ? (seasonDeleteConfirm === s ? `<span class="season-delete-confirm"><button class="sm" data-action="run" data-on="click" data-fn="delSeason" data-s="${esc(s)}">Apagar mesmo</button> <button class="sm" data-action="ev" data-ev-click="e101">Cancelar</button></span>` : `<button class="x" aria-label="Apagar temporada ${esc(s)}" data-action="run" data-on="click" data-fn="delSeason" data-s="${esc(s)}">✕</button>`) : '<span></span>'}</div>`;
     })
     .join('')}</details>
   ${vChampions()}
@@ -13184,7 +13510,7 @@ async function fifaCamOpen() {
       <p class="fcam-st" id="fcam-st">⏳ Abrindo câmera…</p>
       <div class="fcam-list" id="fcam-list"></div>
       <div class="fcam-acts">
-        <button type="button" class="fcam-btn" onclick="fifaCamRunScan(true)">⚡ Ler agora</button>
+        <button type="button" class="fcam-btn" data-action="ev" data-ev-click="e102">⚡ Ler agora</button>
         <button type="button" class="fcam-btn" data-action="camFoto">📸 Foto</button>
         <button type="button" class="fcam-btn" id="fcam-pause" data-action="run" data-on="click" data-fn="fifaCamPause">⏸ Pausar</button>
         <button type="button" class="fcam-btn fcam-ok" id="fcam-ok" data-action="run" data-on="click" data-fn="fifaCamClose">Fechar</button>

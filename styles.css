@@ -5998,6 +5998,7 @@ nav#tabs>button[aria-selected='true']{opacity:1;background:color-mix(in srgb,var
 #app .cal-vs>div{display:flex;flex-direction:column;align-items:center;gap:6px;overflow-wrap:anywhere}
 #app .cal-vs>div>:not(b){width:54px;height:54px;object-fit:contain}
 #app .cal-vs strong{font-size:32px;line-height:54px}
+#app .cal-card.rs{margin:0 0 14px;padding:8px 10px;font-size:12px}#app .cal-card.rs>div:first-child{font-size:12px}#app .cal-card.rs .cal-rd{margin-top:2px;padding:0 8px;font-size:11px}#app .cal-card.rs .cal-vs{margin-top:4px}#app .cal-card.rs .cal-vs>div{flex-direction:row;justify-content:center;gap:6px}#app .cal-card.rs .cal-vs>div>:not(b){width:26px;height:26px}#app .cal-card.rs .cal-vs strong{font-size:18px;line-height:26px}#app .cal-card.rs .sub{margin:2px 0 4px;font-size:11px}#app .cal-card.rs .btn{min-height:0;margin:0;padding:5px 18px;font-size:13px}
 #app .cal-plus{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;font-size:32px;line-height:1;color:var(--onacc);background:linear-gradient(135deg,var(--acc),var(--win));box-shadow:0 8px 22px rgba(0,0,0,.4);z-index:40}
 body:has(.cal-plus) .fab{display:none}
 #app .cal-modal{display:flex;align-items:center;justify-content:center;padding:12px;z-index:1000}

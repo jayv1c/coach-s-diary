@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.73.0';
+const APP_VERSION = '1.74.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -8588,7 +8588,7 @@ function onAct(e) {
     k = el.dataset.k;
   if (a === 'ai') {
     if (sbm) e.preventDefault();
-    if (clk || sbm) aiAct(el.dataset.op, sbm);
+    if (clk || sbm) aiAct(el.dataset.op, sbm, el);
   } else if (a === 'calBg') {
     if (clk && e.target === el) calPick(el.dataset.s);
   } else if (a === 'calForm') {
@@ -9203,11 +9203,29 @@ function aiDraw() {
     m.id = 'aim';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp-c"><div class="lp-h"><b>💬 Assistente</b><span><button type="button" class="sm" data-action="ai" data-op="clear">Limpar</button> <button type="button" class="sm" data-action="ai" data-op="close">Fechar</button></span></div>${AIH.length ? '' : '<p class="sub">Pergunte sobre esta carreira.</p>'}${AIH.map((x) => `<p style="white-space:pre-wrap"><b>${x.role === 'user' ? 'Você' : 'Assistente'}:</b> ${esc(x.text)}</p>`).join('')}${AIBUSY ? '<p class="sub">Analisando…</p>' : ''}<form data-action="ai" data-op="send"><label class="so">Pergunta<input id="ai-q" autocomplete="off" maxlength="500"></label><button type="submit" class="btn" ${AIBUSY ? 'disabled' : ''}>Enviar</button></form></div>`;
+  // Escapa primeiro; só depois transforma **negrito**, títulos e listas do Gemini.
+  const fmt = (t) =>
+    esc(t)
+      .replace(/^#{1,4} (.*)$/gm, '<b>$1</b>')
+      .replace(/^\s*[*-] +/gm, '• ')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const msgs = AIH.map((x) => `<div class="ai-msg${x.role === 'user' ? ' me' : ''}">${fmt(x.text)}</div>`).join('');
+  const sugs = ['Maior artilheiro', 'Quem deu mais assistências?', 'Como foi a última temporada?']
+    .map((q) => `<button type="button" class="chip2" data-action="ai" data-op="sug">${q}</button>`)
+    .join('');
+  m.innerHTML = `<div class="lp-c"><div class="lp-h"><b>💬 Assistente</b><span><button type="button" data-action="ai" data-op="clear" aria-label="Limpar conversa">🗑</button><button type="button" data-action="ai" data-op="close" aria-label="Fechar">✕</button></span></div><div class="ai-log" aria-live="polite">${msgs || '<p class="sub">Pergunte sobre esta carreira.</p>' + sugs}${AIBUSY ? '<p class="sub">Analisando…</p>' : ''}</div><form data-action="ai" data-op="send"><input id="ai-q" autocomplete="off" maxlength="500" placeholder="Pergunte algo…" aria-label="Pergunta"><button type="submit" aria-label="Enviar" ${AIBUSY ? 'disabled' : ''}>➤</button></form></div>`;
   document.getElementById('ai-q').value = typed;
-  m.firstElementChild.scrollTop = m.firstElementChild.scrollHeight;
+  const log = m.querySelector('.ai-log'),
+    last = log.querySelector('.ai-msg:last-of-type');
+  // Resposta longa começa a ser lida do início.
+  log.scrollTop = !AIBUSY && last ? last.offsetTop - log.offsetTop : log.scrollHeight;
 }
-async function aiAct(op, sbm) {
+async function aiAct(op, sbm, el) {
+  if (op === 'sug') {
+    document.getElementById('ai-q').value = el.textContent;
+    op = 'send';
+    sbm = true;
+  }
   const open = document.getElementById('aim');
   if (op === 'close' || (op === 'open' && open)) {
     if (open) open.remove();

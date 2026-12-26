@@ -6019,5 +6019,14 @@ body:has(.cal-plus) .fab{display:none}
 /* Assistente: botão no canto esquerdo e janela flutuante */
 #aifab{left:14px;right:auto;display:block}
 #aim{position:fixed;left:10px;bottom:calc(132px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 20px));z-index:40}
-#aim .lp-c{max-height:55vh;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#aim .so{display:grid;gap:4px;margin:0 0 8px}#aim input{width:100%}#aim .btn{width:100%}
+#aim .lp-c{display:flex;flex-direction:column;max-height:60vh;overflow:hidden;padding:12px;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:400 14px/1.55 Inter,system-ui,sans-serif}
+#aim .lp-h b{font:700 15px Sora,sans-serif}
+#aim .lp-h button{border:0;background:none;color:var(--ink);font-size:16px;padding:6px 10px;cursor:pointer}
+#aim .ai-log{display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow-y:auto;min-height:0;scrollbar-width:thin;position:relative}
+#aim .ai-msg{flex:none;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#aim .ai-msg.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--acc);color:var(--onacc)}
+#aim .chip2{flex:none;font:600 13px Inter,system-ui,sans-serif}
+#aim form{display:flex;gap:8px;margin:10px 0 0}
+#aim input{flex:1;min-width:0;margin:0;border-radius:999px;font:400 14px Inter,system-ui,sans-serif;padding:10px 14px}
+#aim form button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:17px;cursor:pointer}
+#aim form button:disabled{opacity:.5}

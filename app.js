@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.72.0';
+const APP_VERSION = '1.73.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -9117,7 +9117,7 @@ function totalSeasons() {
 const lineupOn = () => (S.lu === undefined ? true : !!S.lu);
 // Assistente (Gemini). A chave fica só neste aparelho, fora do backup e da nuvem.
 const AI_KEY = 'gemini-key',
-  AI_MODEL = 'gemini-3.5-flash-lite';
+  AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 let AIH = [],
   AIC = '',
   AIBUSY = false;
@@ -9133,7 +9133,35 @@ function aiBox() {
 }
 // Resumo compacto da carreira aberta, com os totais já calculados pelo app.
 function aiData() {
+  // Totais por jogador em todas as temporadas, agrupados como no Histórico geral.
+  const H = {};
+  S.order.forEach((sn) =>
+    S.data[sn].p.forEach((p) => {
+      const t = stats(p, S.data[sn]),
+        h = (H[p.k] = H[p.k] || { nome: p.n, J: 0, G: 0, A: 0, ns: 0, nw: 0, porTemporada: [] });
+      h.nome = p.n;
+      h.J += t.j;
+      h.G += t.g;
+      h.A += t.a;
+      if (t.n != null) {
+        h.ns += t.n * Math.max(t.j, 1);
+        h.nw += Math.max(t.j, 1);
+      }
+      h.porTemporada.push(`${sn}: ${t.j}J ${t.g}G ${t.a}A`);
+    }),
+  );
+  const all = Object.values(H).map(({ ns, nw, ...h }) => ({ ...h, GA: h.G + h.A, nota: nw ? +(ns / nw).toFixed(2) : null }));
+  const top = (f, list = all) =>
+    [...list].sort((a, b) => b[f] - a[f]).slice(0, 15).map((h, i) => `${i + 1}. ${h.nome}: ${h[f]}`);
   return JSON.stringify({
+    rankingsDeTodasAsTemporadas: {
+      gols: top('G'),
+      assistencias: top('A'),
+      participacoesEmGol: top('GA'),
+      jogos: top('J'),
+      notaMediaMinimo5Jogos: top('nota', all.filter((h) => h.J >= 5 && h.nota != null)),
+    },
+    totaisPorJogador: all,
     clube: S.club,
     temporadaAtual: S.cur,
     temporadas: S.order.map((sn) => {
@@ -9169,17 +9197,23 @@ function aiData() {
 }
 function aiDraw() {
   let m = document.getElementById('aim');
+  const typed = (document.getElementById('ai-q') || {}).value || '';
   if (!m) {
     m = document.createElement('div');
     m.id = 'aim';
     document.body.appendChild(m);
   }
-  m.innerHTML = `<div class="lp"><div class="lp-c"><div class="lp-h"><b>💬 Assistente</b><button type="button" class="sm" data-action="ai" data-op="close">Fechar</button></div>${AIH.length ? '' : '<p class="sub">Pergunte sobre esta carreira. Ex.: como fui contra o PSG?</p>'}${AIH.map((x) => `<p style="white-space:pre-wrap"><b>${x.role === 'user' ? 'Você' : 'Assistente'}:</b> ${esc(x.text)}</p>`).join('')}${AIBUSY ? '<p class="sub">Analisando…</p>' : ''}<form data-action="ai" data-op="send"><label class="so">Pergunta<input id="ai-q" autocomplete="off" maxlength="500"></label><button type="submit" class="btn" ${AIBUSY ? 'disabled' : ''}>Enviar</button></form></div></div>`;
+  m.innerHTML = `<div class="lp-c"><div class="lp-h"><b>💬 Assistente</b><span><button type="button" class="sm" data-action="ai" data-op="clear">Limpar</button> <button type="button" class="sm" data-action="ai" data-op="close">Fechar</button></span></div>${AIH.length ? '' : '<p class="sub">Pergunte sobre esta carreira.</p>'}${AIH.map((x) => `<p style="white-space:pre-wrap"><b>${x.role === 'user' ? 'Você' : 'Assistente'}:</b> ${esc(x.text)}</p>`).join('')}${AIBUSY ? '<p class="sub">Analisando…</p>' : ''}<form data-action="ai" data-op="send"><label class="so">Pergunta<input id="ai-q" autocomplete="off" maxlength="500"></label><button type="submit" class="btn" ${AIBUSY ? 'disabled' : ''}>Enviar</button></form></div>`;
+  document.getElementById('ai-q').value = typed;
+  m.firstElementChild.scrollTop = m.firstElementChild.scrollHeight;
 }
 async function aiAct(op, sbm) {
-  if (op === 'close') {
-    const m = document.getElementById('aim');
-    if (m) m.remove();
+  const open = document.getElementById('aim');
+  if (op === 'close' || (op === 'open' && open)) {
+    if (open) open.remove();
+  } else if (op === 'clear') {
+    AIH = [];
+    aiDraw();
   } else if (op === 'key' || op === 'del') {
     const v = op === 'del' ? '' : document.getElementById('ai-key').value.trim();
     if (op === 'key' && !v) return;
@@ -9195,6 +9229,7 @@ async function aiAct(op, sbm) {
     if (op === 'open') return aiDraw();
     const q = sbm && document.getElementById('ai-q').value.trim();
     if (!q || AIBUSY) return;
+    document.getElementById('ai-q').value = '';
     AIH.push({ role: 'user', text: q });
     if (!aiKey()) {
       AIH.push({ role: 'model', text: 'Falta a chave. Vá em Configurações > Assistente.' });
@@ -9205,16 +9240,22 @@ async function aiAct(op, sbm) {
     const career = IX.cur;
     let text = '';
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiKey() },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: 'Você é o assistente de um modo carreira de futebol. Responda em português, curto, só com base nos DADOS. Se não houver a informação, diga. Partidas: [data, competição, adversário, local, placar do meu time x adversário, gols e assistências]. DADOS: ' + aiData() }],
-          },
-          contents: AIH.slice(-7).map((x) => ({ role: x.role, parts: [{ text: x.text }] })),
-        }),
-      });
+      const system = 'Você é o assistente de um modo carreira de futebol. Responda em português, curto, só com base nos DADOS. Para artilheiro, assistências, jogos e notas, copie os valores de rankingsDeTodasAsTemporadas e totaisPorJogador, sem somar de novo. Se duvidarem da resposta, confira os DADOS e só mude se eles mostrarem erro. Se não houver a informação, diga. Partidas: [data, competição, adversário, local, placar meu time x adversário, gols e assistências]. DADOS: ' + aiData();
+      const contents = AIH.slice(-7).map((x) => ({ role: x.role, parts: [{ text: x.text }] }));
+      let r;
+      // Tenta o modelo mais forte; se falhar (limite ou indisponível), usa o mais leve.
+      for (const [i, model] of AI_MODELS.entries()) {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiKey() },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: system }] },
+            contents,
+            generationConfig: i ? undefined : { thinkingConfig: { thinkingLevel: 'low' } },
+          }),
+        });
+        if (r.ok || r.status === 403) break;
+      }
       if (!r.ok)
         throw new Error(r.status === 429 ? 'Limite gratuito atingido. Tente mais tarde.' : r.status === 400 || r.status === 403 ? 'O Gemini recusou o pedido. Confira a chave.' : 'Erro do Gemini (' + r.status + ').');
       const j = await r.json();
@@ -11538,7 +11579,6 @@ function render() {
   app.innerHTML =
     (BROKEN ? '<p class="bkw">Não consegui ler esta carreira. Nada será salvo por cima dela. Não limpe os dados do navegador e peça ajuda para recuperar.</p>' : '') +
     banner() +
-    (tab === 'home' ? '<p><button type="button" class="btn" data-action="ai" data-op="open">💬 Assistente</button></p>' : '') +
     v;
   const saved = detailStates[tab] || {},
     counts = {};
@@ -12065,6 +12105,22 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function fabSync() {
+  let c = document.getElementById('aifab');
+  const win = document.getElementById('aim');
+  if (win && (MENU || AIC !== IX.cur)) win.remove();
+  if (MENU) {
+    if (c) c.remove();
+  } else if (!c) {
+    c = document.createElement('button');
+    c.id = 'aifab';
+    c.className = 'fab';
+    c.type = 'button';
+    c.dataset.action = 'ai';
+    c.dataset.op = 'open';
+    c.setAttribute('aria-label', 'Assistente');
+    c.textContent = '💬';
+    document.body.appendChild(c);
+  }
   let b = document.getElementById('fab');
   let on = true;
   try {

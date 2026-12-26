@@ -6015,3 +6015,9 @@ body:has(.cal-plus) .fab{display:none}
 #app .cal-form select,#app .cal-form input{width:100%}
 #app .cal-form .btn{grid-column:1/-1}
 #pkov.pkov{z-index:10010}
+
+/* Assistente: botão no canto esquerdo e janela flutuante */
+#aifab{left:14px;right:auto;display:block}
+#aim{position:fixed;left:10px;bottom:calc(132px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 20px));z-index:40}
+#aim .lp-c{max-height:55vh;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#aim .so{display:grid;gap:4px;margin:0 0 8px}#aim input{width:100%}#aim .btn{width:100%}

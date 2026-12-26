@@ -1,5 +1,6 @@
 # Histórico de versões
 
+- Versão 1.72.0: Assistente com Gemini; carreira ilegível não é sobrescrita; alteração feita durante o envio à nuvem não se perde; cópia baixada antes de carregar a nuvem num conflito.
 - Versão 1.71.0: substituições no leitor de print; histórico de lesões; defesas do goleiro em destaque.
 - Versão 1.70.1: leitor de print volta a ler o jogador selecionado.
 - Versão 1.70.0: onclick, onchange e oninput migrados para data-action.

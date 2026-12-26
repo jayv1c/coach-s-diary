@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.71.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.72.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html, app.js e styles.css: o aplicativo. Envie os três juntos.
@@ -68,7 +68,7 @@ Passo a passo (faça uma vez, de preferência no computador):
 7. No app, abra Configurações, Sincronizar com a nuvem, cole o código e toque em Salvar código. Digite um e-mail e uma senha (mínimo 6 caracteres) e toque em Criar conta.
 8. Em outro aparelho: instale o app, cole o mesmo código, escolha Entrar com o mesmo e-mail e senha. Os dados da carreira aparecem sozinhos.
 
-Como funciona: ao abrir o app e depois de alterações, ele sincroniza sozinho (dá para desligar). Se os dois aparelhos mudarem coisas diferentes antes de sincronizar, o app pergunta qual versão manter, e a versão descartada neste aparelho fica nas cópias automáticas. O backup em arquivo continua valendo como proteção extra. A senha não é guardada no aparelho, só a sessão.
+Como funciona: ao abrir o app e depois de alterações, ele sincroniza sozinho (dá para desligar). Se os dois aparelhos mudarem coisas diferentes antes de sincronizar, o app pergunta qual versão manter, e, se você escolher a nuvem, o app antes baixa um backup deste aparelho. O backup em arquivo continua valendo como proteção extra. A senha não é guardada no aparelho, só a sessão.
 
 
 ATUALIZAÇÃO v1.16.0+ (INDEXEDDB & RESTAURAÇÃO POR TEXTO):

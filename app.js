@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.71.0';
+const APP_VERSION = '1.72.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -761,14 +761,20 @@ function syncName() {
     saveIx();
   }
 }
+var BROKEN = false;
 function loadCur() {
+  BROKEN = false;
   S = fresh('Meu clube', { y: 2021 });
   try {
     const r = localStorage.getItem(keyOf(IX.cur));
     if (r) S = mig(JSON.parse(r));
-  } catch (e) {}
+    fix();
+  } catch (e) {
+    BROKEN = true;
+    S = fresh('Meu clube', { y: 2021 });
+  }
   fix();
-  syncName();
+  if (!BROKEN) syncName();
 }
 const nk = () => {
   let n = Math.max(1000, Number(S.nk) || 0);
@@ -850,6 +856,7 @@ function goSeason(s) {
   render();
 }
 const persist = () => {
+  if (BROKEN) return false;
   try {
     const clone = Object.assign({}, S, { img: {} });
     localStorage.setItem(keyOf(IX.cur), JSON.stringify(clone));
@@ -3979,6 +3986,7 @@ async function cloudPush() {
   try {
     await waitMediaReady();
   } catch (_) {}
+  const mark = CL.n || 0;
   const obj = JSON.parse(allJson(true)),
     imgs = {};
   const sw = async (m) => {
@@ -4002,7 +4010,8 @@ async function cloudPush() {
   const meta = { ts: Date.now(), device: cloudDevice(), v: 1 };
   await dbReq('/meta', 'PUT', meta);
   IX.cloudBase = meta.ts;
-  IX.cloudDirty = false;
+  IX.cloudDirty = (CL.n || 0) !== mark;
+  if (IX.cloudDirty && IX.cloudAuto !== false) CL.timer = setTimeout(() => cloudSync(true), 45000);
   saveIx();
 }
 async function cloudPull(meta) {
@@ -4046,7 +4055,7 @@ async function cloudPull(meta) {
   saveIx();
 }
 async function cloudSync(auto) {
-  if (CL.busy || !cloudIn() || !cloudReady()) return;
+  if (BROKEN || CL.busy || !cloudIn() || !cloudReady()) return;
   CL.busy = true;
   CL.last = Date.now();
   let msg = '',
@@ -4093,7 +4102,10 @@ async function cloudResolve(useCloud) {
   let msg = '',
     err = false;
   try {
-    if (useCloud) await cloudPull(c.meta);
+    if (useCloud) {
+      if (!(await downloadBk())) throw new Error('Não consegui baixar a cópia deste aparelho. Nada foi trocado.');
+      await cloudPull(c.meta);
+    }
     else await cloudPush();
     CL.conflict = null;
     IX.cloudLastAt = Date.now();
@@ -4170,6 +4182,7 @@ function cloudSaveCode() {
 }
 function cloudMark() {
   if (!cloudIn()) return;
+  CL.n = (CL.n || 0) + 1;
   if (!IX.cloudDirty) {
     IX.cloudDirty = true;
     saveIx();
@@ -5293,7 +5306,7 @@ function restoreText(text) {
   return prepareRestore(text);
 }
 function vConfig() {
-  return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${pedidoBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`;
+  return `<h2>Configurações</h2>${appearBox()}${assetLibraryBox()}${checkBox()}${pedidoBox()}${matchBox()}${rulesBox()}${careersBox()}${backupBox()}${aiBox()}${cloudBox()}<p class="mn-foot"><span>Versão</span> ${APP_VERSION}</p>`;
 }
 function assetClubNames() {
   const names = new Set(
@@ -8573,7 +8586,10 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'calBg') {
+  if (a === 'ai') {
+    if (sbm) e.preventDefault();
+    if (clk || sbm) aiAct(el.dataset.op, sbm);
+  } else if (a === 'calBg') {
     if (clk && e.target === el) calPick(el.dataset.s);
   } else if (a === 'calForm') {
     if (sbm) {
@@ -9099,6 +9115,120 @@ function totalSeasons() {
   return `<div class="cc"><div class="cn">Total da carreira</div><div class="cs">${S.order.length} temporada${S.order.length > 1 ? 's' : ''} · ${a.j} J · ${a.v}V ${a.e}E ${a.l}D · ${a.gp}:${a.gc} G (saldo ${sd > 0 ? '+' : ''}${sd}) · aproveitamento ${ap}%${a.t ? ' · 🏆 ' + a.t + ' título' + (a.t > 1 ? 's' : '') : ''}</div></div>`;
 }
 const lineupOn = () => (S.lu === undefined ? true : !!S.lu);
+// Assistente (Gemini). A chave fica só neste aparelho, fora do backup e da nuvem.
+const AI_KEY = 'gemini-key',
+  AI_MODEL = 'gemini-3.5-flash-lite';
+let AIH = [],
+  AIC = '',
+  AIBUSY = false;
+const aiKey = () => {
+  try {
+    return localStorage.getItem(AI_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+};
+function aiBox() {
+  return `<details class="bkd"><summary>💬 Assistente (Gemini)</summary><p class="sub">${aiKey() ? 'Chave salva neste aparelho.' : 'Cole a chave criada em aistudio.google.com/apikey.'} No plano gratuito, o Google usa o que é enviado para melhorar os produtos.</p><label class="so">Chave<input id="ai-key" type="password" autocomplete="off"></label><div class="backup-actions"><button type="button" class="btn" data-action="ai" data-op="key">Salvar chave</button><button type="button" class="sm" data-action="ai" data-op="del">Apagar chave</button><button type="button" class="btn" data-action="ai" data-op="open">Abrir chat</button></div></details>`;
+}
+// Resumo compacto da carreira aberta, com os totais já calculados pelo app.
+function aiData() {
+  return JSON.stringify({
+    clube: S.club,
+    temporadaAtual: S.cur,
+    temporadas: S.order.map((sn) => {
+      const d = S.data[sn],
+        tot = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 },
+        name = (k) => (d.p.find((p) => String(p.k) === String(k)) || {}).n || '?';
+      const partidas = d.m.map((m) => {
+        const gp = +m.gp || 0,
+          gc = +m.gc || 0;
+        tot.j++;
+        tot[gp > gc ? 'v' : gp < gc ? 'd' : 'e']++;
+        tot.gp += gp;
+        tot.gc += gc;
+        const gols = Object.entries(m.pl || {})
+          .filter(([, x]) => +x.g || +x.a)
+          .map(([k, x]) => `${name(k)} ${+x.g || 0}G ${+x.a || 0}A`);
+        return [m.date || m.d || '', m.c, m.adv, m.loc, gp + 'x' + gc, gols.join(', ')];
+      });
+      return {
+        temporada: sn,
+        totaisDasPartidasRegistradas: tot,
+        partidas,
+        jogadores: d.p.map((p) => {
+          const t = stats(p, d);
+          return { nome: p.n, pos: p.pos, ovr: p.ovr, idade: p.age, J: t.j, G: t.g, A: t.a, nota: t.n && +(+t.n).toFixed(2) };
+        }),
+        campeonatos: d.res,
+        premios: d.aw,
+        transferencias: d.t,
+      };
+    }),
+  });
+}
+function aiDraw() {
+  let m = document.getElementById('aim');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'aim';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="lp"><div class="lp-c"><div class="lp-h"><b>💬 Assistente</b><button type="button" class="sm" data-action="ai" data-op="close">Fechar</button></div>${AIH.length ? '' : '<p class="sub">Pergunte sobre esta carreira. Ex.: como fui contra o PSG?</p>'}${AIH.map((x) => `<p style="white-space:pre-wrap"><b>${x.role === 'user' ? 'Você' : 'Assistente'}:</b> ${esc(x.text)}</p>`).join('')}${AIBUSY ? '<p class="sub">Analisando…</p>' : ''}<form data-action="ai" data-op="send"><label class="so">Pergunta<input id="ai-q" autocomplete="off" maxlength="500"></label><button type="submit" class="btn" ${AIBUSY ? 'disabled' : ''}>Enviar</button></form></div></div>`;
+}
+async function aiAct(op, sbm) {
+  if (op === 'close') {
+    const m = document.getElementById('aim');
+    if (m) m.remove();
+  } else if (op === 'key' || op === 'del') {
+    const v = op === 'del' ? '' : document.getElementById('ai-key').value.trim();
+    if (op === 'key' && !v) return;
+    try {
+      localStorage.setItem(AI_KEY, v);
+    } catch (e) {}
+    render();
+  } else {
+    if (AIC !== IX.cur) {
+      AIH = [];
+      AIC = IX.cur;
+    }
+    if (op === 'open') return aiDraw();
+    const q = sbm && document.getElementById('ai-q').value.trim();
+    if (!q || AIBUSY) return;
+    AIH.push({ role: 'user', text: q });
+    if (!aiKey()) {
+      AIH.push({ role: 'model', text: 'Falta a chave. Vá em Configurações > Assistente.' });
+      return aiDraw();
+    }
+    AIBUSY = true;
+    aiDraw();
+    const career = IX.cur;
+    let text = '';
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiKey() },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: 'Você é o assistente de um modo carreira de futebol. Responda em português, curto, só com base nos DADOS. Se não houver a informação, diga. Partidas: [data, competição, adversário, local, placar do meu time x adversário, gols e assistências]. DADOS: ' + aiData() }],
+          },
+          contents: AIH.slice(-7).map((x) => ({ role: x.role, parts: [{ text: x.text }] })),
+        }),
+      });
+      if (!r.ok)
+        throw new Error(r.status === 429 ? 'Limite gratuito atingido. Tente mais tarde.' : r.status === 400 || r.status === 403 ? 'O Gemini recusou o pedido. Confira a chave.' : 'Erro do Gemini (' + r.status + ').');
+      const j = await r.json();
+      text = ((j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('') || 'Sem resposta. Reformule a pergunta.');
+    } catch (e) {
+      text = e instanceof TypeError ? 'Sem conexão com o Gemini.' : e.message;
+    }
+    AIBUSY = false;
+    if (career !== IX.cur) return;
+    AIH.push({ role: 'model', text });
+    if (document.getElementById('aim')) aiDraw();
+  }
+}
+
 function matchBox() {
   return `<details class="bkd" open><summary>⚽ Partidas</summary><label class="chk sw"><input type="checkbox" ${lineupOn() ? 'checked' : ''} data-action="ev" data-ev-change="e73"><span>Registrar atuações por partida (gols, assistências, cartões e notas)</span></label><label class="chk sw"><input type="checkbox" ${IX.noLnRemind ? '' : 'checked'} data-action="ev" data-ev-change="e74"><span>Lembrar de revisar a escalação ao registrar uma partida</span></label><p class="sub">Desligado: a partida guarda só campeonato, fase, mando, adversário, placar e pênaltis. Jogos, gols, assistências, cartões e nota passam a ser digitados direto na tabela do Elenco, no fim da temporada. As atuações já registradas continuam somando, mesmo se você desligar esta opção. Evite lançar novamente esses mesmos números como estatísticas acumuladas.</p>${fabOpt()}</details>`;
 }
@@ -11405,7 +11535,11 @@ function render() {
     carreira: vCarr,
     config: vConfig,
   }[tab]();
-  app.innerHTML = banner() + v;
+  app.innerHTML =
+    (BROKEN ? '<p class="bkw">Não consegui ler esta carreira. Nada será salvo por cima dela. Não limpe os dados do navegador e peça ajuda para recuperar.</p>' : '') +
+    banner() +
+    (tab === 'home' ? '<p><button type="button" class="btn" data-action="ai" data-op="open">💬 Assistente</button></p>' : '') +
+    v;
   const saved = detailStates[tab] || {},
     counts = {};
   app.querySelectorAll('details').forEach((el) => {

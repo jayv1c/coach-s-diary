@@ -5859,8 +5859,8 @@ table td.ov5 {
 #app details>summary:not(.hrow),#app details.add>summary,#app details.grp>summary,#app details.bkd>summary{display:flex;width:100%;background:none;border-radius:0;padding:10px 0;margin:0;box-shadow:none;color:var(--ink);font-size:16px}
 #app details:not(.ed):not(.ini){border-left:4px solid var(--acc);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 9%,var(--surf)),var(--surf) 55%)}
 #app details.add>summary{color:var(--acc)}
-/* cabeçalho com gramado listrado */
-.board{background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 34px,transparent 34px 68px)}
+/* cabeçalho sem faixas */
+.board{background-image:none}
 #app h2{font-size:28px;padding-bottom:8px;border-bottom:3px solid;border-image:linear-gradient(90deg,var(--acc),transparent) 1}
 /* atalhos */
 #app .qa>*{border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,var(--surf)),var(--surf) 70%);box-shadow:0 6px 14px rgba(0,0,0,.15);transition:transform .12s}
@@ -6030,3 +6030,20 @@ body:has(.cal-plus) .fab{display:none}
 #aim input{flex:1;min-width:0;margin:0;border-radius:999px;font:400 14px Inter,system-ui,sans-serif;padding:10px 14px}
 #aim form button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:17px;cursor:pointer}
 #aim form button:disabled{opacity:.5}
+
+/* Escalação: vagas sem o desenho de tela vazia, gramado verde */
+.fc-slot.empty::before,.fc-shield.empty::before{content:none}
+.fc-pitch .fc-shield.empty{width:52px;height:52px;margin:0 auto;border:2px dashed rgba(255,255,255,.55);border-radius:50%;clip-path:none;background:rgba(0,0,0,.28);display:grid;place-items:center}
+.fc-pitch:not(.mini) .fc-shield.empty .fc-pos{display:none}
+.fc-shield.empty .fc-plus{position:static;color:#fff}
+.fc-pitch-svg stop{stop-color:#1d5c3a}
+/* Troféu da competição como marca-d'água */
+#app .cc .cc-wm{position:absolute;right:12px;top:6px;opacity:.18;filter:saturate(.6);pointer-events:none}
+#app .cc:has(.cc-wm)::after{content:none}
+.fc-pitch .fc-shield.empty{padding:0}.fc-pitch-svg [stroke]{stroke:rgba(255,255,255,.42)}
+/* Base de dados: nome em uma linha e botões abaixo */
+#app .asset-item:not(.comp-asset-item){display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+#app .asset-item:not(.comp-asset-item) .asset-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#app .asset-name{word-break:normal;overflow-wrap:break-word}
+/* Botão do chat minimizado */
+#aifab.min{left:0;min-width:0;min-height:0;padding:6px 8px;font-size:12px;border-radius:0 12px 12px 0;opacity:.7}

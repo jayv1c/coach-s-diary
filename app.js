@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.74.0';
+const APP_VERSION = '1.75.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -899,13 +899,14 @@ try {
     CLUB_DB = {
       clubs: Array.isArray(parsed.clubs) ? parsed.clubs : [],
       images: parsed.images && typeof parsed.images === 'object' ? parsed.images : {},
+      off: Array.isArray(parsed.off) ? parsed.off : [],
     };
   }
 } catch (e) {}
 function saveClubDb() {
   try {
     CLUB_DB.ts = Date.now();
-    const light = { clubs: Array.isArray(CLUB_DB.clubs) ? CLUB_DB.clubs : [], images: {}, ts: CLUB_DB.ts };
+    const light = { clubs: Array.isArray(CLUB_DB.clubs) ? CLUB_DB.clubs : [], images: {}, off: CLUB_DB.off || [], ts: CLUB_DB.ts };
     localStorage.setItem(CLUB_DB_KEY, JSON.stringify(light));
   } catch (e) {
     console.warn('Falha leve ao salvar base de clubes:', e);
@@ -2489,6 +2490,7 @@ function allJson(noArch) {
   const fullClubDb = {
     clubs: Array.isArray(CLUB_DB.clubs) ? CLUB_DB.clubs : [],
     images: CLUB_DB.images || {},
+    off: CLUB_DB.off || [],
     ts: CLUB_DB.ts || Date.now(),
   };
   const o = {
@@ -5322,20 +5324,20 @@ function assetClubNames() {
       if (m.adv) names.add(String(m.adv).trim());
     }),
   );
-  return [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  return [...names].filter((n) => !(CLUB_DB.off || []).includes(norm(n))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
 function assetRow(kind, name) {
   const key = (kind === 'club' ? 'club:' : 'comp:') + norm(name);
   if (kind === 'club') {
     const current = CLUB_DB.images && CLUB_DB.images[norm(name)],
       fallback = clubBadgeFile(name) ? './assets/clubs/' + clubBadgeFile(name) : '';
-    return `<div class="asset-item"><img class="asset-preview" data-club="${esc(name)}" src="${current || fallback || './icons/icon-192.png'}" alt=""><span class="asset-name">${esc(name)}</span><span class="asset-actions"><label class="sm">${current ? 'Trocar escudo' : 'Adicionar escudo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(key)}" data-action="ev" data-ev-change="e32"></label>${current ? `<button type="button" class="x" title="Remover escudo personalizado" data-asset-key="${esc(key)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}</span></div>`;
+    return `<div class="asset-item"><img class="asset-preview" data-club="${esc(name)}" src="${current || fallback || './icons/icon-192.png'}" alt=""><span class="asset-name">${esc(name)}</span><span class="asset-actions"><label class="sm">${current ? 'Trocar escudo' : 'Adicionar escudo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(key)}" data-action="ev" data-ev-change="e32"></label>${current ? `<button type="button" class="x" title="Remover escudo personalizado" data-asset-key="${esc(key)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}<button type="button" class="sm" data-action="delItem" data-kind="club" data-name="${esc(name)}">Excluir time</button></span></div>`;
   }
   const logoKey = key,
     trophyKey = 'trophy:' + norm(name),
     logo = S.img && S.img[logoKey],
     cup = S.img && (S.img[trophyKey] || S.img[name]);
-  return `<div class="asset-item comp-asset-item"><span class="asset-name">${esc(name)}</span><div class="asset-previews"><div><small>Logo</small>${compLogo(name, 36)}</div><div><small>Troféu</small>${trophy(name, 36)}</div></div><span class="asset-actions"><label class="sm">${logo ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-change="e32"></label>${logo ? `<button type="button" class="x" title="Remover logo personalizado" data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}<label class="sm">${cup ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-asset-key="${esc(trophyKey)}" data-action="ev" data-ev-change="e32"></label>${cup ? `<button type="button" class="x" title="Remover troféu personalizado" data-comp="${esc(name)}" data-action="ev" data-ev-click="e34">✕</button>` : ''}</span></div>`;
+  return `<div class="asset-item comp-asset-item"><span class="asset-name">${esc(name)}</span><div class="asset-previews"><div><small>Logo</small>${compLogo(name, 36)}</div><div><small>Troféu</small>${trophy(name, 36)}</div></div><span class="asset-actions"><label class="sm">${logo ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" hidden data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-change="e32"></label>${logo ? `<button type="button" class="x" title="Remover logo personalizado" data-asset-key="${esc(logoKey)}" data-action="ev" data-ev-click="e33">✕</button>` : ''}<label class="sm">${cup ? 'Trocar troféu' : 'Adicionar troféu'}<input type="file" accept="image/*" hidden data-asset-key="${esc(trophyKey)}" data-action="ev" data-ev-change="e32"></label>${cup ? `<button type="button" class="x" title="Remover troféu personalizado" data-comp="${esc(name)}" data-action="ev" data-ev-click="e34">✕</button>` : ''}<button type="button" class="sm" data-action="delItem" data-kind="comp" data-name="${esc(name)}">Excluir competição</button></span></div>`;
 }
 var BX = {};
 function goalAdd(f) {
@@ -5479,20 +5481,13 @@ function assetLists() {
           [...S.data[se].m.map((m) => m.c), ...S.data[se].res.map((r) => r.c)].filter(Boolean),
         ),
       ]),
-    ].sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    ]
+      .filter((n) => !(S.offComps || []).includes(norm(n)))
+      .sort((a, b) => a.localeCompare(b, 'pt-BR')),
   };
 }
 function assetLibraryBox() {
-  const clubs = assetClubNames(),
-    comps = [
-      ...new Set([
-        ...COMPS,
-        ...(S.assetComps || []),
-        ...S.order.flatMap((se) =>
-          [...S.data[se].m.map((m) => m.c), ...S.data[se].res.map((r) => r.c)].filter(Boolean),
-        ),
-      ]),
-    ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const { clubs, comps } = assetLists();
   return `<details class="bkd" id="asset-library" ontoggle="if(this.open)assetFill()"><summary>Bases de dados e skins</summary><p class="sub">A base de clubes é compartilhada entre todas as carreiras deste navegador. Ao atualizar um escudo aqui, ele será usado automaticamente no time treinado, nos adversários e no histórico de partidas. Cada competição mantém o logo separado do troféu personalizado. Os dois são salvos por carreira.</p><form class="asset-tools" onsubmit="return addAssetItem(this)"><label>Adicionar item à lista<select name="kind"><option value="club">Clube</option><option value="comp">Competição</option></select></label><label>Nome do item<input name="name" placeholder="Ex.: Real Sociedad" required></label><button class="btn">Adicionar</button></form><details class="asset-section" open><summary>Clubes <span class="asset-count">${clubs.length} itens</span></summary><input type="search" data-action="libq" data-list="asset-clubs" placeholder="Pesquisar clube" aria-label="Pesquisar clube"><div class="asset-list" id="asset-clubs"></div></details><details class="asset-section"><summary>Competições <span class="asset-count">${comps.length} itens</span></summary><input type="search" data-action="libq" data-list="asset-comps" placeholder="Pesquisar competição" aria-label="Pesquisar competição"><div class="asset-list" id="asset-comps"></div></details><p class="sub">Os escudos personalizados dos clubes ficam na base global e são compartilhados entre carreiras. Logos e troféus das competições são salvos separadamente em cada carreira. Use o ✕ correspondente para remover apenas a imagem escolhida.</p></details>`;
 }
 function addAssetItem(f) {
@@ -5501,6 +5496,9 @@ function addAssetItem(f) {
     kind = o.kind;
   if (!n) return false;
   const field = kind === 'club' ? 'assetClubs' : 'assetComps';
+  if (kind === 'club') CLUB_DB.off = (CLUB_DB.off || []).filter((x) => x !== norm(n));
+  else S.offComps = (S.offComps || []).filter((x) => x !== norm(n));
+  saveClubDb();
   S[field] = S[field] || [];
   if (!S[field].some((x) => norm(x) === norm(n))) S[field].push(n);
   if (kind === 'club' && !CLUB_DB.clubs.some((x) => norm(x) === norm(n))) {
@@ -7543,7 +7541,7 @@ function vHomeBase() {
           ? `<p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c, x?.groupPlace, x?.inheritedFrom)}</p>`
           : `<label class="group-place">Posição final no grupo<select data-c="${esc(c)}" data-action="ev" data-ev-change="e53"><option value="">Selecione</option>${[1, 2, 3, 4].map((n) => `<option value="${n}" ${+x?.groupPlace === n ? 'selected' : ''}>${n}º lugar</option>`).join('')}</select></label><p class="group-route" data-route="${esc(c)}">${oldEuroRoute(c, x?.groupPlace, x?.inheritedFrom)}</p>`
         : '';
-      return `<div class="cc" data-cc="${esc(c)}"><div class="cn">${compLogo(c, 26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x ? x.r : '')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" data-action="ev" data-ev-change="e54">${x ? `<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" data-action="ev" data-ev-click="e55">✕</button>` : ''}</div>${place}</div>`;
+      return `<div class="cc" data-cc="${esc(c)}">${trophy(c, 54).replace('<img ', '<img class="cc-wm" ')}<div class="cn">${compLogo(c, 26)} ${esc(fa(c))}</div><div class="cs">${ms.length} J · ${q.v}V ${q.e}E ${q.l}D · ${q.gp}:${q.gc} G</div><div class="cr"><input list="dl-res" data-c="${esc(c)}" value="${esc(x ? x.r : '')}" placeholder="Resultado (campeão, 3º lugar…)" aria-label="Resultado em ${esc(c)}" data-action="ev" data-ev-change="e54">${x ? `<button class="x" aria-label="Remover ${esc(c)}" data-c="${esc(c)}" data-action="ev" data-ev-click="e55">✕</button>` : ''}</div>${place}</div>`;
     })
     .join('');
   return `${firstRun ? `<details class="quick-guide"><summary>Primeiros passos</summary><ol><li>Adicione as competições em <b>Resumo → Campeonatos</b>.</li><li>Cadastre o elenco, se quiser acompanhar notas e números individuais.</li><li>Registre cada jogo na aba <b>Partidas</b>; o app calcula os totais.</li><li>Faça um backup em <b>Configurações</b> para levar sua carreira a outro aparelho.</li></ol></details>` : ''}${nextGameCard()}<div class="qa"><button data-action="run" data-on="click" data-fn="go" data-s="partidas">${ico('partidas')}<span>Registrar partida</span></button><button data-action="run" data-on="click" data-fn="go" data-s="elenco">${ico('elenco')}<span>Central do elenco</span></button><button data-action="ev" data-ev-click="e56">${ico('fim')}<span>Fechar temporada</span></button><button data-action="ev" data-ev-click="e57">${ico('trof')}<span>Sala de troféus</span></button></div>
@@ -8586,7 +8584,17 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'ai') {
+  if (a === 'delItem') {
+    if (clk && confirm(`Excluir "${el.dataset.name}" da base? As partidas registradas continuam no histórico.`)) {
+      const k = norm(el.dataset.name);
+      if (el.dataset.kind === 'club') {
+        CLUB_DB.off = [...new Set([...(CLUB_DB.off || []), k])];
+        saveClubDb();
+      } else S.offComps = [...new Set([...(S.offComps || []), k])];
+      save();
+      el.closest('.asset-item').remove();
+    }
+  } else if (a === 'ai') {
     if (sbm) e.preventDefault();
     if (clk || sbm) aiAct(el.dataset.op, sbm, el);
   } else if (a === 'calBg') {
@@ -9128,8 +9136,15 @@ const aiKey = () => {
     return '';
   }
 };
+const aiMin = () => {
+  try {
+    return localStorage.getItem('ai-min') === '1';
+  } catch (e) {
+    return false;
+  }
+};
 function aiBox() {
-  return `<details class="bkd"><summary>💬 Assistente (Gemini)</summary><p class="sub">${aiKey() ? 'Chave salva neste aparelho.' : 'Cole a chave criada em aistudio.google.com/apikey.'} No plano gratuito, o Google usa o que é enviado para melhorar os produtos.</p><label class="so">Chave<input id="ai-key" type="password" autocomplete="off"></label><div class="backup-actions"><button type="button" class="btn" data-action="ai" data-op="key">Salvar chave</button><button type="button" class="sm" data-action="ai" data-op="del">Apagar chave</button><button type="button" class="btn" data-action="ai" data-op="open">Abrir chat</button></div></details>`;
+  return `<details class="bkd"><summary>💬 Assistente (Gemini)</summary><p class="sub">${aiKey() ? 'Chave salva neste aparelho.' : 'Cole a chave criada em aistudio.google.com/apikey.'} No plano gratuito, o Google usa o que é enviado para melhorar os produtos.</p><label class="so">Chave<input id="ai-key" type="password" autocomplete="off"></label><div class="backup-actions"><button type="button" class="btn" data-action="ai" data-op="key">Salvar chave</button><button type="button" class="sm" data-action="ai" data-op="del">Apagar chave</button><button type="button" class="btn" data-action="ai" data-op="open">Abrir chat</button><button type="button" class="sm" data-action="ai" data-op="min">${aiMin() ? 'Restaurar botão do chat' : 'Minimizar chat'}</button></div></details>`;
 }
 // Resumo compacto da carreira aberta, com os totais já calculados pelo app.
 function aiData() {
@@ -9195,6 +9210,30 @@ function aiData() {
     }),
   });
 }
+// Responde no próprio app só perguntas diretas; qualquer filtro ou pergunta aberta vai ao Gemini.
+function aiLocal(q) {
+  const t = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.]+$/, '').trim();
+  const data = JSON.parse(aiData()),
+    r = data.rankingsDeTodasAsTemporadas;
+  const tipos = [
+    [/^(quem e o |qual o )?(maior )?artilheiro$|^quem (fez|marcou|tem) mais gols$/, 'gols', 'Artilheiros'],
+    [/^(quem (deu|tem) )?(mais )?assistencias$|^maior assistente$/, 'assistencias', 'Assistências'],
+    [/^(quem (tem|fez) )?mais jogos$/, 'jogos', 'Mais jogos'],
+    [/^(quem tem a )?melhor (nota|media)$/, 'notaMediaMinimo5Jogos', 'Melhores notas (mín. 5 jogos)'],
+  ];
+  const tipo = tipos.find(([re]) => re.test(t));
+  if (tipo) return r[tipo[1]].length ? `**${tipo[2]} (todas as temporadas)**\n${r[tipo[1]].slice(0, 5).join('\n')}` : 'Ainda não há dados suficientes.';
+  const c = t.match(/^(?:como (?:fui|foi|me sai) |jogos |retrospecto )?contra (?:o |a )?(.+)$/);
+  if (!c) return null;
+  const jogos = data.temporadas.flatMap((s) => s.partidas.filter((p) => norm(p[2] || '') === norm(c[1])).map((p) => [s.temporada, ...p]));
+  if (!jogos.length) return null;
+  const n = { v: 0, e: 0, d: 0 };
+  jogos.forEach((j) => {
+    const [a, b] = j[5].split('x').map(Number);
+    n[a > b ? 'v' : a < b ? 'd' : 'e']++;
+  });
+  return `**Contra ${jogos[0][3]}:** ${jogos.length} jogos, ${n.v}V ${n.e}E ${n.d}D\n${jogos.map((j) => `${j[0]} · ${j[2] || ''} · ${j[5]}`).join('\n')}`;
+}
 function aiDraw() {
   let m = document.getElementById('aim');
   const typed = (document.getElementById('ai-q') || {}).value || '';
@@ -9209,7 +9248,7 @@ function aiDraw() {
       .replace(/^#{1,4} (.*)$/gm, '<b>$1</b>')
       .replace(/^\s*[*-] +/gm, '• ')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const msgs = AIH.map((x) => `<div class="ai-msg${x.role === 'user' ? ' me' : ''}">${fmt(x.text)}</div>`).join('');
+  const msgs = AIH.map((x) => `<div class="ai-msg${x.role === 'user' ? ' me' : ''}">${fmt(x.text)}${x.src ? `<br><small>· ${x.src}</small>` : ''}</div>`).join('');
   const sugs = ['Maior artilheiro', 'Quem deu mais assistências?', 'Como foi a última temporada?']
     .map((q) => `<button type="button" class="chip2" data-action="ai" data-op="sug">${q}</button>`)
     .join('');
@@ -9227,6 +9266,16 @@ async function aiAct(op, sbm, el) {
     sbm = true;
   }
   const open = document.getElementById('aim');
+  if (op === 'min' || (op === 'open' && aiMin())) {
+    try {
+      localStorage.setItem('ai-min', aiMin() ? '' : '1');
+    } catch (e) {}
+    if (op === 'min') {
+      if (open) open.remove();
+      return render();
+    }
+    fabSync();
+  }
   if (op === 'close' || (op === 'open' && open)) {
     if (open) open.remove();
   } else if (op === 'clear') {
@@ -9249,6 +9298,11 @@ async function aiAct(op, sbm, el) {
     if (!q || AIBUSY) return;
     document.getElementById('ai-q').value = '';
     AIH.push({ role: 'user', text: q });
+    const local = aiLocal(q);
+    if (local) {
+      AIH.push({ role: 'model', text: local, src: 'app' });
+      return aiDraw();
+    }
     if (!aiKey()) {
       AIH.push({ role: 'model', text: 'Falta a chave. Vá em Configurações > Assistente.' });
       return aiDraw();
@@ -9283,7 +9337,7 @@ async function aiAct(op, sbm, el) {
     }
     AIBUSY = false;
     if (career !== IX.cur) return;
-    AIH.push({ role: 'model', text });
+    AIH.push({ role: 'model', text, src: 'Gemini' });
     if (document.getElementById('aim')) aiDraw();
   }
 }
@@ -12040,6 +12094,7 @@ async function commitRestore() {
     if (d && d.v === 2) {
       if (d.clubDb) {
         CLUB_DB.clubs = Array.isArray(d.clubDb.clubs) ? d.clubDb.clubs : [];
+        CLUB_DB.off = Array.isArray(d.clubDb.off) ? d.clubDb.off : [];
         CLUB_DB.images = CLUB_DB.images || d.clubDb.images || {};
       }
       try {
@@ -12139,6 +12194,8 @@ function fabSync() {
     c.textContent = '💬';
     document.body.appendChild(c);
   }
+  const fab = document.getElementById('aifab');
+  if (fab) fab.classList.toggle('min', aiMin());
   let b = document.getElementById('fab');
   let on = true;
   try {

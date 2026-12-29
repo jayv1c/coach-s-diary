@@ -1,5 +1,6 @@
 # Histórico de versões
 
+- Versão 1.76.0: Dossiê Vivo no Jornal (capítulos, medidores, caixa de entrada e frases do treinador).
 - Versão 1.75.0: sem faixas no cabeçalho; escalação redesenhada; troféu de cada competição nos cartões; excluir times e competições; minimizar o chat; respostas diretas calculadas pelo app.
 - Versão 1.74.0: novo visual do chat do Assistente, com balões, texto formatado e fonte Inter.
 - Versão 1.73.0: Assistente em janela flutuante em todas as abas; rankings calculados pelo app antes do envio; modelo mais forte.

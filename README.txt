@@ -1,4 +1,4 @@
-DIÁRIO DO TÉCNICO — VERSÃO 1.75.0
+DIÁRIO DO TÉCNICO — VERSÃO 1.76.0
 
 O QUE ESTÁ INCLUÍDO
 - index.html, app.js e styles.css: o aplicativo. Envie os três juntos.

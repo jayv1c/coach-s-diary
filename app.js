@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.76.0';
+const APP_VERSION = '1.77.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -4682,77 +4682,66 @@ function jnTogglePaper() {
   saveIx();
   render();
 }
-// Dossiê Vivo: história calculada a partir das partidas. Só a frase do treinador é salva.
+// Dossiê Vivo: três abas simples (Agora, História, Galeria), calculadas a partir das partidas.
+let DVT = 'agora';
 function dvBox() {
   const d = D(),
     lev = /leverkusen/i.test(S.club),
-    med = { Diretoria: 60, Torcida: 50, 'Vestiário': 55, Imprensa: 40 },
-    caps = [],
-    cartas = [],
-    gols = {};
+    jogos = d.m
+      .map((m, i) => ({ m, i, gp: +m.gp || 0, gc: +m.gc || 0 }))
+      .sort((a, b) => String(a.m.date || '').localeCompare(String(b.m.date || '')) || a.i - b.i),
+    res = (j) => (j.gp > j.gc ? 'V' : j.gp < j.gc ? 'D' : 'E'),
+    marcos = [];
   let inv = 0,
     ders = 0,
-    vit = 0;
-  d.m
-    .map((m, i) => ({ m, i }))
-    .sort((a, b) => String(a.m.date || '').localeCompare(String(b.m.date || '')) || a.i - b.i)
-    .forEach(({ m, i }, n) => {
-      const gp = +m.gp || 0,
-        gc = +m.gc || 0,
-        v = gp > gc,
-        p = gp < gc,
-        classico = lev && /col[oô]nia|k[oö]ln/i.test(m.adv || ''),
-        fatos = [],
-        carta = (de, txt) => cartas.push({ de, txt, n: n + 1 });
-      let herois = [];
-      Object.entries(m.pl || {}).forEach(([k, x]) => {
-        const g = +x.g || 0,
-          nome = (d.p.find((j) => String(j.k) === String(k)) || {}).n;
-        if (!g || !nome) return;
-        gols[nome] = (gols[nome] || 0) + g;
-        herois.push(nome);
-        if (g >= 3) fatos.push(`Noite de ${nome}: ${g} gols`);
-      });
-      inv = p ? 0 : inv + 1;
-      ders = p ? ders + 1 : 0;
-      const dobro = classico ? 2 : 1,
-        soma = (k, ganhou, perdeu) => (med[k] = Math.max(0, Math.min(100, med[k] + dobro * (v ? ganhou : p ? -perdeu : 0))));
-      soma('Diretoria', 5, 5);
-      soma('Torcida', m.loc === 'Casa' ? 7 : 5, 6);
-      soma('Vestiário', gp >= 3 ? 6 : 4, 4);
-      soma('Imprensa', gp - gc >= 3 ? 8 : 3, 7);
-      if (n === 0) {
-        fatos.push('A estreia');
-        carta('Seu Klaus, roupeiro', 'Primeiro jogo feito. Agora o casaco já tem dono.');
-      }
-      if (v && ++vit === 1) fatos.push('A primeira vitória');
-      if (classico) {
-        fatos.push(v ? 'O Reno é vermelho' : p ? 'O clássico escapou' : 'Clássico sem dono');
-        carta('Torcida Werkself', v ? 'Essa a gente não esquece.' : 'Clássico se joga com a alma. Queremos a revanche.');
-      }
-      if (inv && inv % 5 === 0) {
-        fatos.push(`${inv} jogos sem perder`);
-        carta('Presidência', 'A cidade voltou a falar de nós. Mantenha os pés no chão.');
-      }
-      if (ders === 3) {
-        fatos.push('Crise na BayArena');
-        carta('Presidência', 'Três derrotas seguidas. Confiamos em você, e esperamos uma resposta em campo.');
-      }
-      const manchete = v ? (gp - gc >= 3 ? 'Atropelo' : 'Vitória') : p ? (gc - gp >= 3 ? 'Noite para esquecer' : 'Derrota') : 'Empate';
-      caps.push({ m, i, n: n + 1, titulo: fatos.join(' · ') || `${manchete} contra o ${m.adv}`, placar: `${gp}x${gc} ${m.adv} · ${m.c || 'Amistoso'}`, herois });
+    venceu = false;
+  jogos.forEach((j, n) => {
+    const r = res(j),
+      add = (ico, titulo) => marcos.push({ ico, titulo, sub: `Jogo ${n + 1} · ${j.gp}x${j.gc} ${j.m.adv}` });
+    inv = r === 'D' ? 0 : inv + 1;
+    ders = r === 'D' ? ders + 1 : 0;
+    if (n === 0) add('🎬', 'A estreia');
+    if (r === 'V' && !venceu) {
+      venceu = true;
+      add('✅', 'A primeira vitória');
+    }
+    if (lev && /col[oô]nia|k[oö]ln/i.test(j.m.adv || '')) add('⚔️', r === 'V' ? 'O clássico é nosso' : r === 'D' ? 'O clássico escapou' : 'Clássico empatado');
+    Object.entries(j.m.pl || {}).forEach(([k, x]) => {
+      const p = d.p.find((y) => String(y.k) === String(k));
+      if (p && +x.g >= 3) add('⚽', `Noite de ${p.n}: ${+x.g} gols`);
     });
-  const taca = d.res.filter((r) => r.r === 'Campeão').map((r) => r.c),
-    art = Object.entries(gols).sort((a, b) => b[1] - a[1])[0],
-    media = Object.values(med).reduce((a, b) => a + b, 0) / 4,
-    humor = !caps.length ? 'A temporada vai começar.' : media >= 70 ? 'A cidade sonha.' : media >= 45 ? 'O clube observa.' : 'O clima pesou.',
-    espera = !lev ? '' : taca.length ? 'A espera acabou.' : `${Math.max(0, (parseInt(S.cur, 10) || 2021) - 1993)} anos sem um título.`;
-  return `<details class="bkd"><summary>📖 Dossiê Vivo</summary>
-    <p><b>${esc(humor)}</b> ${espera}${taca.length ? ` 🏆 ${esc(taca.join(', '))}` : ''}</p>
-    ${Object.entries(med).map(([k, v]) => `<p class="sub">${k} ${v}<br><progress max="100" value="${v}" style="width:100%"></progress></p>`).join('')}
-    ${art ? `<p><b>O homem do gol:</b> ${esc(art[0])}, ${art[1]} gols.</p>` : ''}
-    <h3>Caixa de entrada</h3>${cartas.length ? cartas.slice(-4).reverse().map((c) => `<p class="sub"><b>${c.de}</b> (jogo ${c.n}): ${esc(c.txt)}</p>`).join('') : '<p class="sub">Nada por aqui ainda.</p>'}
-    <h3>Capítulos</h3>${caps.length ? caps.reverse().map((c) => `<p><b>${c.n}. ${esc(c.titulo)}</b><br><span class="sub">${esc(c.placar)}${c.herois.length ? ' · gols: ' + esc(c.herois.join(', ')) : ''}</span></p><label class="so">Sua frase<input value="${esc(c.m.frase || '')}" maxlength="160" data-action="dvFrase" data-i="${c.i}"></label>`).join('') : '<p class="sub">Registre a primeira partida para abrir o livro.</p>'}
-  </details>`;
+    if (j.gp - j.gc >= 4) add('🔥', 'Goleada');
+    if (inv && inv % 5 === 0) add('🛡️', `${inv} jogos sem perder`);
+    if (ders === 3) add('⛈️', 'Três derrotas seguidas');
+  });
+  // Títulos de todas as temporadas desta carreira.
+  const meus = S.order.flatMap((sn) => S.data[sn].res.filter((r) => r.r === 'Campeão').map((r) => ({ sn: String(sn), c: r.c }))),
+    ano = parseInt(S.cur, 10) || 2021,
+    ultimo = Math.max(lev ? 1993 : 0, ...meus.map((t) => (parseInt(t.sn, 10) || 0) + 1)),
+    jejum = !ultimo ? '' : ano - ultimo > 0 ? `${ano - ultimo} anos sem um título` : 'Campeão recente',
+    ult = jogos[jogos.length - 1],
+    ultimos = jogos.slice(-5),
+    pts = ultimos.reduce((t, j) => t + ({ V: 3, E: 1, D: 0 })[res(j)], 0),
+    aprov = ultimos.length ? pts / (ultimos.length * 3) : 0,
+    humor = !ult ? 'A temporada vai começar.' : aprov >= 0.66 && res(ult) !== 'D' ? 'O clube vive um grande momento.' : aprov >= 0.4 ? 'Momento de altos e baixos.' : 'O clima está pesado.',
+    manchete = ult && { V: 'Vitória', E: 'Empate', D: 'Derrota' }[res(ult)];
+  const agora = ult
+    ? `<h3>${manchete} por ${ult.gp}x${ult.gc} contra o ${esc(ult.m.adv)}</h3><p class="sub">${esc(ult.m.c || 'Amistoso')}</p><div class="dots">${ultimos.map((j) => `<span class="dot ${res(j)}">${res(j)}</span>`).join('')}</div><p><b>${humor}</b></p><label class="so">Sua frase sobre o jogo<input value="${esc(ult.m.frase || '')}" maxlength="160" data-action="dvFrase" data-i="${ult.i}"></label>`
+    : `<p class="sub">${humor} Registre a primeira partida.</p>`;
+  const historia = marcos.length
+    ? marcos.reverse().map((m) => `<p>${m.ico} <b>${esc(m.titulo)}</b><br><span class="sub">${esc(m.sub)}</span></p>`).join('')
+    : '<p class="sub">Os momentos marcantes aparecem aqui.</p>';
+  const galeria = `<h3>Nesta carreira</h3>${meus.length ? meus.map((t) => `<p>🏆 <b>${esc(t.c)}</b> · ${esc(t.sn)}</p>`).join('') : '<p class="sub">Nenhum título ainda.</p>'}${
+    lev
+      ? '<h3>Antes de você</h3><p>🏆 <b>Copa da UEFA</b> · 1988</p><p>🏆 <b>Copa da Alemanha</b> · 1993</p><p class="sub">Vice da Bundesliga: 1997, 1999, 2000, 2002 e 2011. Vice da Liga dos Campeões: 2002. Finais de copa perdidas: 2002, 2009 e 2020.</p>'
+      : ''
+  }`;
+  const abas = [
+    ['agora', 'Agora', agora],
+    ['hist', 'História', historia],
+    ['gal', 'Galeria', galeria],
+  ];
+  return `<details class="bkd"><summary>📖 Dossiê Vivo</summary><p class="sub">${esc(S.club)} · ${esc(String(S.cur))}${jejum ? ' · ' + jejum : ''}</p><div class="pf-chips">${abas.map(([k, t]) => `<button type="button" class="chip2${DVT === k ? ' on' : ''}" data-action="dvTab" data-k="${k}">${t}</button>`).join('')}</div>${abas.map(([k, , html]) => `<div data-dv="${k}"${DVT === k ? '' : ' hidden'}>${html}</div>`).join('')}</details>`;
 }
 function vJornal() {
   if (reconcileNews()) persist();
@@ -8656,7 +8645,14 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'dvFrase') {
+  if (a === 'dvTab') {
+    if (clk) {
+      DVT = el.dataset.k;
+      const box = el.closest('details');
+      box.querySelectorAll('[data-dv]').forEach((x) => (x.hidden = x.dataset.dv !== DVT));
+      box.querySelectorAll('[data-action="dvTab"]').forEach((x) => x.classList.toggle('on', x === el));
+    }
+  } else if (a === 'dvFrase') {
     if (chg) {
       const m = D().m[+el.dataset.i];
       if (m) {

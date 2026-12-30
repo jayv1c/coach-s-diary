@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.77.0';
+const APP_VERSION = '1.78.0';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -4743,6 +4743,145 @@ function dvBox() {
   ];
   return `<details class="bkd"><summary>📖 Dossiê Vivo</summary><p class="sub">${esc(S.club)} · ${esc(String(S.cur))}${jejum ? ' · ' + jejum : ''}</p><div class="pf-chips">${abas.map(([k, t]) => `<button type="button" class="chip2${DVT === k ? ' on' : ''}" data-action="dvTab" data-k="${k}">${t}</button>`).join('')}</div>${abas.map(([k, , html]) => `<div data-dv="${k}"${DVT === k ? '' : ' hidden'}>${html}</div>`).join('')}</details>`;
 }
+// Mapa da temporada: estádios cadastrados (apelidos;lat;lon;estádio;cidade)
+const ESTADIOS = `bayer leverkusen|leverkusen;51.038;7.002;BayArena;Leverkusen
+bayern|bayern munich|bayern de munique;48.219;11.625;Allianz Arena;Munique
+dortmund|borussia dortmund;51.493;7.452;Signal Iduna Park;Dortmund
+koln|colonia;50.933;6.875;RheinEnergieStadion;Colônia
+hertha|hertha berlin;52.515;13.239;Olympiastadion;Berlim
+union berlin;52.457;13.568;An der Alten Försterei;Berlim
+leipzig|rb leipzig;51.346;12.348;Red Bull Arena;Leipzig
+monchengladbach|borussia monchengladbach|m'gladbach;51.175;6.385;Borussia-Park;Mönchengladbach
+frankfurt|eintracht frankfurt;50.069;8.645;Waldstadion;Frankfurt
+wolfsburg;52.432;10.804;Volkswagen Arena;Wolfsburg
+freiburg;48.022;7.830;Europa-Park Stadion;Friburgo
+hoffenheim;49.239;8.888;PreZero Arena;Sinsheim
+mainz;49.984;8.224;Mewa Arena;Mainz
+stuttgart;48.792;9.232;Mercedes-Benz Arena;Stuttgart
+augsburg;48.323;10.886;WWK Arena;Augsburg
+bochum;51.490;7.237;Ruhrstadion;Bochum
+arminia|arminia bielefeld|bielefeld;52.032;8.517;Schüco-Arena;Bielefeld
+greuther furth|furth;49.487;10.999;Sportpark Ronhof;Fürth
+schalke|schalke 04;51.554;7.068;Veltins-Arena;Gelsenkirchen
+werder|werder bremen;53.066;8.838;Weserstadion;Bremen
+lyon;45.765;4.982;Groupama Stadium;Lyon
+psg|paris saint-germain;48.841;2.253;Parc des Princes;Paris
+marseille|olympique de marseille;43.270;5.396;Vélodrome;Marselha
+monaco;43.727;7.415;Louis II;Mônaco
+lille;50.612;3.130;Pierre-Mauroy;Lille
+nice;43.705;7.193;Allianz Riviera;Nice
+real madrid;40.453;-3.688;Santiago Bernabéu;Madri
+atletico de madrid|atletico madrid;40.436;-3.599;Metropolitano;Madri
+barcelona;41.381;2.123;Camp Nou;Barcelona
+sevilla|sevilha;37.384;-5.971;Ramón Sánchez-Pizjuán;Sevilha
+betis|real betis;37.356;-5.982;Benito Villamarín;Sevilha
+villarreal;39.944;-0.104;La Cerámica;Villarreal
+valencia;39.475;-0.358;Mestalla;Valência
+real sociedad;43.301;-1.974;Anoeta;San Sebastián
+manchester city|man city;53.483;-2.200;Etihad;Manchester
+manchester united|man united;53.463;-2.291;Old Trafford;Manchester
+liverpool;53.431;-2.961;Anfield;Liverpool
+chelsea;51.482;-0.191;Stamford Bridge;Londres
+arsenal;51.555;-0.108;Emirates;Londres
+tottenham;51.604;-0.066;Tottenham Stadium;Londres
+west ham;51.539;-0.017;Estádio de Londres;Londres
+juventus;45.110;7.641;Allianz Stadium;Turim
+milan|ac milan|inter|inter de milao|internazionale;45.478;9.124;San Siro;Milão
+roma|lazio;41.934;12.455;Olímpico;Roma
+napoli;40.828;14.193;Diego Armando Maradona;Nápoles
+atalanta;45.709;9.681;Gewiss Stadium;Bérgamo
+ajax;52.314;4.942;Johan Cruijff Arena;Amsterdã
+psv;51.442;5.467;Philips Stadion;Eindhoven
+feyenoord;51.894;4.523;De Kuip;Roterdã
+porto;41.162;-8.584;Estádio do Dragão;Porto
+benfica;38.753;-9.185;Estádio da Luz;Lisboa
+sporting|sporting cp;38.761;-9.161;José Alvalade;Lisboa
+celtic;55.850;-4.206;Celtic Park;Glasgow
+rangers;55.853;-4.309;Ibrox;Glasgow
+ferencvaros;47.475;19.095;Groupama Aréna;Budapeste
+salzburg|rb salzburg;47.816;12.998;Red Bull Arena;Salzburgo
+club brugge|brugge;51.193;3.181;Jan Breydel;Bruges
+basel|basileia;47.541;7.620;St. Jakob-Park;Basileia
+galatasaray;41.103;28.991;Rams Park;Istambul
+olympiacos;37.946;23.665;Karaiskakis;Pireu`
+  .split('\n')
+  .map((l) => {
+    const [a, lat, lon, est, cid] = l.split(';');
+    return { a: a.split('|'), lat: +lat, lon: +lon, est, cid };
+  });
+let MZ = 1;
+const achaEstadio = (nome) => {
+  const t = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  return ESTADIOS.find((e) => e.a.includes(t));
+};
+function mapaBox() {
+  if (typeof MAPA === 'undefined') return '';
+  const casa = achaEstadio(S.club),
+    rad = Math.PI / 180,
+    my = (a) => Math.log(Math.tan(Math.PI / 4 + (a * rad) / 2)),
+    xy = (e) => [(e.lon - MAPA.L0) * rad * MAPA.k, (my(MAPA.B1) - my(e.lat)) * MAPA.k],
+    km = (a, b) => Math.round(12742 * Math.asin(Math.sqrt(Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2))),
+    pontos = new Map(),
+    fora = new Set();
+  let total = 0,
+    longe = null;
+  D().m.filter((m) => m.loc === 'Fora').forEach((m) => {
+    const e = achaEstadio(m.adv);
+    if (!e) return fora.add(m.adv);
+    const gp = +m.gp || 0,
+      gc = +m.gc || 0,
+      dist = casa ? km(casa, e) : 0;
+    total += dist * 2;
+    if (casa && (!longe || dist > longe.dist)) longe = { dist, cid: e.cid };
+    const p = pontos.get(e.est) || { e, jogos: [], dist };
+    p.jogos.push(`${gp}x${gc} contra o ${m.adv}`);
+    p.cor = gp > gc ? 'var(--win)' : gp < gc ? 'var(--loss)' : 'var(--draw)';
+    pontos.set(e.est, p);
+  });
+  const info = (e, txt) => esc(`${e.est} · ${e.cid}${txt ? ' · ' + txt : ''}`),
+    dots = [...pontos.values()]
+      .map((p) => {
+        const [x, y] = xy(p.e);
+        return `<circle cx="${x}" cy="${y}" r="${6 / MZ}" style="fill:${p.cor};stroke:#0d1117;stroke-width:${1.5 / MZ};cursor:pointer" data-action="map" data-op="pin" data-t="${info(p.e, p.jogos.join(', ') + (casa ? ` · ${p.dist} km de casa` : ''))}"/>`;
+      })
+      .join('');
+  let lar = '';
+  if (casa) {
+    const [x, y] = xy(casa);
+    lar = `<path transform="translate(${x} ${y}) scale(${1 / MZ})" d="M0-10L10-1H7V8H2V2H-2V8H-7V-1H-10Z" style="fill:#7ab8d6;stroke:#0d1117;stroke-width:1.5;cursor:pointer" data-action="map" data-op="pin" data-t="${info(casa, 'Sua casa')}"/>`;
+  }
+  return `<details class="bkd" id="mapa-box"><summary>🗺️ Mapa da temporada</summary>
+    <div class="backup-actions"><button type="button" class="sm" data-action="map" data-op="out">− Zoom</button><button type="button" class="sm" data-action="map" data-op="in">+ Zoom</button></div>
+    <div id="mapa-area" style="overflow:auto;max-height:70vh;border-radius:16px;background:#0f1a2a"><svg viewBox="0 0 ${MAPA.W} ${MAPA.H}" style="display:block;width:${MZ * 100}%;max-width:none;height:auto;max-height:none"><path d="${MAPA.d}" style="fill:#1f2b3a;stroke:#3b4d63;stroke-width:${0.6 / MZ}"/>${dots}${lar}</svg></div>
+    <p id="mapa-info">Toque em um ponto.</p>
+    ${casa ? `<p><b>${total.toLocaleString('pt-BR')} km</b> <span class="sub">ida e volta, em linha reta</span>${longe ? `<br><b>${esc(longe.cid)}</b> <span class="sub">viagem mais longa: ${longe.dist.toLocaleString('pt-BR')} km</span>` : ''}</p>` : '<p class="sub">O estádio do seu clube ainda não está cadastrado.</p>'}
+    ${fora.size ? `<p class="sub">Sem localização: ${esc([...fora].join(', '))}</p>` : ''}
+  </details>`;
+}
+// Zoom 1x, 2x, 4x ou 8x, mantendo o centro da vista; o primeiro zoom centraliza na casa.
+function mapaAct(el) {
+  const area = document.getElementById('mapa-area');
+  if (el.dataset.op === 'pin') {
+    document.getElementById('mapa-info').textContent = el.dataset.t;
+    return;
+  }
+  const antes = MZ,
+    casa = achaEstadio(S.club);
+  MZ = Math.max(1, Math.min(8, el.dataset.op === 'in' ? MZ * 2 : MZ / 2));
+  let fx = (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth,
+    fy = (area.scrollTop + area.clientHeight / 2) / area.scrollHeight;
+  if (antes === 1 && casa) {
+    const rad = Math.PI / 180,
+      my = (a) => Math.log(Math.tan(Math.PI / 4 + (a * rad) / 2));
+    fx = ((casa.lon - MAPA.L0) * rad * MAPA.k) / MAPA.W;
+    fy = ((my(MAPA.B1) - my(casa.lat)) * MAPA.k) / MAPA.H;
+  }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = mapaBox();
+  area.innerHTML = tmp.querySelector('#mapa-area').innerHTML;
+  area.scrollLeft = fx * area.scrollWidth - area.clientWidth / 2;
+  area.scrollTop = fy * area.scrollHeight - area.clientHeight / 2;
+}
 function vJornal() {
   if (reconcileNews()) persist();
   ensureJournalArticles();
@@ -7543,7 +7682,7 @@ function vHomeBase() {
           ['n', 'Jornal'],
         ],
         't',
-      ) + dvBox() + vJornal()
+      ) + dvBox() + mapaBox() + vJornal()
     );
   const car = sub.home === 'c',
     b = car ? {} : d.tb || {},
@@ -8645,7 +8784,9 @@ function onAct(e) {
     sbm = e.type === 'submit',
     id = el.dataset.id,
     k = el.dataset.k;
-  if (a === 'dvTab') {
+  if (a === 'map') {
+    if (clk) mapaAct(el);
+  } else if (a === 'dvTab') {
     if (clk) {
       DVT = el.dataset.k;
       const box = el.closest('details');

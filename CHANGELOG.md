@@ -1,5 +1,6 @@
 # Histórico de versões
 
+- Versão 1.78.0: Mapa da temporada no Jornal, com casinha, zoom e quilômetros viajados.
 - Versão 1.77.0: Dossiê Vivo refeito em três abas (Agora, História, Galeria); jejum conta todas as temporadas.
 - Versão 1.76.0: Dossiê Vivo no Jornal (capítulos, medidores, caixa de entrada e frases do treinador).
 - Versão 1.75.0: sem faixas no cabeçalho; escalação redesenhada; troféu de cada competição nos cartões; excluir times e competições; minimizar o chat; respostas diretas calculadas pelo app.

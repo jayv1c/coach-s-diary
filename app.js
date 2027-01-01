@@ -677,7 +677,7 @@ const opt = (a) => a.map((t) => '<option value="' + t.replace(/"/g, '&quot;') + 
 document.getElementById('dl-times').innerHTML = opt(TIMES);
 document.getElementById('dl-comps').innerHTML = opt(COMPS);
 
-const APP_VERSION = '1.78.0';
+const APP_VERSION = '1.78.1';
 const KEY = 'carreira-tecnico-v1';
 function appLanguage() {
   return 'pt';
@@ -12592,14 +12592,17 @@ function fifaDetectSubs(ctx, W, H, y0Base, hBase) {
     const y0 = Math.floor((y0Base + i * hBase + 2) * sy),
       h = Math.max(4, Math.floor((hBase - 4) * sy));
     const d = ctx.getImageData(x0, y0, w, h).data;
-    let seta = 0;
+    let verde = 0,
+      verm = 0;
     for (let k = 0; k < d.length; k += 4) {
       const r = d[k],
         g = d[k + 1],
         b = d[k + 2];
-      if ((g > 135 && r < 110 && b < 110) || (r > 150 && g < 100 && b < 100)) seta++;
+      if (g > 135 && r < 110 && b < 110) verde++;
+      else if (r > 150 && g < 100 && b < 100) verm++;
     }
-    if (seta < 5) {
+    // a seta de troca tem verde E vermelho; uma barra de uma cor só não conta
+    if (verde < 2 || verm < 2 || verde + verm < 5) {
       out.push('');
       continue;
     }
@@ -12703,39 +12706,17 @@ function fifaPrepCol(srcCanvas, W, H, x0r, x1r, y0Base, hBase) {
     const sy0 = (y0Base + i * hBase + 2) * sy,
       sh = (hBase - 4) * sy;
     tctx.drawImage(srcCanvas, x0r * sx, sy0, (x1r - x0r) * sx, sh, 0, 0, cw, ch);
-    const img = tctx.getImageData(0, 0, cw, ch),
-      d = img.data,
-      n = cw * ch,
-      vals = new Uint8Array(n);
-    let maxV = 0,
-      azuis = 0;
-    for (let k = 0; k < n; k++) if (d[k * 4 + 2] > 180 && d[k * 4] < 90 && d[k * 4 + 1] < 130) azuis++;
-    // linha selecionada: no fundo azul vivo o canal azul esconde o texto branco, então é ignorado
-    const sel = azuis > n * 0.5;
-    for (let k = 0; k < n; k++) {
-      const v = Math.max(d[k * 4], d[k * 4 + 1], sel ? 0 : d[k * 4 + 2]);
-      vals[k] = v;
-      if (v > maxV) maxV = v;
-    }
-    const s = Uint8Array.from(vals).sort(),
-      med = s[n >> 1],
-      inv = med > 128;
-    const med2 = inv ? 255 - med : med;
-    let max2 = 0;
-    if (inv) {
-      for (let k = 0; k < n; k++) {
-        const v = 255 - vals[k];
-        vals[k] = v;
-        if (v > max2) max2 = v;
-      }
-    } else max2 = maxV;
-    const lim = Math.max(70, (max2 + med2) >> 1);
-    for (let k = 0; k < n; k++) {
-      const c = vals[k] > lim ? 0 : 255;
-      d[k * 4] = c;
-      d[k * 4 + 1] = c;
-      d[k * 4 + 2] = c;
-      d[k + 3] = 255;
+    const img = tctx.getImageData(0, 0, cw, ch);
+    // texto = o que difere do fundo da própria linha, seja qual for a cor do fundo
+    const d = img.data,
+      bg = [0, 1, 2].map((c) => d.filter((_, k) => k % 4 === c).sort()[(cw * ch) >> 1]),
+      dist = new Uint8Array(cw * ch);
+    for (let k = 0; k < cw * ch; k++)
+      dist[k] = Math.max(Math.abs(d[k * 4] - bg[0]), Math.abs(d[k * 4 + 1] - bg[1]), Math.abs(d[k * 4 + 2] - bg[2]));
+    const pico = Math.max(70, Uint8Array.from(dist).sort()[Math.floor(cw * ch * 0.996)]);
+    for (let k = 0; k < cw * ch; k++) {
+      d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = 255 - Math.min(255, Math.max(0, (dist[k] / pico - 0.2) * 425));
+      d[k * 4 + 3] = 255;
     }
     tctx.putImageData(img, 0, 0);
     octx.drawImage(tmp, 20, i * passo + (ch >> 1));
@@ -13181,57 +13162,6 @@ async function fifaReadFixed(wk, prep) {
   return out;
 }
 
-function fifaNotaCor(ctx, W, H, r) {
-  const x0 = Math.floor(W * 0.51),
-    w0 = Math.max(8, Math.floor(W * 0.18)),
-    y0 = Math.max(0, Math.floor(r.yc - r.rh * 0.4)),
-    h0 = Math.max(4, Math.min(H - y0, Math.floor(r.rh * 0.8)));
-  const d = ctx.getImageData(x0, y0, w0, h0).data,
-    n = d.length >> 2,
-    R = new Uint8Array(n),
-    G = new Uint8Array(n),
-    B = new Uint8Array(n);
-  for (let k = 0; k < n; k++) {
-    R[k] = d[k * 4];
-    G[k] = d[k * 4 + 1];
-    B[k] = d[k * 4 + 2];
-  }
-  const med = (a) => Uint8Array.from(a).sort()[n >> 1],
-    mr = med(R),
-    mg = med(G),
-    mb = med(B),
-    dist = new Uint8Array(n);
-  for (let k = 0; k < n; k++)
-    dist[k] = Math.max(Math.abs(R[k] - mr), Math.abs(G[k] - mg), Math.abs(B[k] - mb));
-  const lim = Math.max(60, Uint8Array.from(dist).sort()[Math.floor(n * 0.92)]);
-  let sr = 0,
-    sg = 0,
-    sb = 0,
-    c = 0;
-  for (let k = 0; k < n; k++)
-    if (dist[k] >= lim) {
-      sr += R[k];
-      sg += G[k];
-      sb += B[k];
-      c++;
-    }
-  if (c < 6) return '';
-  const rr = sr / c,
-    gg = sg / c,
-    bb = sb / c,
-    mx = Math.max(rr, gg, bb),
-    mn = Math.min(rr, gg, bb);
-  if (mx < 100 || (mx - mn) / mx < 0.45) return '';
-  const dl = mx - mn;
-  let hh =
-    mx === rr
-      ? 60 * (((gg - bb) / dl) % 6)
-      : mx === gg
-        ? 60 * ((bb - rr) / dl + 2)
-        : 60 * ((rr - gg) / dl + 4);
-  if (hh < 0) hh += 360;
-  return hh >= 315 || hh <= 18 ? 'r' : hh <= 75 ? 'm' : hh <= 185 ? 'g' : '';
-}
 async function fifaScanCamCanvas(cv) {
   const W = cv.width,
     H = cv.height,
@@ -13352,7 +13282,8 @@ async function fifaScanCamCanvas(cv) {
     const ax = Math.floor(W * 0.43),
       aw = Math.max(6, Math.floor(W * 0.11)),
       ad = ctx.getImageData(ax, y0, aw, h).data;
-    let seta = 0;
+    let verde = 0,
+      verm = 0;
     for (let k = 0; k < ad.length; k += 4) {
       const R = ad[k],
         G = ad[k + 1],
@@ -13361,14 +13292,10 @@ async function fifaScanCamCanvas(cv) {
     }
     const totA = ad.length >> 2,
       subTag = seta >= 7 && seta < totA * 0.38 ? (peaks[i] < hiPeak * 0.86 ? 'out' : 'in') : '';
-    const nt = fifaParseNota(notas[i]),
-      cor = fifaNotaCor(ctx, W, H, r),
-      ruim =
-        nt != null &&
-        ((cor === 'r' && nt >= 6.6) || (cor === 'g' && nt < 7.4) || (cor === 'm' && (nt < 5.4 || nt > 8.6)));
+    const nt = fifaParseNota(notas[i]);
     return {
       nome: r.nome,
-      nota: ruim ? null : nt,
+      nota: nt,
       g: fifaParseInt(gols[i]),
       a: fifaParseInt(assts[i]),
       sub: subTag,

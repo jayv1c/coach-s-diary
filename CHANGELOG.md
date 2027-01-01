@@ -1,5 +1,6 @@
 # Histórico de versões
 
+- Versão 1.78.1: leitor de print passa a ler a linha selecionada em qualquer cor de fundo; nota não é mais descartada pela cor.
 - Versão 1.78.0: Mapa da temporada no Jornal, com casinha, zoom e quilômetros viajados.
 - Versão 1.77.0: Dossiê Vivo refeito em três abas (Agora, História, Galeria); jejum conta todas as temporadas.
 - Versão 1.76.0: Dossiê Vivo no Jornal (capítulos, medidores, caixa de entrada e frases do treinador).
